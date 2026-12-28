@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SampleSeedService } from '../sample/sample-seed.service.js';
 import { TourApiModule } from '../tour-api/tour-api.module.js';
 import { TranslationModule } from '../translation/translation.module.js';
 import { DailySyncService } from './daily-sync.service.js';
@@ -16,6 +17,7 @@ import { TranslationLoadService } from './translation-load.service.js';
     GlossaryLoadService,
     InitialLoadService,
     PlaceStoreService,
+    SampleSeedService,
     TranslationLoadService,
   ],
   exports: [
@@ -23,6 +25,7 @@ import { TranslationLoadService } from './translation-load.service.js';
     DetailLoadService,
     GlossaryLoadService,
     InitialLoadService,
+    SampleSeedService,
     TranslationLoadService,
   ],
 })
