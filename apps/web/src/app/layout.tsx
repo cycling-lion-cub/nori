@@ -4,6 +4,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@/styles/global.css';
 import { HeaderWithViewer } from '@/components/HeaderWithViewer';
 import { Footer } from '@/components/Footer';
+import { ToastProvider } from '@/components/Toast';
 import { ChatBot } from '@/features/chat/ChatBot';
 import { LangProvider } from '@/lib/i18n/client';
 import { getLang } from '@/lib/i18n/server';
@@ -34,17 +35,19 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* 고른 언어(쿠키)는 요청 시점 값이라 화면 전체를 Suspense 안에 둔다. */}
         <Suspense fallback={null}>
           <WithLang>
-            {/* usePathname과 로그인 쿠키는 요청 시점 정보를 쓰므로 Suspense로 감싼다. */}
-            <Suspense fallback={null}>
-              <HeaderWithViewer />
-            </Suspense>
-            {children}
-            <Suspense fallback={null}>
-              <Footer />
-            </Suspense>
-            <Suspense fallback={null}>
-              <ChatBot />
-            </Suspense>
+            <ToastProvider>
+              {/* usePathname과 로그인 쿠키는 요청 시점 정보를 쓰므로 Suspense로 감싼다. */}
+              <Suspense fallback={null}>
+                <HeaderWithViewer />
+              </Suspense>
+              {children}
+              <Suspense fallback={null}>
+                <Footer />
+              </Suspense>
+              <Suspense fallback={null}>
+                <ChatBot />
+              </Suspense>
+            </ToastProvider>
           </WithLang>
         </Suspense>
       </body>
