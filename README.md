@@ -11,7 +11,7 @@ Nori(놀이, 임시 이름)는 외국인이 한국의 축제와 여행지를 찾
 
 영환, 홍균, 경래, 하경이 따로 만든 네 레포를 하나로 합치는 중이다. 문서는 영환, 구조와 협업 장치는 홍균, 디자인은 경래, 백엔드는 하경의 것을 기준으로 한다.
 
-> 웹과 API의 계약을 맞추는 중이다. 샘플 데이터를 넣고 두 앱을 켜도 웹 화면에는 아직 나오지 않는다. API의 시험 화면에서는 조회할 수 있다.
+> 웹과 API가 이어져 있어 샘플 데이터로 화면을 볼 수 있다. 로그인은 Google 키를 넣어야 하고([AUTH](docs/04_development/AUTH.md)), 실제 Google 계정으로는 아직 확인하지 못했다.
 
 ## 준비물
 
@@ -19,7 +19,7 @@ Nori(놀이, 임시 이름)는 외국인이 한국의 축제와 여행지를 찾
 - pnpm 12.30.1. 없으면 `npm install -g --allow-scripts=pnpm pnpm@12.30.1`
 - Docker와 Docker Compose
 
-화면과 API를 개발할 때는 외부 API 키가 필요 없다. 수집과 번역을 할 때만 [키를 준비한다](docs/03_data/API_KEY_SETUP.md).
+화면과 API를 개발할 때는 외부 API 키가 필요 없다. 로그인만 예외다. 수집과 번역을 할 때만 [키를 준비한다](docs/03_data/API_KEY_SETUP.md).
 
 ## 처음 실행
 
@@ -45,19 +45,19 @@ pnpm dev                           # 6. 개발 서버
 
 ## 명령
 
-| 명령                               | 하는 일                                                        |
-| ---------------------------------- | -------------------------------------------------------------- |
-| `pnpm dev`                         | 웹과 API의 개발 서버                                           |
-| `pnpm build`                       | 타입 검사와 전체 빌드                                          |
-| `pnpm check-types`                 | 타입 검사                                                      |
-| `pnpm lint`, `pnpm lint:fix`       | 린트, 자동으로 고치기                                          |
-| `pnpm format`, `pnpm format:check` | 포맷, 검사만 하기                                              |
-| `pnpm db:migrate`                  | 개발용 DB에 마이그레이션 적용                                  |
-| `pnpm db:test:prepare`             | 테스트용 DB를 만들고 마이그레이션 적용                         |
-| `pnpm db:seed`                     | 개발용 DB에 샘플 데이터 넣기. 외부 API를 부르지 않는다.        |
-| `pnpm db:seed:clear`               | 샘플 데이터 지우기. 샘플 장소에 남긴 댓글과 좋아요도 지운다.   |
-| `pnpm test`                        | `server`와 `cron`의 테스트. 먼저 `db:test:prepare`가 필요하다. |
-| `pnpm schema:generate`             | `packages/graphql/schema.graphql` 다시 만들기                  |
+| 명령                               | 하는 일                                                              |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                         | 웹과 API의 개발 서버                                                 |
+| `pnpm build`                       | 타입 검사와 전체 빌드                                                |
+| `pnpm check-types`                 | 타입 검사                                                            |
+| `pnpm lint`, `pnpm lint:fix`       | 린트, 자동으로 고치기                                                |
+| `pnpm format`, `pnpm format:check` | 포맷, 검사만 하기                                                    |
+| `pnpm db:migrate`                  | 개발용 DB에 마이그레이션 적용                                        |
+| `pnpm db:test:prepare`             | 테스트용 DB를 만들고 마이그레이션 적용                               |
+| `pnpm db:seed`                     | 개발용 DB에 샘플 데이터 넣기. 외부 API를 부르지 않는다.              |
+| `pnpm db:seed:clear`               | 샘플 데이터 지우기. 샘플 장소에 남긴 댓글과 좋아요도 지운다.         |
+| `pnpm test`                        | `server`, `cron`, `web`의 테스트. 먼저 `db:test:prepare`가 필요하다. |
+| `pnpm schema:generate`             | `packages/graphql/schema.graphql` 다시 만들기                        |
 
 아래 명령은 **실제 외부 API를 부르고 하루 한도를 쓴다.**
 

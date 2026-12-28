@@ -59,16 +59,19 @@ docs/                         번호 폴더 문서
 
 ## `apps/web/src`
 
-| 폴더          | 내용                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| `app/`        | 라우트. `events`, `places`, `food`, `guide`, `login`, `mypage`, `privacy`, `auth/google`        |
-| `features/`   | 기능별 화면과 요청. `auth`, `chat`, `comments`, `contents`, `guide`, `home`, `mypage`, `stamps` |
-| `components/` | 여러 화면이 함께 쓰는 요소                                                                      |
-| `lib/`        | GraphQL 클라이언트, 화면 문구(`i18n/`), 쿠키, 주소 계산                                         |
-| `styles/`     | 디자인 토큰, 전역 스타일                                                                        |
-| `gql/`        | codegen이 만드는 타입                                                                           |
+| 폴더          | 내용                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `app/`        | 라우트. `events`, `places`, `food`, `guide`, `login`, `mypage`, `privacy`, `auth/google`, 개발용 `dev/ui` |
+| `features/`   | 기능별 화면과 요청. `auth`, `chat`, `comments`, `contents`, `guide`, `home`, `mypage`, `stamps`           |
+| `components/` | 여러 화면이 함께 쓰는 요소                                                                                |
+| `lib/`        | GraphQL 클라이언트, 화면 문구(`i18n/`), 에러 문구, 쿠키, 주소 계산                                        |
+| `styles/`     | 디자인 토큰, 전역 스타일                                                                                  |
+| `interfaces/` | 화면이 쓰는 타입                                                                                          |
+| `constants/`  | 아직 열지 않은 기능의 스위치                                                                              |
+| `proxy.ts`    | 닫힌 주소를 404로 돌리는 곳                                                                               |
+| `gql/`        | codegen이 만드는 타입                                                                                     |
 
-자세한 규칙은 `docs/04_development/FRONTEND.md`(작성 예정)에서 다룬다.
+파일별 역할과 규칙은 [FRONTEND](../04_development/FRONTEND.md)에 있다. 테스트는 `apps/web/test/unit`에 둔다.
 
 ## `packages/database`
 
@@ -87,6 +90,7 @@ docs/                         번호 폴더 문서
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | 화면 한 곳에서 쓰는 요소 | 그 기능의 `apps/web/src/features/<기능>/`                                                       |
 | 여러 화면이 쓰는 요소    | `apps/web/src/components/`                                                                      |
+| 웹에서 API를 부르는 코드 | 그 기능의 `queries.ts`, `api.ts`, `mapper.ts`                                                   |
 | GraphQL 쿼리나 뮤테이션  | `apps/server/src/<기능>/`의 resolver와 service                                                  |
 | 테이블이나 칸            | `packages/database`의 `contract.prisma`와 새 마이그레이션                                       |
 | TourAPI 기능의 호출      | `apps/cron/src/tour-api/`                                                                       |
@@ -98,6 +102,7 @@ docs/                         번호 폴더 문서
 
 - `server`와 `cron`은 앱 안의 다른 폴더를 `#src/*`, `#config`, `#prisma/*`로 부른다. 확장자는 `.js`로 적는다. `server`에는 `#constants`, `#errors`, `#filters`, `#guards`가 더 있다.
 - 이 별칭은 타입 검사 때 `src`를, 실행할 때 `dist`를 가리킨다. 테스트는 `vitest.config.ts`가 `src`로 돌린다.
+- `web`은 `apps/web/src`를 `@/`로 부른다. 확장자는 적지 않는다.
 - 별칭을 더하면 `package.json`의 `imports`와 `vitest.config.ts`를 함께 고친다.
 - 패키지는 이름(`@nori/database`)으로만 부른다. 다른 패키지의 `src`를 경로로 부르지 않는다.
 

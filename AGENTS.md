@@ -11,25 +11,26 @@ Nori는 외국인에게 한국의 축제와 여행지를 안내하는 웹 서비
 
 ## 먼저 읽을 문서
 
-| 문서                                                                                 | 읽는 때                          |
-| ------------------------------------------------------------------------------------ | -------------------------------- |
-| [용어집](docs/01_planning/GLOSSARY.md)                                               | 항상. `Place`와 `Item`이 다르다. |
-| [결정 기록](docs/08_collaboration/DECISIONS.md)                                      | 항상. 정한 것과 정하지 않은 것   |
-| [MVP](docs/01_planning/MVP.md)                                                       | 할 일과 범위를 확인할 때         |
-| [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md)                               | 새 파일을 만들 때                |
-| [DB 계약](docs/03_data/DATABASE.md)                                                  | 테이블을 쓰거나 바꿀 때          |
-| [API 계약](docs/04_development/API_CONTRACT.md)                                      | API를 바꾸거나 웹에서 부를 때    |
-| [서버 작성법](docs/04_development/BACKEND.md), [로그인](docs/04_development/AUTH.md) | `apps/server`를 고칠 때          |
-| [수집](docs/03_data/INGESTION.md), [번역](docs/03_data/TRANSLATION.md)               | `apps/cron`을 고칠 때            |
-| [DESIGN](DESIGN.md)                                                                  | 화면을 고칠 때                   |
-| [테스트](docs/07_testing/TESTING.md)                                                 | 테스트를 쓰거나 실행할 때        |
+| 문서                                                                                   | 읽는 때                          |
+| -------------------------------------------------------------------------------------- | -------------------------------- |
+| [용어집](docs/01_planning/GLOSSARY.md)                                                 | 항상. `Place`와 `Item`이 다르다. |
+| [결정 기록](docs/08_collaboration/DECISIONS.md)                                        | 항상. 정한 것과 정하지 않은 것   |
+| [MVP](docs/01_planning/MVP.md)                                                         | 할 일과 범위를 확인할 때         |
+| [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md)                                 | 새 파일을 만들 때                |
+| [DB 계약](docs/03_data/DATABASE.md)                                                    | 테이블을 쓰거나 바꿀 때          |
+| [API 계약](docs/04_development/API_CONTRACT.md)                                        | API를 바꾸거나 웹에서 부를 때    |
+| [서버 작성법](docs/04_development/BACKEND.md), [로그인](docs/04_development/AUTH.md)   | `apps/server`를 고칠 때          |
+| [웹 작성법](docs/04_development/FRONTEND.md), [화면 언어](docs/04_development/I18N.md) | `apps/web`을 고칠 때             |
+| [수집](docs/03_data/INGESTION.md), [번역](docs/03_data/TRANSLATION.md)                 | `apps/cron`을 고칠 때            |
+| [DESIGN](DESIGN.md)                                                                    | 화면을 고칠 때                   |
+| [테스트](docs/07_testing/TESTING.md)                                                   | 테스트를 쓰거나 실행할 때        |
 
 나머지는 [문서 목차](docs/README.md)에서 찾는다. 필요한 문서만 읽는다.
 
 폴더에 `AGENTS.md`가 있으면 그 폴더에서 일하기 전에 읽는다.
 
 - [apps/server](apps/server/AGENTS.md), [apps/cron](apps/cron/AGENTS.md), [packages/database](packages/database/AGENTS.md)
-- `apps/web/AGENTS.md`(작성 예정)
+- [apps/web](apps/web/AGENTS.md)에는 Next.js가 만든 안내만 있다. 웹의 작업 규칙은 작성 예정이고, 그때까지 [웹 작성법](docs/04_development/FRONTEND.md)을 따른다.
 
 ## 영역별 기준
 
@@ -79,13 +80,13 @@ pnpm test
 pnpm build
 ```
 
-| 고친 것           | 더 할 일                                                                         |
-| ----------------- | -------------------------------------------------------------------------------- |
-| GraphQL 코드      | `pnpm schema:generate`를 실행하고 `schema.graphql`을 함께 커밋한다.              |
-| `contract.prisma` | [packages/database](packages/database/AGENTS.md)의 순서를 따른다.                |
-| 화면              | 브라우저에서 휴대폰 크기까지 확인한다. 웹에는 자동 테스트가 없다.                |
-| 환경 변수         | [변수를 더할 때](docs/06_infrastructure/ENVIRONMENT.md#변수를-더할-때)를 따른다. |
-| 문서만            | `pnpm format:check`와 링크, 명령, 상태 표현을 확인한다.                          |
+| 고친 것           | 더 할 일                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| GraphQL 코드      | `pnpm schema:generate`를 실행하고 `schema.graphql`을 함께 커밋한다.                |
+| `contract.prisma` | [packages/database](packages/database/AGENTS.md)의 순서를 따른다.                  |
+| 화면              | 브라우저에서 두 언어와 휴대폰 크기까지 확인한다. 자동 테스트는 화면을 보지 않는다. |
+| 환경 변수         | [변수를 더할 때](docs/06_infrastructure/ENVIRONMENT.md#변수를-더할-때)를 따른다.   |
+| 문서만            | `pnpm format:check`와 링크, 명령, 상태 표현을 확인한다.                            |
 
 실행해서 확인한 것만 완료했다고 적는다. 통과하지 않는 테스트를 지우거나 건너뛰지 않는다.
 
