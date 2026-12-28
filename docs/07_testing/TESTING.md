@@ -87,6 +87,7 @@ CI가 보지 않는 것: Docker 이미지 빌드, 화면, 문서의 링크, 브�
 | - `server`                                            | `580a1dc`                          | 단위·통합 382개(파일 25개), e2e 21개(파일 2개)                                    |
 | - `web`                                               | `580a1dc`                          | 217개(파일 9개)                                                                   |
 | `server`, `web` 컨테이너                              | `c840ef7`, 웹은 `580a1dc`에서 다시 | 이미지를 빌드해 켰다. `GET /api/health`가 200, 화면은 [QA_RESULTS](QA_RESULTS.md) |
+| GitHub의 CI(`main`에 push)                            | `22bb626`                          | 위 "CI" 표의 모든 단계 통과                                                       |
 | 웹의 공통 UI                                          | 기록 없음                          | `/dev/ui`에서 데스크톱과 모바일 폭을 확인                                         |
 
 화면에서 확인한 것과 확인하지 못한 것은 [QA_RESULTS](QA_RESULTS.md)에 있다.
@@ -94,7 +95,6 @@ CI가 보지 않는 것: Docker 이미지 빌드, 화면, 문서의 링크, 브�
 **자동 검사로 확인하지 못한 것**
 
 - 실제 TourAPI와 Gemini를 쓰는 수집과 번역, 실제 Google 로그인. 자동 테스트는 가짜 응답을 쓴다.
-- GitHub에서 도는 CI. 원격 저장소가 아직 없다.
 - HTTPS로 배포한 환경
 
 공개 전 점검은 `RELEASE_CHECKLIST.md`(작성 예정)에 적는다.

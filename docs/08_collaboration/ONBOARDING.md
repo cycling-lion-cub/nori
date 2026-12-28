@@ -151,7 +151,7 @@ flowchart LR
   ci -->|"통과"| m["사람이<br/>병합"]
 ```
 
-기준과 다르게 바꿔야 하면 먼저 그 영역의 담당에게 확인한다. 담당은 [AGENTS의 영역별 기준](../../AGENTS.md#영역별-기준)에, 규칙은 [CONTRIBUTING](CONTRIBUTING.md)에 있다. CI는 원격 저장소가 없어 GitHub에서 돌려 본 적이 없다.
+기준과 다르게 바꿔야 하면 먼저 그 영역의 담당에게 확인한다. 담당은 [AGENTS의 영역별 기준](../../AGENTS.md#영역별-기준)에, 규칙은 [CONTRIBUTING](CONTRIBUTING.md)에 있다. CI의 검증 결과는 [TESTING](../07_testing/TESTING.md#검증한-것과-못-한-것)에 있다.
 
 ## 8. 첫날
 
@@ -186,7 +186,6 @@ mindmap
       수집을 매일 실행할 곳
     홍균
       수집을 매일 실행할 곳
-      GitHub에서 CI 돌려 보기
     영환
       통합하며 더한 문서 규칙 D-004 먼저 보기
     팀
