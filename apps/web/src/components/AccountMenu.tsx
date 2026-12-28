@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { logout } from '@/features/auth/actions';
 import { LoginLink } from '@/features/auth/LoginLink';
+import { firstLetter } from '@/features/auth/rules';
 import { useT } from '@/lib/i18n/client';
 import { buttonSecondary } from './ui.css';
 import { UserIcon } from './icons';
@@ -65,7 +66,7 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className={styles.avatarFallback} aria-hidden="true">
-          {me.displayName.slice(0, 1).toUpperCase()}
+          {firstLetter(me.displayName)}
         </span>
       </button>
 

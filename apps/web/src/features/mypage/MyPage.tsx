@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { ContentCard } from '@/components/ContentCard';
 import { FEATURES } from '@/constants/features';
 import { fetchMe } from '@/features/auth/api';
+import { firstLetter } from '@/features/auth/rules';
 import { fetchMyComments } from '@/features/comments/api';
 import {
   fetchContents,
@@ -81,7 +82,7 @@ export async function MyPage({
       <aside className={styles.sidebar}>
         <div className={`${styles.sideCard} ${styles.profile}`}>
           <span className={styles.avatar} aria-hidden="true">
-            {me.displayName.slice(0, 1).toUpperCase()}
+            {firstLetter(me.displayName)}
           </span>
           <ProfileName name={me.displayName} />
         </div>
