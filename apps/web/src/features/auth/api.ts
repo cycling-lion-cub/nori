@@ -1,4 +1,5 @@
 import { print } from 'graphql';
+import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import { toErrorCode } from '@/lib/api-error';
 import { parseSessionCookie } from '@/lib/auth-cookie';
@@ -25,6 +26,8 @@ export const fetchMe = cache(async (): Promise<Viewer | null> => {
     const { me } = await graphqlClient.request(MeDocument, undefined, headers);
     return me && { id: me.id, displayName: me.name };
   } catch (error) {
+    // Next는 화면을 미리 그리는 단계를 끝낼 때 기다리던 fetch를 일부러 거절한다. 조회 실패가 아니므로 기록하지 않고 돌려준다.
+    unstable_rethrow(error);
     console.error(`회원 조회 실패: ${toErrorCode(error)}`);
     throw error;
   }
