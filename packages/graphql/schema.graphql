@@ -3,7 +3,7 @@
 # ------------------------------------------------------
 
 enum AttractionSort {
-  """영어 이름순"""
+  """고른 언어의 이름순"""
   NAME
 
   """최근 수정순"""
@@ -35,12 +35,50 @@ type Comment {
   updatedAt: DateTime!
 }
 
+"""댓글을 쓴 아이템. 상세로 가는 링크에 쓴다."""
+type CommentItem {
+  id: Int!
+
+  """고른 언어의 이름"""
+  name: String!
+
+  """한글 이름"""
+  nameKo: String!
+  type: ItemType!
+}
+
 type CommentPage {
   """최신순. 로그인한 회원 자신의 댓글은 넣지 않는다."""
   comments: [Comment!]!
 
   """다음 댓글을 받을 때 after로 보낼 값. 더 없으면 null"""
   nextCursor: String
+}
+
+type CommentWithItem {
+  """쓴 회원의 지금 이름"""
+  authorName: String!
+
+  """회원이 쓴 그대로의 글. HTML로 다루지 않는다."""
+  content: String!
+  createdAt: DateTime!
+  id: Int!
+
+  """고친 적이 있는지"""
+  isEdited: Boolean!
+
+  """로그인한 회원이 눌렀는지. 비회원이면 false"""
+  isLiked: Boolean!
+  item: CommentItem!
+
+  """좋아요 수"""
+  likeCount: Int!
+
+  """별점. 1부터 5까지"""
+  rating: Int!
+
+  """마지막으로 고친 때. 고친 적이 없으면 쓴 때"""
+  updatedAt: DateTime!
 }
 
 """
@@ -71,7 +109,7 @@ enum FestivalSort {
   """종료일이 가까운 순. 종료된 축제는 최근에 끝난 것부터"""
   END_DATE
 
-  """영어 이름순"""
+  """고른 언어의 이름순"""
   NAME
 }
 
@@ -85,24 +123,24 @@ type FilterOption {
   """조건으로 보낼 코드"""
   code: String!
 
-  """화면에 보여줄 영어 이름"""
+  """화면에 보여줄 이름"""
   name: String!
 }
 
 type Item {
-  """영어 주소"""
+  """고른 언어의 주소"""
   address: String
 
   """평균 별점. 반올림하지 않은 값이고, 댓글이 없으면 null"""
   averageRating: Float
 
-  """관광지만. 분류의 영어 이름"""
+  """관광지만. 고른 언어로 쓴 분류의 이름"""
   category: String
 
   """댓글 수"""
   commentCount: Int!
 
-  """영어 설명"""
+  """고른 언어의 설명. 아직 받지 못했으면 null"""
   description: String
 
   """축제만. YYYY-MM-DD"""
@@ -132,14 +170,20 @@ type Item {
   """경도"""
   longitude: Float
 
-  """영어 이름"""
+  """고른 언어의 이름"""
   name: String!
 
   """한글 이름"""
   nameKo: String!
 
-  """시·도의 영어 이름"""
+  """대표 사진과 추가 사진을 저작권과 함께. 대표 사진이 맨 앞이다. 상세 화면에서만 요청한다."""
+  photos: [ItemPhoto!]!
+
+  """고른 언어로 쓴 시·도의 이름"""
   region: String
+
+  """시·도의 코드. region이 null이면 null"""
+  regionCode: String
 
   """축제만. YYYY-MM-DD"""
   startDate: String
@@ -173,9 +217,25 @@ type ItemPage {
   totalPages: Int!
 }
 
+type ItemPhoto {
+  """TourAPI가 준 공공누리 유형 그대로의 값. 예: Type1, Type3. 모르면 null"""
+  copyright: String
+
+  """사진의 주소"""
+  url: String!
+}
+
 enum ItemType {
   ATTRACTION
   FESTIVAL
+}
+
+enum Language {
+  """영어. 영어 번역이 있는 아이템만 보여준다."""
+  EN
+
+  """한국어 원문. 영어 번역이 없는 아이템도 보여준다."""
+  KO
 }
 
 """좋아요 수와 내가 눌렀는지"""
@@ -194,6 +254,9 @@ type Mutation {
     content: String!
     itemId: Int!
 
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
     """1부터 5까지"""
     rating: Int!
   ): Comment!
@@ -210,6 +273,17 @@ type Mutation {
     idToken: String!
   ): User!
 
+  """Google 동의 화면에서 받은 인가 코드로 로그인한다. 결과는 login과 같다."""
+  loginWithGoogleCode(
+    """Google 인가 코드"""
+    code: String!
+
+    """
+    동의 화면에 보낸 redirect_uri. CORS_ORIGINS에 있는 출처 뒤에 /auth/google/callback를 붙인 주소
+    """
+    redirectUri: String!
+  ): User!
+
   """지금 쓰는 기기에서 로그아웃한다. 비회원이 불러도 성공이다."""
   logout: Boolean!
 
@@ -224,6 +298,9 @@ type Mutation {
   """아이템에 좋아요를 누르거나 취소한다. 같은 값을 여러 번 보내도 결과가 같다."""
   setItemLike(
     itemId: Int!
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
 
     """누른 뒤의 상태"""
     liked: Boolean!
@@ -246,6 +323,17 @@ type Mutation {
   ): User!
 }
 
+type MyCommentPage {
+  """최신순"""
+  comments: [CommentWithItem!]!
+
+  """다음 댓글을 받을 때 after로 보낼 값. 더 없으면 null"""
+  nextCursor: String
+
+  """전체 건수"""
+  totalCount: Int!
+}
+
 type NearbyPlace {
   """아이템까지의 직선거리. 미터"""
   distance: Int!
@@ -262,7 +350,7 @@ type NearbyPlace {
   """경도"""
   longitude: Float!
 
-  """영어 이름"""
+  """고른 언어의 이름"""
   name: String!
 
   """한글 이름"""
@@ -288,10 +376,25 @@ type NearbyPlaces {
 }
 
 type Query {
+  """시·도마다 attractions의 건수. 지역이 아닌 조건은 attractions와 같다. 0인 시·도도 넣는다."""
+  attractionRegionCounts(
+    """분류의 코드. itemFilters의 categories에 있는 값"""
+    category: String
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
+    """이름과 주소에서 찾을 검색어. 100자까지"""
+    search: String
+  ): [RegionCount!]!
+
   """관광지"""
   attractions(
     """분류의 코드. itemFilters의 categories에 있는 값"""
     category: String
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
 
     """1 이상"""
     page: Int! = 1
@@ -301,6 +404,9 @@ type Query {
 
     """시·도의 코드. itemFilters의 regions에 있는 값"""
     region: String
+
+    """시·도의 코드 여러 개. 하나라도 맞으면 넣는다. 비어 있으면 고르지 않은 것으로 본다."""
+    regions: [String!]
 
     """이름과 주소에서 찾을 검색어. 100자까지"""
     search: String
@@ -314,18 +420,45 @@ type Query {
     """앞에서 받은 nextCursor. 넣지 않으면 처음부터"""
     after: String
     itemId: Int!
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
   ): CommentPage!
 
   """한 달의 날짜마다 열리는 축제의 수"""
   festivalCalendar(
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
     """YYYY-MM. 한국 날짜로 이번 달부터 12개월 뒤까지"""
     month: String!
   ): FestivalCalendar!
+
+  """시·도마다 festivals의 건수. 지역이 아닌 조건은 festivals와 같다. 0인 시·도도 넣는다."""
+  festivalRegionCounts(
+    """이날이나 그 뒤에 하루라도 열리는 축제. YYYY-MM-DD"""
+    from: String
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
+    """이름과 주소에서 찾을 검색어. 100자까지"""
+    search: String
+
+    """넣지 않으면 진행 중과 예정"""
+    status: FestivalStatus
+
+    """이날이나 그 전에 하루라도 열리는 축제. YYYY-MM-DD"""
+    to: String
+  ): [RegionCount!]!
 
   """축제. 진행 상태를 넣지 않으면 종료된 축제는 뺀다."""
   festivals(
     """이날이나 그 뒤에 하루라도 열리는 축제. YYYY-MM-DD"""
     from: String
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
 
     """1 이상"""
     page: Int! = 1
@@ -335,6 +468,9 @@ type Query {
 
     """시·도의 코드. itemFilters의 regions에 있는 값"""
     region: String
+
+    """시·도의 코드 여러 개. 하나라도 맞으면 넣는다. 비어 있으면 고르지 않은 것으로 본다."""
+    regions: [String!]
 
     """이름과 주소에서 찾을 검색어. 100자까지"""
     search: String
@@ -351,13 +487,24 @@ type Query {
   health: String!
 
   """축제나 관광지 하나"""
-  item(id: Int!): Item!
+  item(
+    id: Int!
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+  ): Item!
 
   """목록의 조건에서 고를 항목"""
-  itemFilters: ItemFilters!
+  itemFilters(
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+  ): ItemFilters!
 
   """로그인한 회원이 좋아요를 누른 아이템. 최근에 누른 순이고, 종료된 축제도 넣는다."""
   likedItems(
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
     """1 이상"""
     page: Int! = 1
 
@@ -370,15 +517,52 @@ type Query {
   me: User
 
   """로그인한 회원 자신의 댓글. 없거나 비회원이면 null"""
-  myComment(itemId: Int!): Comment
+  myComment(
+    itemId: Int!
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+  ): Comment
+
+  """로그인한 회원이 쓴 댓글. 10개씩 돌려준다. 고른 언어에서 볼 수 없는 아이템의 댓글은 뺀다."""
+  myComments(
+    """앞에서 받은 nextCursor. 넣지 않으면 처음부터"""
+    after: String
+
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+  ): MyCommentPage!
 
   """아이템에서 5km 안의 근처 장소"""
   nearbyPlaces(
     itemId: Int!
 
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
     """넣지 않으면 전체"""
     type: NearbyPlaceType
   ): NearbyPlaces!
+
+  """메인에 보여줄 최근 댓글. 최신순이고, 너무 짧은 글과 같은 내용, 같은 아이템의 댓글은 뺀다."""
+  recentComments(
+    """화면의 언어. 보여줄 아이템과 글의 언어를 정한다."""
+    language: Language = EN
+
+    """1부터 12까지"""
+    limit: Int! = 8
+  ): [CommentWithItem!]!
+}
+
+type RegionCount {
+  """조건으로 보낼 코드"""
+  code: String!
+
+  """조건에 맞는 아이템의 수. 없으면 0"""
+  count: Int!
+
+  """화면에 보여줄 이름"""
+  name: String!
 }
 
 type User {
@@ -389,9 +573,9 @@ type User {
 }
 
 type VisitInfoEntry {
-  """항목의 영어 이름"""
+  """고른 언어로 쓴 항목의 이름"""
   label: String!
 
-  """영어 내용"""
+  """고른 언어로 쓴 내용"""
   text: String!
 }
