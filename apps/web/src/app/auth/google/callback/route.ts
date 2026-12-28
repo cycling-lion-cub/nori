@@ -53,8 +53,11 @@ export async function GET(request: NextRequest) {
   try {
     session = await loginWithGoogleCode(code, `${origin}/auth/google/callback`);
   } catch (error) {
+    // 에러 객체에는 인가 코드가 들어 있어 코드만 남긴다.
+    const errorCode = toErrorCode(error);
+    console.error(`Google 로그인 실패: ${errorCode}`);
     const status =
-      toErrorCode(error) === 'SERVICE_UNAVAILABLE' ? 'unavailable' : 'failed';
+      errorCode === 'SERVICE_UNAVAILABLE' ? 'unavailable' : 'failed';
     return done(loginPageUrl(returnTo, status));
   }
 
