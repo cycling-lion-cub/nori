@@ -31,6 +31,55 @@ export const buttonSecondary = style([
   { background: vars.color.surfaceMuted, color: vars.color.text },
 ]);
 
+// 등록·저장·확인처럼 내용을 확정하는 버튼(검은 바탕). 화면 이동에는 buttonPrimary를 쓴다.
+export const buttonInk = style([
+  button,
+  { background: vars.color.ink, color: vars.color.primaryText },
+]);
+
+export const buttonOutline = style([
+  button,
+  {
+    border: `1px solid ${vars.color.primary}`,
+    background: vars.color.surface,
+    color: vars.color.primary,
+    selectors: {
+      '&:hover:not(:disabled)': { background: vars.color.surfaceSubtle },
+    },
+  },
+]);
+
+// 삭제·탈퇴처럼 되돌릴 수 없는 일에만 쓴다.
+export const buttonDanger = style([
+  button,
+  {
+    border: `1px solid ${vars.color.danger}`,
+    background: vars.color.surface,
+    color: vars.color.danger,
+    selectors: {
+      '&:hover:not(:disabled)': { background: vars.color.dangerBg },
+    },
+  },
+]);
+
+// 다시 시도·닫기·더 보기 같은 작은 알약 버튼
+export const buttonPill = style([
+  button,
+  {
+    minHeight: vars.size.touch,
+    padding: '0 20px',
+    border: `1px solid ${vars.color.border}`,
+    borderRadius: vars.radius.pill,
+    background: vars.color.surface,
+    color: vars.color.text,
+    fontSize: 14,
+    fontWeight: 500,
+    selectors: {
+      '&:hover:not(:disabled)': { background: vars.color.surfaceSubtle },
+    },
+  },
+]);
+
 // 공통 상태 뱃지(행사 상태)
 const badgeBase = style({
   display: 'inline-block',
