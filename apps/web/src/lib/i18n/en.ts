@@ -573,4 +573,9 @@ export const EN: Record<string, string> = {
   경북: 'Gyeongbuk',
   경남: 'Gyeongnam',
   제주: 'Jeju',
+  // 공통 부품(components)
+  '5점 중 {n}점': '{n} out of 5',
+  '평균 별점 5점 중 {n}점': 'Average rating {n} out of 5',
+  '댓글 {n}개': '{n} comments',
+  '댓글 {n}개#one': '{n} comment',
 };
