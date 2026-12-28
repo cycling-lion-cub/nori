@@ -8,7 +8,9 @@ import type { GraphQLContext } from './common/graphql-context.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CommentsModule } from './comments/comments.module.js';
 import { PlacesModule } from './places/places.module.js';
+import { HealthController } from './health/health.controller.js';
 import { HealthResolver } from './health/health.resolver.js';
+import { DatabaseShutdown } from './prisma/database-shutdown.js';
 
 const schemaFile = fileURLToPath(
   new URL('../../../packages/graphql/schema.graphql', import.meta.url),
@@ -34,6 +36,7 @@ const schemaFile = fileURLToPath(
     AuthModule,
     CommentsModule,
   ],
-  providers: [HealthResolver],
+  controllers: [HealthController],
+  providers: [HealthResolver, DatabaseShutdown],
 })
 export class AppModule {}
