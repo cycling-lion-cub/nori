@@ -19,6 +19,7 @@ export const testEnv = {
   DATABASE_URL: testDatabaseUrl.href,
   CORS_ORIGINS: '',
   GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_SECRET: '',
 };
 
 const src = fileURLToPath(new URL('./src/', import.meta.url));

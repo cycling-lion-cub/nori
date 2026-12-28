@@ -9,6 +9,8 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional().default(''),
   // 로그인할 때만 필요하므로 없어도 서버는 켜진다.
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  // 인가 코드로 로그인할 때만 필요하다.
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
 });
 
 const parseEnvironment = () => {
@@ -19,6 +21,7 @@ const parseEnvironment = () => {
       DATABASE_URL: process.env.DATABASE_URL,
       CORS_ORIGINS: process.env.CORS_ORIGINS,
       GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
