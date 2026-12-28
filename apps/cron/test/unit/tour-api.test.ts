@@ -1,0 +1,346 @@
+import { config } from '#config';
+import {
+  TourApiError,
+  TourApiLimitError,
+} from '#src/tour-api/tour-api.error.js';
+import { TourApiService } from '#src/tour-api/tour-api.service.js';
+
+const KEY = 'fake+key/==';
+const PAGE = { pageNo: 1, numOfRows: 10 };
+
+const place = {
+  contentid: '126508',
+  contenttypeid: '12',
+  title: ' 경복궁 ',
+  addr1: '서울특별시 종로구 사직로 161',
+  addr2: '(세종로)',
+  mapx: '126.9769930325',
+  mapy: '37.5788222356',
+  lDongRegnCd: '11',
+  lDongSignguCd: '110',
+  lclsSystm1: 'HS',
+  lclsSystm2: 'HS01',
+  lclsSystm3: 'HS010100',
+  firstimage: 'http://tong.visitkorea.or.kr/1.jpg',
+  cpyrhtDivCd: 'Type3',
+  modifiedtime: '20261224093000',
+  showflag: '1',
+};
+
+const fetchMock = vi.fn<(url: string) => Promise<Response>>();
+const service = new TourApiService();
+
+function reply(body: unknown, status = 200) {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  fetchMock.mockResolvedValueOnce(new Response(text, { status }));
+}
+
+function success(items: unknown[], totalCount = items.length) {
+  return {
+    response: {
+      header: { resultCode: '0000', resultMsg: 'OK' },
+      body: { items: items.length ? { item: items } : '', totalCount },
+    },
+  };
+}
+
+function requestedUrl() {
+  return new URL(fetchMock.mock.calls[0][0]);
+}
+
+describe('TourAPI', () => {
+  beforeEach(() => {
+    config.TOUR_API_KEY = KEY;
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  describe('정상 응답', () => {
+    test('영문 서비스의 장소 목록을 받는다', async () => {
+      const title = 'Gyeongbokgung Palace (경복궁)';
+      reply(
+        success([
+          { ...place, contenttypeid: '76', title, addr1: '161 Sajik-ro' },
+          { ...place, contenttypeid: '77', title: 'Terminal', addr1: '' },
+        ]),
+      );
+      const { items } = await service.listEnglishPlaces(PAGE);
+      expect(requestedUrl().pathname).toBe(
+        '/B551011/EngService2/areaBasedSyncList2',
+      );
+      expect(items).toMatchObject([
+        {
+          id: 126508,
+          type: 'ATTRACTION',
+          title,
+          address: '161 Sajik-ro',
+          regionCode: '11',
+        },
+        { type: null, address: null },
+      ]);
+    });
+
+    test('영문 서비스의 설명을 받고, 비어 있으면 null이다', async () => {
+      reply(success([{ overview: 'A palace.<br />It is big.' }]));
+      expect(await service.getEnglishDescription(264337)).toBe(
+        'A palace.\nIt is big.',
+      );
+      expect(requestedUrl().pathname).toBe(
+        '/B551011/EngService2/detailCommon2',
+      );
+      expect(requestedUrl().searchParams.get('contentId')).toBe('264337');
+
+      reply(success([{ overview: '' }]));
+      expect(await service.getEnglishDescription(1)).toBeNull();
+      reply(success([]));
+      expect(await service.getEnglishDescription(1)).toBeNull();
+    });
+
+    test('장소 목록을 서비스에서 쓰는 모양으로 바꾼다', async () => {
+      reply(success([place], 52145));
+
+      expect(await service.listPlaces(PAGE)).toEqual({
+        totalCount: 52145,
+        namesWithoutId: [],
+        items: [
+          {
+            id: 126508,
+            type: 'ATTRACTION',
+            name: '경복궁',
+            address: '서울특별시 종로구 사직로 161 (세종로)',
+            latitude: 37.5788222356,
+            longitude: 126.9769930325,
+            regionCode: '11',
+            sigunguCode: '110',
+            category1: 'HS',
+            category2: 'HS01',
+            category3: 'HS010100',
+            imageUrl: 'http://tong.visitkorea.or.kr/1.jpg',
+            imageCopyright: 'Type3',
+            modifiedAt: new Date('2026-12-24T00:30:00Z'),
+            isHidden: false,
+          },
+        ],
+      });
+    });
+
+    test('비어 있는 항목은 null로, 숨김 처리는 참으로 바꾼다', async () => {
+      reply(
+        success([
+          {
+            ...place,
+            addr1: '',
+            addr2: '',
+            mapx: '0',
+            mapy: '',
+            firstimage: '',
+            showflag: '0',
+          },
+        ]),
+      );
+
+      const { items } = await service.listPlaces(PAGE);
+      expect(items[0]).toMatchObject({
+        address: null,
+        latitude: null,
+        longitude: null,
+        imageUrl: null,
+        isHidden: true,
+      });
+    });
+
+    test('번호가 비어 있는 장소는 이름만 따로 돌려준다', async () => {
+      reply(success([{ ...place, contentid: '', title: '번호 없음' }, place]));
+      const { items, namesWithoutId } = await service.listPlaces(PAGE);
+      expect(items.map(({ id }) => id)).toEqual([126508]);
+      expect(namesWithoutId).toEqual(['번호 없음']);
+    });
+
+    test('축제의 장소 정보와 기간을 함께 받는다', async () => {
+      reply(
+        success([
+          {
+            ...place,
+            contenttypeid: '15',
+            showflag: undefined,
+            eventstartdate: '20261224',
+            eventenddate: '20270103',
+          },
+        ]),
+      );
+
+      const { items } = await service.listFestivals({
+        ...PAGE,
+        startDate: '2026-12-24',
+      });
+      expect(items).toMatchObject([
+        {
+          id: 126508,
+          type: 'FESTIVAL',
+          name: '경복궁',
+          isHidden: false,
+          startDate: '2026-12-24',
+          endDate: '2027-01-03',
+        },
+      ]);
+      expect(requestedUrl().searchParams.get('eventStartDate')).toBe(
+        '20261224',
+      );
+    });
+
+    test('상세 정보를 기능마다 받는다', async () => {
+      reply(success([{ overview: '설명', homepage: '', tel: '02-1' }]));
+      expect(await service.getCommon(1)).toEqual({
+        description: '설명',
+        homepageUrl: null,
+        contact: '02-1',
+      });
+
+      reply(success([{ usetime: '09:00', restdate: '화', parking: '가능' }]));
+      expect(await service.getAttractionIntro(1)).toEqual({
+        hours: '09:00',
+        closedDays: '화',
+        parking: '가능',
+        contact: null,
+      });
+
+      reply(success([{ eventplace: '광장', usetimefestival: '무료' }]));
+      expect(await service.getFestivalIntro(1)).toEqual({
+        venue: '광장',
+        hours: null,
+        fee: '무료',
+      });
+
+      reply(success([{ infoname: '입장료', infotext: '3,000원' }]));
+      expect(await service.listAttractionInfo(1)).toEqual([
+        { name: '입장료', text: '3,000원' },
+      ]);
+
+      reply(success([{ originimgurl: 'http://a/1.jpg', cpyrhtDivCd: '' }]));
+      expect(await service.listImages(1)).toEqual([
+        { url: 'http://a/1.jpg', copyright: null },
+      ]);
+    });
+  });
+
+  describe('요청 주소', () => {
+    test('날짜와 숨김 여부를 TourAPI의 형식으로 보낸다', async () => {
+      reply(success([]));
+      await service.listPlaces({
+        ...PAGE,
+        modifiedDate: '2026-12-24',
+        isHidden: false,
+      });
+
+      const { searchParams } = requestedUrl();
+      expect(searchParams.get('modifiedtime')).toBe('20261224');
+      expect(searchParams.get('showflag')).toBe('1');
+      expect(searchParams.get('MobileApp')).toBe('AppTest');
+    });
+
+    test('조건을 넣지 않으면 보내지 않는다', async () => {
+      reply(success([]));
+      await service.listPlaces(PAGE);
+      expect(requestedUrl().searchParams.has('modifiedtime')).toBe(false);
+      expect(requestedUrl().searchParams.has('showflag')).toBe(false);
+    });
+
+    test('키는 한 번만 인코딩한다', async () => {
+      reply(success([]));
+      await service.listPlaces(PAGE);
+      config.TOUR_API_KEY = encodeURIComponent(KEY);
+      reply(success([]));
+      await service.listPlaces(PAGE);
+
+      for (const [url] of fetchMock.mock.calls) {
+        expect(new URL(url).searchParams.get('serviceKey')).toBe(KEY);
+      }
+    });
+  });
+
+  describe('빈 목록', () => {
+    test('결과가 없으면 빈 목록이다', async () => {
+      reply(success([]));
+      expect(await service.listPlaces(PAGE)).toEqual({
+        items: [],
+        namesWithoutId: [],
+        totalCount: 0,
+      });
+    });
+
+    test('자료 없음 코드(03)도 빈 목록이다', async () => {
+      reply({ response: { header: { resultCode: '03' }, body: '' } });
+      expect(await service.listImages(1)).toEqual([]);
+    });
+
+    test('상세 정보가 없으면 null이다', async () => {
+      reply(success([]));
+      expect(await service.getCommon(1)).toBeNull();
+    });
+  });
+
+  describe('한도 초과', () => {
+    test.each<[string, unknown, number]>([
+      ['HTTP 429', 'API rate limit exceeded', 429],
+      ['결과 코드 22', { resultCode: '22', resultMsg: 'LIMIT' }, 200],
+      [
+        'XML 응답',
+        '<OpenAPI_ServiceResponse><cmmMsgHeader><returnAuthMsg>LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>',
+        200,
+      ],
+    ])('%s', async (_name, body, status) => {
+      reply(body, status);
+      await expect(service.listPlaces(PAGE)).rejects.toBeInstanceOf(
+        TourApiLimitError,
+      );
+    });
+  });
+
+  describe('에러', () => {
+    async function failure() {
+      const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(TourApiError);
+      expect(error).not.toBeInstanceOf(TourApiLimitError);
+      expect(error).toMatchObject({ code: 'EXTERNAL_SERVICE_ERROR' });
+      const { message } = error as TourApiError;
+      expect(message).not.toContain(KEY);
+      expect(message).not.toContain(encodeURIComponent(KEY));
+      return message;
+    }
+
+    test('TourAPI가 알려 준 실패 이유를 남긴다', async () => {
+      reply({ resultCode: '10', resultMsg: 'INVALID_REQUEST_PARAMETER' });
+      expect(await failure()).toContain('10 INVALID_REQUEST_PARAMETER');
+    });
+
+    test('서버 오류', async () => {
+      reply('Unexpected errors', 500);
+      expect(await failure()).toContain('HTTP 500');
+    });
+
+    test('JSON이 아닌 응답', async () => {
+      reply('<html></html>');
+      await failure();
+    });
+
+    test('꼭 있어야 하는 항목이 빠지면 어느 항목인지 남긴다', async () => {
+      reply(success([place, { ...place, title: '' }]));
+      expect(await failure()).toContain('items.1.title');
+    });
+
+    test('연결하지 못함', async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+      expect(await failure()).toContain('연결하지 못했습니다');
+    });
+
+    test('키가 없으면 부르지 않는다', async () => {
+      config.TOUR_API_KEY = '';
+      const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(TourApiError);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
+});
