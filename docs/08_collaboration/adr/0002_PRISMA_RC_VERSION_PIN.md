@@ -36,7 +36,7 @@
 3. 마이그레이션은 `packages/database`에서만 만들고 적용한다. 서버와 cron은 실행하지 않는다.
 4. **코드 이동과 버전 올리기를 다른 PR로 나눈다.** 깨졌을 때 이동 때문인지 버전 때문인지 알아야 한다.
 5. 버전은 팀이 함께 올린다. 다섯 ORM 패키지와 CLI를 한 번에 바꾸고 이 표를 고친다. 두 조합을 섞지 않는다.
-6. 실행 환경도 하경·경래 기준으로 시작한다: TypeScript 7, PostgreSQL 17, Node 26. 자세한 버전표는 `docs/02_architecture/TECH_STACK.md`(작성 예정)에 둔다.
+6. 실행 환경도 하경·경래 기준으로 시작한다: TypeScript 7, PostgreSQL 17, Node 26. 자세한 버전표는 [TECH_STACK](../../02_architecture/TECH_STACK.md)에 둔다.
 
 ## 결과
 

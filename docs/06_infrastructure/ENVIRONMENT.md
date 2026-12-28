@@ -1,0 +1,94 @@
+# 환경 변수와 로컬 실행 환경
+
+- 목적 및 범위: 앱이 읽는 환경 변수와 파일, 로컬 포트를 바꾸는 방법을 적는다. 컨테이너로 띄우는 방법은 [DEPLOYMENT](DEPLOYMENT.md)에 있다.
+- 담당 역할: 구조(홍균), 백엔드(하경), 웹(경래)
+- 최종 갱신: 2026-12-28
+- 합의 상태: 제안
+- 구현 상태: 구현
+- 검증 상태: 부분 검증(커밋 `66add8d`의 코드와 설정을 읽어 확인. 변수마다 실행해 보지는 않음)
+
+값은 적지 않는다. 이름의 정본은 루트 `.env.example`과 `apps/web/.env.example`이다.
+
+## 파일
+
+| 파일                  | 읽는 곳                                                            | 만드는 방법                                       |
+| --------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| `.env`                | `server`, `cron`, `packages/database`, 테스트 설정, `compose.yaml` | `cp .env.example .env`                            |
+| `apps/web/.env.local` | `web`(`next dev`, `next build`, codegen)                           | 기본값을 바꿀 때만 `apps/web/.env.example`을 복사 |
+
+- 두 파일 모두 Git과 Docker 이미지에서 제외된다.
+- 이미 셸이나 CI에 있는 변수가 파일보다 우선한다.
+- `server`와 `cron`은 켜질 때 값을 검사한다. 필요한 값이 없으면 이름을 출력하고 종료한다.
+
+## 루트 `.env`
+
+### 앱이 읽는 값
+
+| 이름                  | 쓰는 앱                      | 필수        | 기본값                      | 내용                                                            |
+| --------------------- | ---------------------------- | ----------- | --------------------------- | --------------------------------------------------------------- |
+| `NODE_ENV`            | `server`, `cron`             | 아니요      | `development`               | `production`이면 CORS 목록을 적용하고 쿠키에 `Secure`를 붙인다. |
+| `DATABASE_URL`        | `server`, `cron`, `database` | 예          | 없음(예시 파일에 로컬용 값) | PostgreSQL 주소                                                 |
+| `PORT`                | `server`                     | 예          | 없음(예시 파일은 4000)      | API가 여는 포트                                                 |
+| `CORS_ORIGINS`        | `server`                     | 운영에서만  | 빈 값                       | 허용할 웹 주소. 쉼표로 나눈다. 개발에서는 모두 허용한다.        |
+| `GOOGLE_CLIENT_ID`    | `server`                     | 로그인할 때 | 빈 값                       | Google OAuth 클라이언트 ID                                      |
+| `TOUR_API_KEY`        | `cron`                       | 수집할 때   | 빈 값                       | TourAPI 인증키. 비밀 값                                         |
+| `TOUR_API_CALL_LIMIT` | `cron`                       | 아니요      | 950                         | 한 번 실행에서 TourAPI를 부르는 횟수의 상한. 1 이상의 정수      |
+| `GEMINI_API_KEY`      | `cron`                       | 번역할 때   | 빈 값                       | Gemini 키. 비밀 값                                              |
+| `GEMINI_MODEL`        | `cron`                       | 아니요      | `gemini-3.5-flash-lite`     | 번역 모델                                                       |
+
+키를 발급하는 방법은 [API_KEY_SETUP](../03_data/API_KEY_SETUP.md)에 있다.
+
+### `compose.yaml`만 읽는 값
+
+| 이름                     | 기본값         | 내용                                 |
+| ------------------------ | -------------- | ------------------------------------ |
+| `DB_PORT`                | 5433           | 내 컴퓨터에서 여는 DB 포트           |
+| `WEB_PORT`               | 3000           | 내 컴퓨터에서 여는 웹 컨테이너 포트  |
+| `SERVER_PORT`            | 4000           | 내 컴퓨터에서 여는 API 컨테이너 포트 |
+| `CONTAINER_DATABASE_URL` | compose의 `db` | 컨테이너에서 보는 DB 주소            |
+
+`CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `TOUR_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`은 컨테이너에도 전달된다. `DATABASE_URL`은 전달되지 않는다. `localhost`가 컨테이너 자신을 가리키기 때문이다.
+
+## 웹 `apps/web/.env.local`
+
+모두 없어도 개발 서버는 켜진다.
+
+| 이름                      | 읽는 때              | 기본값                              | 내용                                                                                           |
+| ------------------------- | -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GRAPHQL_URL` | **빌드할 때 박힌다** | `http://localhost:4000/api/graphql` | API 주소. 지금은 Next.js 서버와 codegen만 쓴다.                                                |
+| `SITE_URL`                | 빌드와 실행          | `http://localhost:3000`             | 메타 정보와 사이트맵에 쓰는 주소. 미리 만든 화면에는 빌드할 때의 값이 남는다.                  |
+| `API_URL`                 | 실행                 | 없음                                | 웹 서버가 API를 부르는 주소. 있으면 `NEXT_PUBLIC_GRAPHQL_URL`보다 먼저 쓴다.                   |
+| `APP_ORIGIN`              | 실행                 | 요청의 주소                         | 로그인하고 돌아올 웹 주소. 프록시 뒤에서 주소가 달라질 때 쓴다.                                |
+| `GOOGLE_CLIENT_ID`        | 실행                 | 없음                                | 루트 `.env`의 값과 같은 ID. 웹은 루트 파일을 읽지 않으므로 따로 넣는다.                        |
+| `DEV_COMMENT_USER_ID`     | 실행(개발만)         | 없음                                | 로그인 없이 회원을 흉내 내는 경래 API용 설정. 지금 `server`는 이 헤더를 읽지 않아 효과가 없다. |
+
+`NEXT_PUBLIC_`으로 시작하는 값은 브라우저에 그대로 보인다. 비밀 값을 넣지 않는다.
+
+## 포트를 바꿀 때
+
+| 바꿀 것             | 고칠 곳                                                                        |
+| ------------------- | ------------------------------------------------------------------------------ |
+| DB(기본 5433)       | `.env`의 `DB_PORT`와 `DATABASE_URL`의 포트를 함께 바꾼다.                      |
+| 개발 서버 API(4000) | `.env`의 `PORT`, `apps/web/.env.local`의 `NEXT_PUBLIC_GRAPHQL_URL`             |
+| 개발 서버 웹(3000)  | `pnpm --filter @nori/web dev --port 3001`처럼 실행한다. `SITE_URL`도 맞춘다.   |
+| 컨테이너의 웹과 API | `.env`의 `WEB_PORT`, `SERVER_PORT`. 웹 이미지에 주소가 박히므로 다시 빌드한다. |
+
+## 변수를 더할 때
+
+1. 앱의 `src/config/config.ts`에서 읽고 검사한다. 웹은 쓰는 곳에서 읽는다.
+2. `.env.example`에 이름과 설명만 더한다.
+3. `turbo.json`에서 그 변수를 쓰는 작업에 이름을 더한다. 적지 않으면 셸이나 CI에서 준 값이 작업에 전달되지 않는다.
+4. 컨테이너에서 필요하면 `compose.yaml`에 더한다.
+5. 테스트에 실제 값이 섞이지 않게 `vitest.config.ts`의 `testEnv`에 더한다.
+6. 이 문서의 표를 고친다.
+
+## 남은 작업 및 제약
+
+- 커밋 `66add8d`의 `compose.yaml`은 `TOUR_API_CALL_LIMIT`를 `cron` 컨테이너에 넘기지 않는다. 넘기기 전까지는 `docker compose run --rm -e TOUR_API_CALL_LIMIT=300 cron`처럼 준다.
+- 배포 환경에 비밀 값을 넣는 방법은 정하지 않았다.
+- 로그인 방식을 맞추면([ADR 0003](../08_collaboration/adr/0003_SESSION_LOGIN.md)) Google 관련 변수가 바뀔 수 있다.
+
+## 관련 문서와 출처
+
+- 코드: `apps/server/src/config/`, `apps/cron/src/config/`, `apps/web/src/lib/`, `packages/database/prisma.config.ts`
+- `하경:docs/environment.md`([보관 목록](../09_archive/README.md))
