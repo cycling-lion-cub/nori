@@ -4,8 +4,8 @@
 - 담당 역할: 백엔드(하경), 웹(경래)
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안
-- 구현 상태: 진행 중(서버의 세션과 code 교환은 구현, 웹 연결은 남음)
-- 검증 상태: 부분 검증(서버 쪽만 가짜 Google로 자동 테스트. 실제 Google 계정은 미확인)
+- 구현 상태: 구현(서버의 세션과 code 교환, 웹의 쿠키 전달)
+- 검증 상태: 부분 검증(서버는 가짜 Google로 자동 테스트, 웹은 DB에 세션을 넣어 화면 확인. 실제 Google 계정은 미확인)
 - 결정 번호: [D-013](../DECISIONS.md)
 
 ## 맥락
@@ -39,8 +39,9 @@ sequenceDiagram
   B->>W: /login에서 로그인 시작
   W->>G: 리다이렉트(state 포함)
   G->>W: 콜백(code, state)
-  Note over W,A: state 확인 후 code를 ID 토큰으로 교환(교환할 곳은 미정)
-  W->>A: login(ID 토큰)
+  Note over W: state 확인
+  W->>A: loginWithGoogleCode(code, redirectUri)
+  A->>G: code를 ID 토큰으로 교환
   A-->>W: Set-Cookie nori_session
   W-->>B: 같은 쿠키를 다시 심고 보던 화면으로 이동
   B->>W: 이후 요청(쿠키)
@@ -77,7 +78,7 @@ sequenceDiagram
 
 ## 미정 사항과 다시 검토할 조건
 
-- **code를 ID 토큰으로 바꿀 곳.** 웹이 하면 API를 고치지 않지만 `GOOGLE_CLIENT_SECRET`을 웹에 둔다. API가 하면 비밀값이 API에만 있다. 서버에 교환 기능(`loginWithGoogleCode`)을 구현해 두었다. 이 방식으로 확정할지는 하경과 경래가 정한다.
+- **code를 ID 토큰으로 바꿀 곳.** 웹이 하면 API를 고치지 않지만 `GOOGLE_CLIENT_SECRET`을 웹에 둔다. API가 하면 비밀값이 API에만 있다. 지금은 API가 바꾸고 웹도 이 방식(`loginWithGoogleCode`)에 연결했다(D-021). 확정할지는 하경과 경래가 정한다.
 - 앱 안 브라우저(카카오톡, 네이버 등)에서 로그인이 막힐 때의 안내. 하경 웹에 구현이 있다.
 - 세션 조회가 실제로 느려지면 캐시를 검토한다.
 

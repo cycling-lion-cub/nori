@@ -19,15 +19,15 @@
 
 ## 루트와 폴더별 문서
 
-| 문서                                                       | 내용                             |
-| ---------------------------------------------------------- | -------------------------------- |
-| [README](../README.md)                                     | 서비스 소개, 실행, 명령          |
-| [AGENTS](../AGENTS.md)                                     | 사람과 에이전트의 공통 작업 규칙 |
-| [DESIGN](../DESIGN.md)                                     | 시각 원칙, 토큰, 사진 기준       |
-| [apps/cron/AGENTS](../apps/cron/AGENTS.md)                 | 수집·번역 코드의 규칙            |
-| [packages/database/AGENTS](../packages/database/AGENTS.md) | 스키마를 바꾸는 순서             |
-| [apps/server/AGENTS](../apps/server/AGENTS.md)             | 서버 코드의 규칙                 |
-| `apps/web/AGENTS.md`                                       | 작성 예정                        |
+| 문서                                                       | 내용                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------ |
+| [README](../README.md)                                     | 서비스 소개, 실행, 명령                                |
+| [AGENTS](../AGENTS.md)                                     | 사람과 에이전트의 공통 작업 규칙                       |
+| [DESIGN](../DESIGN.md)                                     | 시각 원칙, 토큰, 사진 기준                             |
+| [apps/cron/AGENTS](../apps/cron/AGENTS.md)                 | 수집·번역 코드의 규칙                                  |
+| [packages/database/AGENTS](../packages/database/AGENTS.md) | 스키마를 바꾸는 순서                                   |
+| [apps/server/AGENTS](../apps/server/AGENTS.md)             | 서버 코드의 규칙                                       |
+| [apps/web/AGENTS](../apps/web/AGENTS.md)                   | Next.js가 만든 안내만 있다. 웹의 작업 규칙은 작성 예정 |
 
 ## 01. 기획
 
@@ -56,15 +56,15 @@
 
 ## 04. 개발
 
-| 문서                                           | 내용                                      |
-| ---------------------------------------------- | ----------------------------------------- |
-| [API_CONTRACT](04_development/API_CONTRACT.md) | 웹과 서버의 GraphQL 계약                  |
-| [BACKEND](04_development/BACKEND.md)           | 서버 코드 작성법                          |
-| `04_development/FRONTEND.md` 작성 예정         | 웹 코드 작성법                            |
-| `04_development/WEB_SCREENS.md` 작성 예정      | 화면별 구성                               |
-| [AUTH](04_development/AUTH.md)                 | 서버의 로그인과 세션. 웹 흐름은 작성 예정 |
-| `04_development/I18N.md` 작성 예정             | 화면 언어와 문구                          |
-| `04_development/specs/`, `tasks/` 작성 예정    | 기능 스펙과 작업 문서                     |
+| 문서                                           | 내용                            |
+| ---------------------------------------------- | ------------------------------- |
+| [API_CONTRACT](04_development/API_CONTRACT.md) | 웹과 서버의 GraphQL 계약        |
+| [BACKEND](04_development/BACKEND.md)           | 서버 코드 작성법                |
+| [FRONTEND](04_development/FRONTEND.md)         | 웹 코드 작성법                  |
+| `04_development/WEB_SCREENS.md` 작성 예정      | 화면별 구성                     |
+| [AUTH](04_development/AUTH.md)                 | 로그인과 세션, 웹의 로그인 흐름 |
+| [I18N](04_development/I18N.md)                 | 화면 언어와 문구                |
+| `04_development/specs/`, `tasks/` 작성 예정    | 기능 스펙과 작업 문서           |
 
 ## 05~07. 고도화, 인프라, 검증
 

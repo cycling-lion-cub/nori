@@ -5,7 +5,7 @@
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안
 - 구현 상태: 구현
-- 검증 상태: 부분 검증(커밋 `cd80f8b`의 코드와 설정을 읽어 확인. 변수마다 실행해 보지는 않음)
+- 검증 상태: 부분 검증(커밋 `cd80f8b`의 코드와 설정을, 웹의 변수는 `8c27773`의 코드를 읽어 확인. 변수마다 실행해 보지는 않음)
 
 값은 적지 않는다. 이름의 정본은 루트 `.env.example`과 `apps/web/.env.example`이다.
 
@@ -14,7 +14,7 @@
 | 파일                  | 읽는 곳                                                            | 만드는 방법                                       |
 | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
 | `.env`                | `server`, `cron`, `packages/database`, 테스트 설정, `compose.yaml` | `cp .env.example .env`                            |
-| `apps/web/.env.local` | `web`(`next dev`, `next build`, codegen)                           | 기본값을 바꿀 때만 `apps/web/.env.example`을 복사 |
+| `apps/web/.env.local` | `web`(`next dev`, `next build`)                                    | 기본값을 바꿀 때만 `apps/web/.env.example`을 복사 |
 
 - 두 파일 모두 Git과 Docker 이미지에서 제외된다.
 - 앱에 전달된 셸이나 CI의 변수는 파일보다 우선한다. 단, 루트의 `pnpm dev`처럼 turbo로 도는 명령에는 `turbo.json`의 `globalEnv`와 그 작업의 `env`, `passThroughEnv`에 적은 변수만 전달된다.
@@ -86,7 +86,6 @@
 ## 남은 작업 및 제약
 
 - 배포 환경에 비밀 값을 넣는 방법은 정하지 않았다.
-- 웹의 로그인을 서버의 세션에 맞추면([AUTH](../04_development/AUTH.md)) 웹의 Google 관련 변수가 바뀔 수 있다.
 
 ## 관련 문서와 출처
 
