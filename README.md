@@ -11,7 +11,7 @@ Nori(놀이, 임시 이름)는 외국인이 한국의 축제와 여행지를 찾
 
 영환, 홍균, 경래, 하경이 따로 만든 네 레포를 하나로 합치는 중이다. 문서는 영환, 구조와 협업 장치는 홍균, 디자인은 경래, 백엔드는 하경의 것을 기준으로 한다.
 
-> 웹과 API의 계약을 맞추는 중이다. 두 앱을 모두 켜도 웹 화면에는 아직 데이터가 나오지 않는다.
+> 웹과 API의 계약을 맞추는 중이다. 샘플 데이터를 넣고 두 앱을 켜도 웹 화면에는 아직 나오지 않는다. API의 시험 화면에서는 조회할 수 있다.
 
 ## 준비물
 
@@ -30,7 +30,8 @@ cp .env.example .env               # 1. 환경 변수 파일
 docker compose up -d --wait db     # 2. PostgreSQL(5433번)
 pnpm install                       # 3. 패키지 설치
 pnpm db:migrate                    # 4. 테이블 만들기
-pnpm dev                           # 5. 개발 서버
+pnpm db:seed                       # 5. 샘플 데이터 넣기(외부 API 키가 필요 없다)
+pnpm dev                           # 6. 개발 서버
 ```
 
 | 주소                                | 내용                    |
@@ -38,7 +39,7 @@ pnpm dev                           # 5. 개발 서버
 | <http://localhost:3000>             | 웹                      |
 | <http://localhost:4000/api/graphql> | GraphQL API와 시험 화면 |
 
-- DB는 비어 있다. 채우는 순서는 [수집 문서](docs/03_data/INGESTION.md#처음-채울-때)에 있다.
+- 샘플은 지어낸 데이터다. 실제 데이터를 받기 전에 `pnpm db:seed:clear`로 지운다. 받는 순서는 [수집 문서](docs/03_data/INGESTION.md#처음-채울-때)에 있다.
 - 포트가 겹치면 [바꾸는 방법](docs/06_infrastructure/ENVIRONMENT.md#포트를-바꿀-때)을 본다.
 - 앱까지 컨테이너로 띄우려면 [DEPLOYMENT](docs/06_infrastructure/DEPLOYMENT.md)를 본다.
 
@@ -53,6 +54,8 @@ pnpm dev                           # 5. 개발 서버
 | `pnpm format`, `pnpm format:check` | 포맷, 검사만 하기                                              |
 | `pnpm db:migrate`                  | 개발용 DB에 마이그레이션 적용                                  |
 | `pnpm db:test:prepare`             | 테스트용 DB를 만들고 마이그레이션 적용                         |
+| `pnpm db:seed`                     | 개발용 DB에 샘플 데이터 넣기. 외부 API를 부르지 않는다.        |
+| `pnpm db:seed:clear`               | 샘플 데이터 지우기. 샘플 장소에 남긴 댓글과 좋아요도 지운다.   |
 | `pnpm test`                        | `server`와 `cron`의 테스트. 먼저 `db:test:prepare`가 필요하다. |
 | `pnpm schema:generate`             | `packages/graphql/schema.graphql` 다시 만들기                  |
 
