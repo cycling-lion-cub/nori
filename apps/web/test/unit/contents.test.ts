@@ -18,6 +18,7 @@ import {
   toContentPage,
   toContentSummary,
   toExcerpt,
+  toImageUrl,
   toKogl,
   toNearbyContent,
 } from '@/features/contents/mapper';
@@ -171,6 +172,74 @@ describe('상세', () => {
   it('원문을 받지 않았으면 비워 둔다', () => {
     expect(toContentDetail({ item }, 'ko').overviewOriginal).toBeNull();
   });
+
+  it('한국어 화면에서 설명과 방문 정보가 없어도 바꾼다', () => {
+    const detail = toContentDetail(
+      {
+        item: {
+          ...item,
+          name: '겨울빛 축제',
+          region: '전남광주',
+          description: null,
+          visitInfo: [],
+        },
+      },
+      'ko',
+    );
+    expect(detail).toMatchObject({
+      titleKo: '겨울빛 축제',
+      titleEn: null,
+      summary: null,
+      overview: null,
+      overviewOriginal: null,
+      visitInfo: [],
+    });
+  });
+});
+
+describe('사진 주소', () => {
+  const http = 'http://tong.visitkorea.or.kr/cms/a.jpg';
+  const https = 'https://tong.visitkorea.or.kr/cms/a.jpg';
+
+  it('TourAPI 사진만 https로 바꾼다', () => {
+    expect(toImageUrl(http)).toBe(https);
+    for (const url of [
+      https,
+      '/images/a.jpg',
+      'http://example.com/a.jpg',
+      'http://tong.visitkorea.or.kr.example.com/a.jpg',
+    ]) {
+      expect(toImageUrl(url)).toBe(url);
+    }
+  });
+
+  it('목록, 상세, 주변 장소의 사진에 모두 쓴다', () => {
+    expect(
+      toContentSummary({ ...festival, imageUrl: http }, 'en').imageUrl,
+    ).toBe(https);
+    const place = { id: 7, name: 'A', nameKo: '가', distance: 1 };
+    expect(
+      toNearbyContent({ ...place, type: 'SHOPPING', imageUrl: http }, 'en')
+        .content.imageUrl,
+    ).toBe(https);
+    const detail = toContentDetail(
+      {
+        item: {
+          ...festival,
+          address: null,
+          homepageUrl: null,
+          latitude: null,
+          longitude: null,
+          averageRating: null,
+          commentCount: 0,
+          visitInfo: [],
+          photos: [{ url: http, copyright: null }],
+        },
+      },
+      'ko',
+    );
+    expect(detail.photos).toEqual([{ url: https, kogl: null }]);
+  });
 });
 
 describe('주변 장소', () => {
@@ -232,11 +301,39 @@ describe('조건', () => {
 
 describe('표시', () => {
   it('기간을 보여 준다', () => {
-    expect(formatDateRange('2026-12-01', '2027-01-31')).toContain('2026');
+    expect(formatDateRange('2026-12-01', '2027-01-31')).toBe(
+      '2026.12.01 ~ 2027.01.31',
+    );
+    expect(formatDateRange('2026-12-01', '2026-12-01')).toBe('2026.12.01');
+    expect(formatDateRange('2026-12-01', null)).toBe('2026.12.01');
     expect(formatDateRange(null, null)).toBeNull();
   });
 
-  it('긴 설명은 단어 끝에서 줄인다', () => {
+  it('긴 설명은 마지막 문장 끝에서 줄인다', () => {
+    const first = `${'a'.repeat(50)} ${'b'.repeat(40)}`;
+    const rest = 'word '.repeat(40);
+    expect(toExcerpt(`${first}. ${rest}`)).toBe(`${first}…`);
+    expect(toExcerpt(`${first}! ${rest}`)).toBe(`${first}!…`);
+    expect(toExcerpt(`Hi. ${first}. Yes. ${rest}`)).toBe(`Hi. ${first}. Yes…`);
+  });
+
+  it('문장이 160번째 글자에서 끝나도 문장 끝으로 본다', () => {
+    const sentence = `${'a'.repeat(100)} ${'b'.repeat(58)}.`;
+    expect(sentence).toHaveLength(160);
+    expect(toExcerpt(`${sentence} more words`)).toBe(
+      `${sentence.slice(0, -1)}…`,
+    );
+  });
+
+  it('문장 끝이 너무 앞이면 단어 끝에서 줄인다', () => {
+    expect(toExcerpt(`Hello. ${'word '.repeat(60)}`)).toMatch(/word…$/);
+  });
+
+  it('띄어쓰기가 없으면 160자에서 줄인다', () => {
+    expect(toExcerpt('가'.repeat(300))).toBe(`${'가'.repeat(160)}…`);
+  });
+
+  it('문장 끝이 없는 긴 설명은 단어 끝에서 줄인다', () => {
     const excerpt = toExcerpt('word '.repeat(60));
     expect(excerpt?.endsWith('word…')).toBe(true);
     expect(excerpt!.length).toBeLessThanOrEqual(161);
