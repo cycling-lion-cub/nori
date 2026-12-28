@@ -68,15 +68,15 @@
 
 ## 05~07. 고도화, 인프라, 검증
 
-| 문서                                                | 내용                              |
-| --------------------------------------------------- | --------------------------------- |
-| [ROADMAP](05_enhancement/ROADMAP.md)                | 보류한 기능과 다시 볼 시점        |
-| [ENVIRONMENT](06_infrastructure/ENVIRONMENT.md)     | 환경 변수, 로컬 포트              |
-| [DEPLOYMENT](06_infrastructure/DEPLOYMENT.md)       | compose 사용법, 이미지, 배포 미정 |
-| `06_infrastructure/AWS_COST_AND_SCOPE.md` 작성 예정 | AWS 비용과 범위                   |
-| [TESTING](07_testing/TESTING.md)                    | 테스트 실행, CI, 검증한 범위      |
-| [QA_RESULTS](07_testing/QA_RESULTS.md)              | 기능별 확인 결과                  |
-| `07_testing/RELEASE_CHECKLIST.md` 작성 예정         | 공개 전 확인 목록                 |
+| 문서                                                          | 내용                              |
+| ------------------------------------------------------------- | --------------------------------- |
+| [ROADMAP](05_enhancement/ROADMAP.md)                          | 보류한 기능과 다시 볼 시점        |
+| [ENVIRONMENT](06_infrastructure/ENVIRONMENT.md)               | 환경 변수, 로컬 포트              |
+| [DEPLOYMENT](06_infrastructure/DEPLOYMENT.md)                 | compose 사용법, 이미지, 배포 미정 |
+| [AWS_COST_AND_SCOPE](06_infrastructure/AWS_COST_AND_SCOPE.md) | AWS 구성별 비용 비교와 운영 제안  |
+| [TESTING](07_testing/TESTING.md)                              | 테스트 실행, CI, 검증한 범위      |
+| [QA_RESULTS](07_testing/QA_RESULTS.md)                        | 기능별 확인 결과                  |
+| `07_testing/RELEASE_CHECKLIST.md` 작성 예정                   | 공개 전 확인 목록                 |
 
 ## 08. 협업
 
