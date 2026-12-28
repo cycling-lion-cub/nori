@@ -53,6 +53,30 @@ const MESSAGES_BY_TASK = {
     UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
     NOT_FOUND: '이미 삭제된 댓글입니다.',
   },
+  // 축제와 여행지의 하트
+  likeItem: {
+    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    INTERNAL_SERVER_ERROR: '하트를 저장하지 못했습니다. 다시 시도해 주세요.',
+    UNKNOWN: '하트를 저장하지 못했습니다. 다시 시도해 주세요.',
+  },
+  likeComment: {
+    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    FORBIDDEN: '자신의 댓글에는 좋아요를 누를 수 없습니다.',
+    NOT_FOUND: '이미 삭제된 댓글입니다.',
+    INTERNAL_SERVER_ERROR: '좋아요를 저장하지 못했습니다. 다시 시도해 주세요.',
+    UNKNOWN: '좋아요를 저장하지 못했습니다. 다시 시도해 주세요.',
+  },
+  updateName: {
+    BAD_USER_INPUT: '이름은 1자부터 30자까지 쓸 수 있습니다.',
+    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    INTERNAL_SERVER_ERROR: '이름을 저장하지 못했습니다. 다시 시도해 주세요.',
+    UNKNOWN: '이름을 저장하지 못했습니다. 다시 시도해 주세요.',
+  },
+  deleteAccount: {
+    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    INTERNAL_SERVER_ERROR: '탈퇴하지 못했습니다. 다시 시도해 주세요.',
+    UNKNOWN: '탈퇴하지 못했습니다. 다시 시도해 주세요.',
+  },
 } satisfies Record<string, Partial<Record<ErrorCode, string>>>;
 
 export type ErrorTask = keyof typeof MESSAGES_BY_TASK;

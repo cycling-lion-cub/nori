@@ -1,9 +1,14 @@
 import type {
   CommentFieldsFragment,
   CommentWithItemFieldsFragment,
+  CommentWithLikesFragment,
 } from '@/gql/graphql';
 import { toCategory } from '@/features/contents/mapper';
-import type { CommentData, CommentWithTarget } from '@/interfaces/comment';
+import type {
+  CommentData,
+  CommentWithTarget,
+  LikableComment,
+} from '@/interfaces/comment';
 import { isScore } from './rules';
 
 export const toComment = (comment: CommentFieldsFragment): CommentData => ({
@@ -14,6 +19,13 @@ export const toComment = (comment: CommentFieldsFragment): CommentData => ({
   rating: isScore(comment.rating) ? comment.rating : 1,
   createdAt: comment.createdAt,
   isEdited: comment.isEdited,
+});
+
+export const toLikableComment = (
+  comment: CommentWithLikesFragment,
+): LikableComment => ({
+  ...toComment(comment),
+  likes: { isLiked: comment.isLiked, likeCount: comment.likeCount },
 });
 
 export const toCommentWithTarget = (

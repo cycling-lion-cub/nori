@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import type { CommentData } from '@/interfaces/comment';
+import type { LikableComment } from '@/interfaces/comment';
 import { errorMessage, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import { CommentCard } from './CommentCard';
@@ -11,7 +11,7 @@ import type { CommentDraft, CommentInput } from './rules';
 import * as styles from './CommentSection.css';
 
 type Props = {
-  comment: CommentData;
+  comment: LikableComment;
   // 저장하지 못하고 남은 글. 있으면 수정할 때 이 글부터 보여 준다.
   draft: CommentDraft | null;
   pending: boolean;
@@ -65,6 +65,7 @@ export function MyComment({
       <CommentCard
         comment={comment}
         label={t('내 댓글#one')}
+        isMine
         menu={
           <details ref={menuRef} className={styles.menu}>
             <summary className={styles.menuButton} aria-label={t('댓글 옵션')}>

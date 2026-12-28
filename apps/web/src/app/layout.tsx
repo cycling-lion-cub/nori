@@ -5,7 +5,9 @@ import '@/styles/global.css';
 import { HeaderWithViewer } from '@/components/HeaderWithViewer';
 import { Footer } from '@/components/Footer';
 import { ToastProvider } from '@/components/Toast';
+import { fetchMe } from '@/features/auth/api';
 import { ChatBot } from '@/features/chat/ChatBot';
+import { LikesProvider } from '@/features/likes/LikesProvider';
 import { LangProvider } from '@/lib/i18n/client';
 import { getLang, getT } from '@/lib/i18n/server';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
@@ -28,8 +30,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function WithLang({ children }: { children: ReactNode }) {
-  return <LangProvider lang={await getLang()}>{children}</LangProvider>;
+// 화면이 함께 쓰는 요청 시점 값(언어, 회원)을 넘긴다.
+async function RequestProviders({ children }: { children: ReactNode }) {
+  const lang = await getLang();
+  // 회원은 기다리지 않는다. 조회에 실패하면 모르는 것(undefined)으로 둔다.
+  const viewer = fetchMe().then(
+    (me) => me?.id ?? null,
+    () => undefined,
+  );
+  return (
+    <LangProvider lang={lang}>
+      <LikesProvider viewer={viewer}>{children}</LikesProvider>
+    </LangProvider>
+  );
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -38,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         {/* 고른 언어(쿠키)는 요청 시점 값이라 화면 전체를 Suspense 안에 둔다. */}
         <Suspense fallback={null}>
-          <WithLang>
+          <RequestProviders>
             <ToastProvider>
               {/* usePathname과 로그인 쿠키는 요청 시점 정보를 쓰므로 Suspense로 감싼다. */}
               <Suspense fallback={null}>
@@ -52,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 <ChatBot />
               </Suspense>
             </ToastProvider>
-          </WithLang>
+          </RequestProviders>
         </Suspense>
       </body>
     </html>

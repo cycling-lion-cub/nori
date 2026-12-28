@@ -46,8 +46,7 @@ export const vars = createGlobalTheme(':root', {
     panel: '0 8px 28px rgba(0, 0, 0, 0.16)',
     toast: '0 6px 20px rgba(0, 0, 0, 0.2)',
   },
-  // 떠 있는 안내는 카드 안의 하트(2)보다 위, 고정 헤더(20)보다 아래에 둔다.
-  zIndex: { popover: '10', toast: '80' },
+  zIndex: { toast: '80' },
   font: {
     body: "'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif",
   },

@@ -94,6 +94,8 @@ async function DetailContent({ category, params }: Props) {
               )}
               <ShareActions
                 contentId={content.id}
+                title={title}
+                likes={content.likes}
                 path={contentPath(category, content.id)}
               />
             </div>

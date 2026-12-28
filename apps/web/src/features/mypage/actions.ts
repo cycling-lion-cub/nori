@@ -1,29 +1,18 @@
 'use server';
 
-import { fetchContent } from '@/features/contents/api';
-import type { ContentSummary } from '@/interfaces/content';
+import { fetchLikedContents } from '@/features/contents/api';
+import type { ContentPage } from '@/interfaces/content';
+import type { Result } from '@/interfaces/result';
+import { INVALID, isId, run } from '@/lib/action';
 import { isLang, type Lang } from '@/lib/i18n/core';
 
-const MAX_SAVED = 24;
-
-// 브라우저에 저장된 ID로 카드에 보여 줄 콘텐츠를 가져온다.
-// 사라졌거나 고른 언어로 볼 수 없는 콘텐츠는 빠진다. 하나도 못 불러왔으면 실패로 알린다.
-export async function fetchSavedContents(
-  ids: number[],
+// 저장한 곳의 "더 보기". 언어는 쿠키가 아니라 화면이 보여 주던 것을 받는다.
+export async function loadMoreSaved(
+  category: 'EVENT' | 'PLACE',
+  page: number,
   lang: Lang,
-): Promise<ContentSummary[]> {
-  if (!isLang(lang)) throw new Error('Invalid language');
-  const valid = ids
-    .filter((id) => Number.isInteger(id) && id > 0 && id <= 2_147_483_647)
-    .slice(-MAX_SAVED)
-    .reverse(); // 최근에 저장한 것부터
-  const results = await Promise.allSettled(
-    valid.map((id) => fetchContent(id, lang)),
-  );
-  if (results.length > 0 && results.every((r) => r.status === 'rejected')) {
-    throw new Error('저장한 콘텐츠를 불러오지 못했습니다.');
-  }
-  return results.flatMap((r) =>
-    r.status === 'fulfilled' && r.value ? [r.value] : [],
-  );
+): Promise<Result<ContentPage>> {
+  const known = category === 'EVENT' || category === 'PLACE';
+  if (!known || !isId(page) || !isLang(lang)) return INVALID;
+  return run(() => fetchLikedContents(category, lang, page));
 }

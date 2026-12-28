@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { HeartIcon, ShareIcon } from '@/components/icons';
+import { ShareIcon } from '@/components/icons';
+import { ItemLikeButton } from '@/features/likes/LikeButton';
+import type { Likes } from '@/interfaces/likes';
 import { useT } from '@/lib/i18n/client';
-import { toggleFavorite, useFavorites } from './favorites';
 import * as styles from './ShareActions.css';
 
 async function copyText(text: string): Promise<boolean> {
@@ -25,13 +26,11 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-type Props = { contentId: number; path: string };
+type Props = { contentId: number; title: string; likes: Likes; path: string };
 
-// 상세의 상태 뱃지 오른쪽 끝에 놓는 공유(링크 복사)·하트 버튼.
-// 하트는 로그인 없이 이 브라우저에만 저장한다(localStorage).
-export function ShareActions({ contentId, path }: Props) {
+// 상세의 상태 뱃지 오른쪽 끝에 놓는 공유(링크 복사)·하트 버튼. 하트 옆에 누른 사람의 수를 보여 준다.
+export function ShareActions({ contentId, title, likes, path }: Props) {
   const t = useT();
-  const liked = useFavorites().includes(contentId);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -59,15 +58,13 @@ export function ShareActions({ contentId, path }: Props) {
         >
           <ShareIcon />
         </button>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => toggleFavorite(contentId)}
-          aria-pressed={liked}
-          aria-label={liked ? t('저장 해제') : t('저장하기')}
-        >
-          <HeartIcon filled={liked} />
-        </button>
+        <ItemLikeButton
+          itemId={contentId}
+          initial={likes}
+          label={t('{title} 저장', { title })}
+          className={styles.likeButton}
+          showCount
+        />
       </div>
       {toast && <output className={styles.toast}>{toast}</output>}
     </>

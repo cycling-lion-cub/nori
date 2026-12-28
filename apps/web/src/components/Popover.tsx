@@ -7,6 +7,8 @@ import { buttonPill } from './ui.css';
 
 // 안내 상자와 화면 가장자리 사이에 남기는 여백
 const SCREEN_MARGIN = 16;
+// 버튼과 안내 상자 사이의 간격
+const GAP = 8;
 
 const focusTrigger = (trigger: HTMLElement | null) =>
   trigger?.querySelector<HTMLElement>('button, a')?.focus();
@@ -59,27 +61,33 @@ export function Popover({
     };
   }, [open, onClose]);
 
-  // 화면 밖으로 나가면 안쪽으로 민다. 이미 옮긴 자리가 아니라 원래 자리에서 잰다.
+  // 넘친 부분을 자르는 칸(메인의 추천 묶음 등) 안에서도 다 보이게 브라우저의 맨 위 층에 띄우고,
+  // 버튼 아래에 맞춘다. 화면 밖으로 나가면 안쪽으로 밀고, 아래가 좁으면 버튼 위에 놓는다.
   useLayoutEffect(() => {
-    if (!open) return;
+    const box = boxRef.current;
+    const wrap = wrapRef.current;
+    if (!open || !box || !wrap) return;
     const place = () => {
-      const box = boxRef.current;
-      const wrap = wrapRef.current;
-      if (!box || !wrap) return;
-      box.style.left = '';
-      box.style.right = '';
-      const { left, right } = box.getBoundingClientRect();
-      const maxRight = document.documentElement.clientWidth - SCREEN_MARGIN;
-      const shift =
-        Math.max(SCREEN_MARGIN - left, 0) - Math.max(right - maxRight, 0);
-      if (shift === 0) return;
-      box.style.left = `${left + shift - wrap.getBoundingClientRect().left}px`;
-      box.style.right = 'auto';
+      const button = wrap.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = box;
+      const { clientWidth, clientHeight } = document.documentElement;
+      const left = align === 'start' ? button.left : button.right - width;
+      const maxLeft = clientWidth - SCREEN_MARGIN - width;
+      const above = button.top - GAP - height;
+      const below = button.bottom + GAP;
+      box.style.left = `${Math.max(Math.min(left, maxLeft), SCREEN_MARGIN)}px`;
+      box.style.top = `${below + height > clientHeight && above > 0 ? above : below}px`;
     };
+    box.showPopover();
     place();
+    // 안쪽 칸이 움직여도 따라가도록 capture로 듣는다.
+    window.addEventListener('scroll', place, { capture: true, passive: true });
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [open]);
+    return () => {
+      window.removeEventListener('scroll', place, { capture: true });
+      window.removeEventListener('resize', place);
+    };
+  }, [open, align]);
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
@@ -87,7 +95,7 @@ export function Popover({
         {trigger}
       </span>
       {open && (
-        <div className={styles.box[align]} ref={boxRef}>
+        <div className={styles.box} popover="manual" ref={boxRef}>
           <div role="alert">{children}</div>
           <div className={styles.actions}>
             {action}

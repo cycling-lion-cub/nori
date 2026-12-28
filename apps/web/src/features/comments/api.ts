@@ -1,14 +1,14 @@
 import type {
-  CommentData,
   CommentPage,
   CommentWithTarget,
+  LikableComment,
   MyCommentPage,
 } from '@/interfaces/comment';
 import { graphqlClient } from '@/lib/graphql';
 import type { Lang } from '@/lib/i18n/core';
 import { toLanguage } from '@/lib/i18n/language';
 import { viewerHeaders } from '@/lib/viewer';
-import { toComment, toCommentWithTarget } from './mapper';
+import { toCommentWithTarget, toLikableComment } from './mapper';
 import {
   CommentsDocument,
   CreateCommentDocument,
@@ -32,7 +32,7 @@ export async function fetchComments(
     await viewerHeaders(),
   );
   return {
-    comments: comments.comments.map(toComment),
+    comments: comments.comments.map(toLikableComment),
     nextCursor: comments.nextCursor,
   };
 }
@@ -41,13 +41,13 @@ export async function fetchComments(
 export async function fetchMyComment(
   itemId: number,
   lang: Lang,
-): Promise<CommentData | null> {
+): Promise<LikableComment | null> {
   const { myComment } = await graphqlClient.request(
     MyCommentDocument,
     { itemId, language: toLanguage(lang) },
     await viewerHeaders(),
   );
-  return myComment && toComment(myComment);
+  return myComment && toLikableComment(myComment);
 }
 
 // 로그인한 회원이 쓴 모든 댓글(10개씩)

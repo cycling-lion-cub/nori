@@ -1,9 +1,11 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
+// 사진 위의 자리(위치는 쓰는 쪽에서 정한다)
+export const place = style({ position: 'absolute', zIndex: 2 });
+
 // 하트: 사진 위의 반투명 흰 원
 export const heart = style({
-  position: 'absolute',
-  zIndex: 2,
+  position: 'relative',
   display: 'grid',
   placeItems: 'center',
   width: 32,

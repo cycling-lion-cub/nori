@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { ContentRow } from '@/components/ContentRow';
-import type { ContentSummary } from '@/interfaces/content';
+import type { LikableContent } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import { loadMoreContents } from './actions';
 import * as styles from './ContentList.css';
@@ -12,7 +12,7 @@ import { SaveHeart } from './SaveHeart';
 import * as filterStyles from './FilterLayout.css';
 
 type Props = {
-  initialItems: ContentSummary[];
+  initialItems: LikableContent[];
   initialHasMore: boolean;
   category: string;
   q?: string | undefined;
@@ -78,6 +78,7 @@ export function ContentList({
             {/* 버튼은 링크 안에 넣을 수 없어 옆에 두고 사진 위에 겹친다. */}
             <SaveHeart
               contentId={item.id}
+              likes={item.likes}
               title={pickText(item.titleEn, item.titleKo, t.lang) ?? ''}
               className={styles.itemHeart}
             />

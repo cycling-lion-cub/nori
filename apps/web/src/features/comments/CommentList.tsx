@@ -9,7 +9,7 @@ import {
   footer as moreFooter,
 } from '@/features/contents/ContentList.css';
 import { moreArrow } from '@/features/contents/FilterLayout.css';
-import type { CommentData, CommentPage } from '@/interfaces/comment';
+import type { CommentPage, LikableComment } from '@/interfaces/comment';
 import type { Result } from '@/interfaces/result';
 import { errorMessage, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
@@ -34,7 +34,7 @@ type Props = {
   total: number;
   // 다른 사람의 댓글 첫 쪽
   firstPage: CommentPage;
-  myComment: CommentData | null;
+  myComment: LikableComment | null;
   // 로그인한 회원의 번호. 비회원이면 null
   viewerId: number | null;
   // 아직 시작하지 않은 축제에는 댓글을 쓸 수 없다.

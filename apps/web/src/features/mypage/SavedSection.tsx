@@ -1,57 +1,35 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ContentCard } from '@/components/ContentCard';
-import { FEATURES } from '@/constants/features';
-import { useFavorites } from '@/features/contents/favorites';
-import type { ContentSummary } from '@/interfaces/content';
+import { useState } from 'react';
+import { PillTabPanel, PillTabs } from '@/components/PillTabs';
+import type { ContentPage } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
-import { fetchSavedContents } from './actions';
+import { SavedList } from './SavedList';
 import * as styles from './MyPage.css';
 
-// 맨 위의 활동 요약(숫자)과 저장한 곳 목록. 저장 정보가 브라우저에 있어 클라이언트에서 그린다.
-export function SavedSection({
-  commentCount,
-}: {
-  // 불러오지 못했으면 null
+type Props = {
+  // 하트를 누른 것의 첫 쪽. 불러오지 못했으면 null
+  festivals: ContentPage | null;
+  places: ContentPage | null;
+  pageSize: number;
   commentCount: number | null;
-}) {
+};
+
+// 맨 위의 활동 요약(숫자)과 저장한 곳 목록. 숫자는 왼쪽 메뉴와 같이 서버가 센 것을 쓴다.
+export function SavedSection({
+  festivals,
+  places,
+  pageSize,
+  commentCount,
+}: Props) {
   const t = useT();
-  const ids = useFavorites();
-  const [items, setItems] = useState<ContentSummary[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchSavedContents(ids, t.lang)
-      .then((result) => {
-        if (cancelled) return;
-        setItems(result);
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [ids, t.lang]);
-
-  const count = (match: (item: ContentSummary) => boolean) =>
-    items ? items.filter(match).length : '–';
+  const [category, setCategory] = useState<'EVENT' | 'PLACE'>(
+    festivals?.totalCount === 0 && places?.totalCount ? 'PLACE' : 'EVENT',
+  );
   const stats = [
-    { label: t('저장한 축제'), value: count((i) => i.category === 'EVENT') },
-    { label: t('저장한 여행지'), value: count((i) => i.category === 'PLACE') },
-    ...(FEATURES.food
-      ? [
-          {
-            label: t('저장한 맛집'),
-            value: count((i) => i.category === 'FOOD'),
-          },
-        ]
-      : []),
-    { label: t('댓글'), value: commentCount ?? '–' },
+    { label: t('저장한 축제'), value: festivals?.totalCount },
+    { label: t('저장한 여행지'), value: places?.totalCount },
+    { label: t('댓글'), value: commentCount },
   ];
 
   return (
@@ -64,7 +42,7 @@ export function SavedSection({
           {stats.map((s) => (
             <div key={s.label} className={styles.stat}>
               <dt className={styles.statLabel}>{s.label}</dt>
-              <dd className={styles.statValue}>{s.value}</dd>
+              <dd className={styles.statValue}>{s.value ?? '–'}</dd>
             </div>
           ))}
         </dl>
@@ -74,34 +52,27 @@ export function SavedSection({
         <h2 id="saved-title" className={styles.cardTitle}>
           {t('저장한 곳')}
         </h2>
-        {failed ? (
-          <p className={styles.empty} role="alert">
-            {t(
-              '저장한 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
-            )}
-          </p>
-        ) : items === null ? (
-          <p className={styles.empty}>{t('불러오는 중…')}</p>
-        ) : items.length === 0 ? (
-          <>
-            <p className={styles.empty}>
-              {t('축제나 여행지의 하트를 누르면 이 브라우저에 저장됩니다.')}
-            </p>
-            <div className={styles.cardFoot}>
-              <Link href="/events" className={styles.outlineButton}>
-                {t('축제 보기')}
-              </Link>
-            </div>
-          </>
-        ) : (
-          <ul className={styles.grid}>
-            {items.map((item) => (
-              <li key={item.id}>
-                <ContentCard item={item} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <PillTabs
+          id="saved-list"
+          label={t('저장한 곳')}
+          selected={category}
+          tabs={[
+            { key: 'EVENT', label: t('축제') },
+            { key: 'PLACE', label: t('여행지') },
+          ]}
+          onChange={setCategory}
+        />
+        <PillTabPanel id="saved-list" selected={category}>
+          <div className={styles.savedPanel}>
+            {/* key: 종류를 바꾸면 이어 받은 목록을 새로 시작한다. */}
+            <SavedList
+              key={category}
+              category={category}
+              firstPage={category === 'EVENT' ? festivals : places}
+              pageSize={pageSize}
+            />
+          </div>
+        </PillTabPanel>
       </section>
     </>
   );
