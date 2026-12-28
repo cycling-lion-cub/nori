@@ -202,7 +202,10 @@ export type TourFestival = WithId<z.output<typeof festivalSchema>>;
 
 // 결과가 없으면 items가 목록이 아니라 빈 글자로 온다.
 export const bodySchema = z.object({
-  totalCount: z.coerce.number().int().nonnegative(),
+  // 빈 글자와 null은 숫자로 바꾸면 0이 되므로 먼저 거른다.
+  totalCount: z
+    .union([z.number(), z.string().min(1)])
+    .pipe(z.coerce.number<string | number>().int().nonnegative()),
   items: z.union([
     z.object({ item: z.array(z.unknown()) }).transform(({ item }) => item),
     z.literal('').transform((): unknown[] => []),

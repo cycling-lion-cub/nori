@@ -292,6 +292,56 @@ describe('TourAPI', () => {
     });
   });
 
+  describe('덜 온 응답', () => {
+    const response = (body: unknown) => ({
+      response: { header: { resultCode: '0000' }, body },
+    });
+    beforeEach(() => {
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test.each<[string, unknown]>([
+      ['본문이 null', null],
+      ['totalCount가 없음', { items: '' }],
+      ['totalCount가 null', { items: '', totalCount: null }],
+      ['totalCount가 빈 글자', { items: '', totalCount: '' }],
+      ['전체가 있는데 items가 빈 글자', { items: '', totalCount: 5 }],
+      [
+        '전체가 있는데 목록이 비어 있음',
+        { items: { item: [] }, totalCount: 5 },
+      ],
+    ])('%s: 다시 불러도 같으면 에러다', async (_name, body) => {
+      for (let count = 0; count < 3; count += 1) reply(response(body));
+
+      const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(TourApiError);
+      expect(error).not.toBeInstanceOf(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    test('다시 불러 온전히 받으면 쓴다', async () => {
+      reply(response({ items: '', totalCount: 1 }));
+      reply(success([place]));
+
+      expect((await service.listPlaces(PAGE)).items).toHaveLength(1);
+    });
+
+    test('마지막 페이지를 지난 요청의 빈 목록은 정상이다', async () => {
+      reply(response({ items: '', totalCount: 10 }));
+
+      expect(await service.listPlaces({ pageNo: 2, numOfRows: 10 })).toEqual({
+        items: [],
+        namesWithoutId: [],
+        totalCount: 10,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('한도 초과', () => {
     test.each<[string, unknown, number]>([
       ['HTTP 429', 'API rate limit exceeded', 429],

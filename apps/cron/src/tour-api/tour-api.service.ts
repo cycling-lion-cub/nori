@@ -216,9 +216,26 @@ export class TourApiService {
       .safeParse(envelope.data.response.body);
     if (!body.success) {
       const [issue] = body.error.issues;
+      // 본문이나 totalCount가 빠진 것은 응답이 덜 온 것일 수 있다.
+      const isPartial =
+        issue.path.length === 0 || issue.path[0] === 'totalCount';
       throw new TourApiError(
         operation,
         `응답 형식이 다릅니다 (${issue.path.join('.')}: ${issue.message})`,
+        undefined,
+        isPartial,
+      );
+    }
+    const { items, totalCount } = body.data;
+    // 마지막 페이지를 지나 요청하면 빈 목록이 맞다. 그 안쪽이 비면 덜 온 것이다.
+    const skipped =
+      (Number(params.pageNo ?? 1) - 1) * Number(params.numOfRows ?? 0);
+    if (items.length === 0 && totalCount > skipped) {
+      throw new TourApiError(
+        operation,
+        `totalCount가 ${totalCount}인데 목록이 비어 있습니다.`,
+        undefined,
+        true,
       );
     }
     return body.data;
