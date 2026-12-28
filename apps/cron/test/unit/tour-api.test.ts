@@ -238,7 +238,7 @@ describe('TourAPI', () => {
       const { searchParams } = requestedUrl();
       expect(searchParams.get('modifiedtime')).toBe('20261224');
       expect(searchParams.get('showflag')).toBe('1');
-      expect(searchParams.get('MobileApp')).toBe('AppTest');
+      expect(searchParams.get('MobileApp')).toBe('Nori');
     });
 
     test('조건을 넣지 않으면 보내지 않는다', async () => {

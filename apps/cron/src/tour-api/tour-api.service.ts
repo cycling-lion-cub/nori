@@ -183,7 +183,7 @@ export class TourApiService {
 
     const query = new URLSearchParams({
       MobileOS: 'ETC',
-      MobileApp: 'AppTest',
+      MobileApp: 'Nori',
       _type: 'json',
     });
     for (const [name, value] of Object.entries(params)) {
