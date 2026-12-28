@@ -426,6 +426,10 @@ describe('TourAPI', () => {
 
       await expect(limited.listPlaces(PAGE)).rejects.toThrow(TourApiLimitError);
       expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      // 다시 부른 횟수는 그 기능에만 센다.
+      reply(success([]));
+      expect(await limited.getCommon(1)).toBeNull();
       config.TOUR_API_CALL_LIMIT = 950;
     });
 
@@ -483,6 +487,35 @@ describe('TourAPI', () => {
       await limited.listPlaces(PAGE);
 
       await expect(limited.listPlaces(PAGE)).rejects.toThrow(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    test('한 기능이 상한에 닿아도 다른 기능은 부른다', async () => {
+      config.TOUR_API_CALL_LIMIT = 1;
+      const limited = new TestTourApiService();
+      reply(success([]));
+      reply(success([]));
+      await limited.listPlaces(PAGE);
+      await expect(limited.listPlaces(PAGE)).rejects.toThrow(
+        'KorService2/areaBasedSyncList2',
+      );
+
+      expect(await limited.getCommon(1)).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    test('기능 이름이 같아도 국문과 영문은 따로 센다', async () => {
+      config.TOUR_API_CALL_LIMIT = 1;
+      const limited = new TestTourApiService();
+      reply(success([]));
+      reply(success([]));
+      await limited.getCommon(1);
+
+      expect(await limited.getEnglishDescription(1)).toBeNull();
+      await expect(limited.getCommon(1)).rejects.toThrow(TourApiLimitError);
+      await expect(limited.getEnglishDescription(1)).rejects.toThrow(
+        TourApiLimitError,
+      );
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 

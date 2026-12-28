@@ -53,8 +53,8 @@ const envelopeSchema = z.union([
 @Injectable()
 export class TourApiService {
   private readonly logger = new Logger(TourApiService.name);
-  // 이번 실행에서 TourAPI를 부른 횟수. 실패한 호출도 센다.
-  private calls = 0;
+  // 이번 실행에서 기능(서비스/기능 이름)마다 부른 횟수. 실패한 호출도 센다.
+  private readonly calls = new Map<string, number>();
   private nextRequestAt = 0;
 
   // modifiedDate를 넣으면 그날 하루에 바뀐 장소만 받는다.
@@ -270,14 +270,16 @@ export class TourApiService {
     // 키에 %가 있으면 이미 인코딩된 값이다.
     const serviceKey = key.includes('%') ? key : encodeURIComponent(key);
 
-    // 하루 한도를 다 쓰기 전에 멈춘다. 다음 실행에서 이어서 한다.
-    if (this.calls >= config.TOUR_API_CALL_LIMIT) {
+    // 하루 한도는 기능마다 따로라고 보고, 다 쓰기 전에 그 기능만 멈춘다.
+    const feature = `${service}/${operation}`;
+    const count = this.calls.get(feature) ?? 0;
+    if (count >= config.TOUR_API_CALL_LIMIT) {
       throw new TourApiLimitError(
         operation,
-        `정해 둔 호출 수 ${config.TOUR_API_CALL_LIMIT}번을 다 썼습니다.`,
+        `${feature}에 정해 둔 호출 수 ${config.TOUR_API_CALL_LIMIT}번을 다 썼습니다.`,
       );
     }
-    this.calls += 1;
+    this.calls.set(feature, count + 1);
     await this.waitForTurn();
 
     try {
