@@ -80,6 +80,16 @@ export const buttonPill = style([
   },
 ]);
 
+// 화면 낭독기만 읽는 글
+export const visuallyHidden = style({
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+});
+
 // 공통 상태 뱃지(행사 상태)
 const badgeBase = style({
   display: 'inline-block',

@@ -12,7 +12,7 @@ export default async function NotFound() {
       <p className={styles.text}>
         {t('찾으시는 페이지가 없거나 더 이상 제공되지 않습니다.')}
       </p>
-      <Link href="/" className={styles.link}>
+      <Link href="/events" className={styles.link}>
         {t('행사 목록으로')}
       </Link>
     </main>

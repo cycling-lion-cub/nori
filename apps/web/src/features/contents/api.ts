@@ -10,6 +10,8 @@ import { toErrorCode } from '@/lib/api-error';
 import { graphqlClient } from '@/lib/graphql';
 import type { Lang } from '@/lib/i18n/core';
 import { toLanguage } from '@/lib/i18n/language';
+import { requestedAt } from '@/lib/requested-at';
+import { viewerHeaders } from '@/lib/viewer';
 import { regionByCode } from './format';
 import {
   toContentDetail,
@@ -26,6 +28,7 @@ import {
   FestivalsDocument,
   ItemDetailDocument,
   ItemDocument,
+  LikedItemsDocument,
   NearbyPlacesDocument,
   OngoingFestivalSpotsDocument,
 } from './queries';
@@ -51,6 +54,7 @@ export type ContentsParams = {
 // API에 맛집이 없다. 기능을 끈 동안(constants/features.ts)에는 여기까지 오지 않는다.
 const foodIsNotReady = () => new Error('맛집은 API에 없습니다.');
 
+// 로그인한 회원이 누른 하트도 함께 받는다. 'use cache' 안에서는 부르지 않는다.
 export async function fetchContents({
   category,
   lang,
@@ -69,23 +73,50 @@ export async function fetchContents({
     page,
     pageSize,
   };
+  const at = await requestedAt();
+  const headers = await viewerHeaders();
   if (category === 'EVENT') {
-    const { festivals } = await graphqlClient.request(FestivalsDocument, {
-      ...variables,
-      status: status ?? null,
-      from: from || null,
-      to: to || null,
-    });
-    return toContentPage(festivals, lang);
+    const { festivals } = await graphqlClient.request(
+      FestivalsDocument,
+      {
+        ...variables,
+        status: status ?? null,
+        from: from || null,
+        to: to || null,
+      },
+      headers,
+    );
+    return toContentPage(festivals, lang, at);
   }
   if (category === 'PLACE') {
     const { attractions } = await graphqlClient.request(
       AttractionsDocument,
       variables,
+      headers,
     );
-    return toContentPage(attractions, lang);
+    return toContentPage(attractions, lang, at);
   }
   throw foodIsNotReady();
+}
+
+// 로그인한 회원이 하트를 누른 축제나 여행지 한 쪽. 최근에 누른 것부터다.
+export async function fetchLikedContents(
+  category: 'EVENT' | 'PLACE',
+  lang: Lang,
+  page = 1,
+): Promise<ContentPage> {
+  const at = await requestedAt();
+  const { likedItems } = await graphqlClient.request(
+    LikedItemsDocument,
+    {
+      type: category === 'EVENT' ? 'FESTIVAL' : 'ATTRACTION',
+      language: toLanguage(lang),
+      page,
+      pageSize: MAX_PAGE_SIZE,
+    },
+    await viewerHeaders(),
+  );
+  return toContentPage(likedItems, lang, at);
 }
 
 // 없는 ID, 숨긴 콘텐츠, 고른 언어로 볼 수 없는 콘텐츠면 null이다. 그 밖의 실패는 그대로 던진다.
@@ -98,7 +129,7 @@ async function orNull<T>(request: Promise<T>): Promise<T | null> {
   }
 }
 
-// 카드와 메타 정보에 쓰는 콘텐츠 하나
+// 메타 정보에 쓰는 콘텐츠 하나. 기억해 두고 모두에게 보여 주므로 로그인 정보를 보내지 않는다.
 export async function fetchContent(
   id: number,
   lang: Lang,
@@ -113,14 +144,16 @@ export async function fetchContentDetail(
   id: number,
   lang: Lang,
 ): Promise<ContentDetail | null> {
+  const at = await requestedAt();
+  const headers = await viewerHeaders();
   const data = await orNull(
-    graphqlClient.request(ItemDetailDocument, {
-      id,
-      language: toLanguage(lang),
-      withOriginal: lang === 'en',
-    }),
+    graphqlClient.request(
+      ItemDetailDocument,
+      { id, language: toLanguage(lang), withOriginal: lang === 'en' },
+      headers,
+    ),
   );
-  return data && toContentDetail(data, lang);
+  return data && toContentDetail(data, lang, at);
 }
 
 // 시·도 코드 → 개수

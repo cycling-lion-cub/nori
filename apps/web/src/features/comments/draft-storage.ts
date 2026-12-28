@@ -9,7 +9,8 @@ export type StoredDraft = {
   draft: CommentDraft;
 };
 
-const keyOf = (contentId: number) => `nori:comment-draft:${contentId}`;
+const PREFIX = 'nori:comment-draft:';
+const keyOf = (contentId: number) => `${PREFIX}${contentId}`;
 
 // 저장된 값을 읽는다. 모양이 다르거나 다른 회원의 글이면 null이다.
 export function parseStoredDraft(
@@ -48,6 +49,17 @@ export function storeDraft(contentId: number, stored: StoredDraft) {
 export function clearDraft(contentId: number) {
   try {
     sessionStorage.removeItem(keyOf(contentId));
+  } catch {
+    return;
+  }
+}
+
+// 탈퇴한 회원이 쓰던 글을 모두 지운다.
+export function clearAllDrafts() {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith(PREFIX)) sessionStorage.removeItem(key);
+    }
   } catch {
     return;
   }

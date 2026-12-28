@@ -167,8 +167,6 @@ export const EN: Record<string, string> = {
   '내 활동': 'My activity',
   '저장한 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
     'Could not load your saved list. Please try again in a moment.',
-  '축제나 여행지의 하트를 누르면 이 브라우저에 저장됩니다.':
-    'Tap the heart on a festival or place to save it in this browser.',
   '축제 보기': 'Browse festivals',
   '색으로 가득한 생생한 라이브 페인팅 공연.':
     'A lively live-painting performance full of color.',
@@ -293,8 +291,6 @@ export const EN: Record<string, string> = {
   '2026년 12월': 'December 2026',
   '일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
     'Could not load your schedule. Please try again in a moment.',
-  '축제 상세에서 하트를 누르면 일정이 여기에 표시됩니다.':
-    'Tap the heart on a festival to see its dates here.',
   '이 달에는 저장한 축제 일정이 없습니다.': 'No saved festivals this month.',
   '주변 갈 만한 곳': 'Places nearby',
   '거리는 직선거리예요.': 'Distances are in a straight line.',
@@ -633,4 +629,58 @@ export const EN: Record<string, string> = {
   '이미 삭제된 댓글입니다.': 'This comment has already been deleted.',
   '이미 이곳에 댓글을 남겨서 새 댓글은 등록하지 않았습니다. 남긴 댓글을 수정해 주세요.':
     'You already left a comment here, so the new one was not posted. Please edit your comment instead.',
+
+  // 회원 기능(좋아요, 이름 수정, 탈퇴)과 축제 달력
+  '좋아요 {n}개': 'Likes: {n}',
+  '{name}님의 댓글에 좋아요': 'Like {name}’s comment',
+  '댓글에 좋아요를 누르려면 로그인해 주세요.':
+    'Please log in to like a comment.',
+  '하트를 저장하지 못했습니다. 다시 시도해 주세요.':
+    'We couldn’t save your heart. Please try again.',
+  '좋아요를 저장하지 못했습니다. 다시 시도해 주세요.':
+    'We couldn’t save your like. Please try again.',
+  '자신의 댓글에는 좋아요를 누를 수 없습니다.':
+    'You can’t like your own comment.',
+  '축제의 하트를 누르면 일정이 여기에 표시됩니다.':
+    'Tap the heart on a festival to see its dates here.',
+  '팁을 나누거나 질문해 보세요…': 'Share a tip or ask a question…',
+  '이미 로그아웃되었거나 탈퇴가 끝났을 수 있습니다.':
+    'You may already be logged out, or your account may already be deleted.',
+  '최근에 저장한 축제 {n}개만 보여 드립니다.':
+    'Showing only your {n} most recently saved festivals.',
+  '이름 수정': 'Edit name',
+  '댓글에 이 이름이 보입니다.': 'This name is shown on your comments.',
+  '이름은 1자부터 30자까지 쓸 수 있습니다.':
+    'Your name must be 1 to 30 characters long.',
+  '이름을 저장하지 못했습니다. 다시 시도해 주세요.':
+    'We couldn’t save your name. Please try again.',
+  '다른 사람의 댓글에 누른 좋아요': 'Your likes on other people’s comments',
+  '탈퇴하는 중…': 'Deleting…',
+  '탈퇴하지 못했습니다. 다시 시도해 주세요.':
+    'We couldn’t delete your account. Please try again.',
+  '탈퇴했습니다. Google 계정에는 Nori와의 연결이 남을 수 있습니다.':
+    'Your account has been deleted. Your Google account may still list Nori as a connected app.',
+  '연결 끊기': 'Remove the connection',
+  '축제 달력': 'Festival calendar',
+  '날짜마다 전국에서 열리는 축제를 달력으로 살펴보세요.':
+    'See which festivals are on across Korea on any date.',
+  '달력으로 보기': 'View as calendar',
+  '목록으로 보기': 'View as list',
+  '오늘 진행 중인 축제': 'Happening today',
+  '축제 {n}개': '{n} festivals',
+  '축제 {n}개#one': '{n} festival',
+  '숫자는 그날 열리는 축제의 수입니다. 축제가 많은 날일수록 진합니다.':
+    'The number on each date is how many festivals are on. Darker dates have more.',
+  '이 달에는 아직 보여 드릴 축제가 없습니다.':
+    'We don’t have any festivals to show for this month yet.',
+  '날짜를 고르면 그날 열리는 축제를 볼 수 있습니다.':
+    'Choose a date to see the festivals on that day.',
+  '이날 열리는 축제가 없습니다. 다른 날짜를 골라 보세요.':
+    'No festivals are on this day. Please choose another date.',
+  '{total} 가운데 {n}개를 보여 드립니다.': 'Showing {n} of {total}',
+  '목록에서 더 보기': 'See more in the list',
+  '달력을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
+    'We couldn’t load the calendar. Please try again in a moment.',
+  '이날의 축제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
+    'We couldn’t load the festivals on this date. Please try again in a moment.',
 };

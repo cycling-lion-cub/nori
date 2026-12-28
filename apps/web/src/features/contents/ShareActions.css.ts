@@ -28,6 +28,22 @@ export const button = style({
   },
 });
 
+// 하트와 수. 좌우 여백은 공유 아이콘의 안쪽 여백과 같다.
+export const likeButton = style([
+  button,
+  {
+    display: 'flex',
+    alignItems: 'center',
+    gap: vars.space.xs,
+    width: 'auto',
+    padding: '0 7px',
+    borderRadius: vars.radius.pill,
+    fontFamily: 'inherit',
+    fontSize: 14,
+    fontVariantNumeric: 'tabular-nums',
+  },
+]);
+
 // 화면 아래 가운데에 잠깐 뜨는 안내
 export const toast = style({
   position: 'fixed',

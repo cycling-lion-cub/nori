@@ -11,6 +11,15 @@ export const CommentFieldsFragment = graphql(`
   }
 `);
 
+// 상세의 댓글. isLiked는 로그인한 회원의 것이다.
+export const CommentWithLikesFragment = graphql(`
+  fragment CommentWithLikes on Comment {
+    ...CommentFields
+    isLiked
+    likeCount
+  }
+`);
+
 export const CommentWithItemFieldsFragment = graphql(`
   fragment CommentWithItemFields on CommentWithItem {
     id
@@ -33,7 +42,7 @@ export const CommentsDocument = graphql(`
     comments(itemId: $itemId, after: $after, language: $language) {
       nextCursor
       comments {
-        ...CommentFields
+        ...CommentWithLikes
       }
     }
   }
@@ -42,7 +51,7 @@ export const CommentsDocument = graphql(`
 export const MyCommentDocument = graphql(`
   query MyComment($itemId: Int!, $language: Language!) {
     myComment(itemId: $itemId, language: $language) {
-      ...CommentFields
+      ...CommentWithLikes
     }
   }
 `);

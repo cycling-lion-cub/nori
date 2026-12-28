@@ -17,6 +17,15 @@ export const ItemSummaryFragment = graphql(`
   }
 `);
 
+// 하트를 함께 보여 주는 목록. isLiked는 로그인한 회원의 것이라 로그인 정보를 보내야 맞는다.
+export const ItemWithLikesFragment = graphql(`
+  fragment ItemWithLikes on Item {
+    ...ItemSummary
+    isLiked
+    likeCount
+  }
+`);
+
 export const FestivalsDocument = graphql(`
   query Festivals(
     $language: Language!
@@ -42,7 +51,7 @@ export const FestivalsDocument = graphql(`
       page
       totalPages
       items {
-        ...ItemSummary
+        ...ItemWithLikes
       }
     }
   }
@@ -67,7 +76,31 @@ export const AttractionsDocument = graphql(`
       page
       totalPages
       items {
-        ...ItemSummary
+        ...ItemWithLikes
+      }
+    }
+  }
+`);
+
+// 로그인한 회원이 하트를 누른 것. 최근에 누른 순이고 끝난 축제도 들어 있다.
+export const LikedItemsDocument = graphql(`
+  query LikedItems(
+    $type: ItemType!
+    $language: Language!
+    $page: Int!
+    $pageSize: Int!
+  ) {
+    likedItems(
+      type: $type
+      language: $language
+      page: $page
+      pageSize: $pageSize
+    ) {
+      totalCount
+      page
+      totalPages
+      items {
+        ...ItemWithLikes
       }
     }
   }
@@ -85,7 +118,7 @@ export const ItemDocument = graphql(`
 export const ItemDetailDocument = graphql(`
   query ItemDetail($id: Int!, $language: Language!, $withOriginal: Boolean!) {
     item(id: $id, language: $language) {
-      ...ItemSummary
+      ...ItemWithLikes
       address
       homepageUrl
       latitude

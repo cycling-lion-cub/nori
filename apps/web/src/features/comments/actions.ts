@@ -2,7 +2,7 @@
 
 import type { CommentPage, MyCommentPage } from '@/interfaces/comment';
 import type { Result } from '@/interfaces/result';
-import { toErrorCode } from '@/lib/api-error';
+import { INVALID, isId, run } from '@/lib/action';
 import { isLang, type Lang } from '@/lib/i18n/core';
 import {
   createComment,
@@ -18,11 +18,6 @@ import {
   type CommentInput,
 } from './rules';
 
-const INVALID = { ok: false, code: 'BAD_USER_INPUT' } as const;
-
-const isId = (n: unknown): n is number =>
-  typeof n === 'number' && Number.isInteger(n) && n > 0 && n < 2 ** 31;
-
 const isCursor = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 200;
 
@@ -33,14 +28,6 @@ function toInput(input: CommentInput): CommentInput | null {
     content: cleanContent(input.content),
   };
   return Object.keys(validateComment(cleaned)).length === 0 ? cleaned : null;
-}
-
-async function run<T>(task: () => Promise<T>): Promise<Result<T>> {
-  try {
-    return { ok: true, data: await task() };
-  } catch (error) {
-    return { ok: false, code: toErrorCode(error) };
-  }
 }
 
 // Server Action은 누구나 호출할 수 있으므로 입력값을 다시 검증한다.

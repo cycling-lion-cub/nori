@@ -8,7 +8,7 @@ import {
 } from '@/features/contents/format';
 import { listSummary } from '@/features/contents/list-summaries';
 import { SaveHeart } from '@/features/contents/SaveHeart';
-import type { ContentSummary } from '@/interfaces/content';
+import type { ContentSummary, LikableContent } from '@/interfaces/content';
 import type { Lang } from '@/lib/i18n/core';
 import { CATEGORY_NOUN, contentPath } from '@/lib/content-path';
 import { getT } from '@/lib/i18n/server';
@@ -23,8 +23,8 @@ export async function BestPanel({
   featured,
   items,
 }: {
-  featured: ContentSummary;
-  items: ContentSummary[];
+  featured: LikableContent;
+  items: LikableContent[];
 }) {
   const t = await getT();
   const region = pickRegionShort(featured.regionEn, featured.regionKo, t.lang);
@@ -64,6 +64,7 @@ export async function BestPanel({
         </Link>
         <SaveHeart
           contentId={featured.id}
+          likes={featured.likes}
           title={titleOf(featured, t.lang)}
           className={styles.featuredHeart}
         />
@@ -74,6 +75,7 @@ export async function BestPanel({
             <ContentRow item={item} />
             <SaveHeart
               contentId={item.id}
+              likes={item.likes}
               title={titleOf(item, t.lang)}
               className={styles.itemHeart}
             />

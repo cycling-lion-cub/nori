@@ -173,6 +173,63 @@ export const grid = style({
   },
 });
 
+export const savedPanel = style({ marginTop: vars.space.md });
+
+export const savedItem = style({ position: 'relative' });
+
+// 카드 사진의 오른쪽 위(왼쪽의 상태 뱃지와 같은 높이)
+export const savedHeart = style({ top: vars.space.sm, right: vars.space.sm });
+
+export const editName = style({ marginTop: vars.space.sm });
+
+export const nameForm = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space.md,
+  width: '100%',
+  maxWidth: 360,
+  textAlign: 'left',
+});
+
+export const formError = style({ color: vars.color.danger, fontSize: 14 });
+
+export const formLink = style({
+  color: vars.color.text,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+});
+
+export const formButtons = style({
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr',
+  gap: vars.space.sm,
+});
+
+// 잘못 누르지 않도록 다른 버튼보다 눈에 덜 띄게 둔다.
+export const deleteAccount = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+});
+
+export const deleteButton = style({
+  minHeight: vars.size.touch,
+  padding: `0 ${vars.space.sm}`,
+  border: 0,
+  background: 'transparent',
+  color: vars.color.textMuted,
+  fontFamily: 'inherit',
+  fontSize: 14,
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+  cursor: 'pointer',
+});
+
+export const toastLink = style({
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+});
+
 export const empty = style({
   margin: 0,
   padding: `${vars.space.md} 0`,

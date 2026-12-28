@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import type { ContentCategory, EventStatus } from '@/interfaces/content';
 import { ResetIcon, SearchIcon } from '@/components/icons';
+import { buttonPill } from '@/components/ui.css';
 import { getT } from '@/lib/i18n/server';
 import { fetchContents, fetchRegionCounts } from './api';
 import { ListHero } from './ListHero';
@@ -62,6 +63,8 @@ type Props = {
   eyebrow: string;
   heading: [string, string];
   description: string;
+  // 맨 위 사진과 목록 사이의 오른쪽에 놓는 다른 보기 링크
+  otherView?: { label: string; href: string };
   searchParams: SearchParams;
 };
 
@@ -74,6 +77,13 @@ export function ListPage(props: Props) {
         heading={props.heading}
         description={props.description}
       />
+      {props.otherView && (
+        <div className={styles.otherView}>
+          <Link href={props.otherView.href} className={buttonPill}>
+            {props.otherView.label}
+          </Link>
+        </div>
+      )}
       <Suspense fallback={<ListSkeleton />}>
         <ListContent {...props} />
       </Suspense>
@@ -141,9 +151,10 @@ async function ListContent({ category, basePath, searchParams }: Props) {
     </li>
   ));
 
+  const total = page.totalCount.toLocaleString('en-US');
   const summaryText = q
-    ? t('“{q}” 결과 {n}건', { q, n: page.totalCount })
-    : t('결과 {n}건', { n: page.totalCount });
+    ? t('“{q}” 결과 {n}건', { q, n: total })
+    : t('결과 {n}건', { n: total });
 
   return (
     <>

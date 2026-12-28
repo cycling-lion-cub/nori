@@ -5,23 +5,23 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { FEATURES } from '@/constants/features';
 import { logout } from '@/features/auth/actions';
-import { useFavorites } from '@/features/contents/favorites';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './MyPage.css';
 
 // 왼쪽 열의 메뉴: 저장한 곳·내 댓글 개수(눌러서 해당 칸으로 이동)와 로그아웃.
 export function SidebarMenu({
+  savedCount,
   commentCount,
   stampCount,
   tab,
 }: {
   // 불러오지 못했으면 null
+  savedCount: number | null;
   commentCount: number | null;
   stampCount: number;
   tab: 'activity' | 'schedule' | 'stamps';
 }) {
   const t = useT();
-  const saved = useFavorites().length;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -57,7 +57,7 @@ export function SidebarMenu({
         )}
         <Link href="/mypage#saved" className={styles.sideRow}>
           <span>{t('저장한 곳')}</span>
-          <strong>{saved}</strong>
+          <strong>{savedCount ?? '–'}</strong>
         </Link>
         <Link href="/mypage#comments" className={styles.sideRow}>
           <span>{t('내 댓글')}</span>

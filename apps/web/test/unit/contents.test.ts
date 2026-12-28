@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   toDate,
   toPeriod,
@@ -22,9 +22,10 @@ import {
   toKogl,
   toNearbyContent,
 } from '@/features/contents/mapper';
-import type { ItemSummaryFragment } from '@/gql/graphql';
+import { kstToday } from '@/features/contents/quick-periods';
+import type { ItemWithLikesFragment } from '@/gql/graphql';
 
-const festival: ItemSummaryFragment = {
+const festival: ItemWithLikesFragment = {
   id: 1,
   type: 'FESTIVAL',
   name: 'Winter Light Festival',
@@ -36,6 +37,8 @@ const festival: ItemSummaryFragment = {
   startDate: '2026-12-01',
   endDate: '2027-01-31',
   status: 'ONGOING',
+  isLiked: true,
+  likeCount: 3,
 };
 
 describe('toContentSummary', () => {
@@ -131,13 +134,18 @@ describe('페이지', () => {
   const page = { items: [festival], totalCount: 25, totalPages: 3 };
 
   it('마지막 쪽이 아니면 더 있다', () => {
-    expect(toContentPage({ ...page, page: 2 }, 'en').hasMore).toBe(true);
-    expect(toContentPage({ ...page, page: 3 }, 'en').hasMore).toBe(false);
+    expect(toContentPage({ ...page, page: 2 }, 'en', 5).hasMore).toBe(true);
+    expect(toContentPage({ ...page, page: 3 }, 'en', 5).hasMore).toBe(false);
+  });
+
+  it('아이템마다 좋아요를 함께 담는다', () => {
+    const [item] = toContentPage({ ...page, page: 1 }, 'en', 5).items;
+    expect(item?.likes).toEqual({ isLiked: true, likeCount: 3, at: 5 });
   });
 
   it('결과가 없으면 더 없다', () => {
     const empty = { items: [], totalCount: 0, totalPages: 0, page: 1 };
-    expect(toContentPage(empty, 'en').hasMore).toBe(false);
+    expect(toContentPage(empty, 'en', 5).hasMore).toBe(false);
   });
 
   it('이어 붙일 때 이미 있는 것은 뺀다', () => {
@@ -163,6 +171,7 @@ describe('상세', () => {
     const detail = toContentDetail(
       { item, original: { description: '빛' } },
       'en',
+      5,
     );
     expect(detail.photos).toEqual([{ url: '/a.jpg', kogl: 3 }]);
     expect(detail.overviewOriginal).toBe('빛');
@@ -170,7 +179,7 @@ describe('상세', () => {
   });
 
   it('원문을 받지 않았으면 비워 둔다', () => {
-    expect(toContentDetail({ item }, 'ko').overviewOriginal).toBeNull();
+    expect(toContentDetail({ item }, 'ko', 5).overviewOriginal).toBeNull();
   });
 
   it('한국어 화면에서 설명과 방문 정보가 없어도 바꾼다', () => {
@@ -185,6 +194,7 @@ describe('상세', () => {
         },
       },
       'ko',
+      5,
     );
     expect(detail).toMatchObject({
       titleKo: '겨울빛 축제',
@@ -237,6 +247,7 @@ describe('사진 주소', () => {
         },
       },
       'ko',
+      5,
     );
     expect(detail.photos).toEqual([{ url: https, kogl: null }]);
   });
@@ -268,6 +279,19 @@ describe('주변 장소', () => {
     [1250, '1.3km'],
   ])('%i미터는 %s', (meters, expected) => {
     expect(formatDistance(meters)).toBe(expected);
+  });
+});
+
+describe('한국의 오늘', () => {
+  afterEach(() => vi.useRealTimers());
+
+  // 한국은 UTC보다 9시간 빨라 UTC 15시에 날짜가 바뀐다.
+  it.each([
+    ['2026-12-31T14:59:59Z', '2026-12-31'],
+    ['2026-12-31T15:00:00Z', '2027-01-01'],
+  ])('%s → %s', (now, today) => {
+    vi.useFakeTimers({ now: new Date(now) });
+    expect(kstToday()).toBe(today);
   });
 });
 

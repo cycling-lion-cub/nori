@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { logout } from '@/features/auth/actions';
 import { LoginLink } from '@/features/auth/LoginLink';
+import { firstLetter } from '@/features/auth/rules';
 import { useT } from '@/lib/i18n/client';
 import { buttonSecondary } from './ui.css';
 import { UserIcon } from './icons';
@@ -12,7 +13,7 @@ import * as styles from './AccountMenu.css';
 
 export type AccountMe = { displayName: string };
 
-// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03, 탈퇴 버튼은 2026-12-18에 화면에서 뺌).
+// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03). 탈퇴는 마이페이지에 있다.
 export function AccountMenu({ me }: { me: AccountMe | null }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -65,7 +66,7 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className={styles.avatarFallback} aria-hidden="true">
-          {me.displayName.slice(0, 1).toUpperCase()}
+          {firstLetter(me.displayName)}
         </span>
       </button>
 

@@ -22,6 +22,7 @@ export function LoginLink({
   className?: string;
   children: ReactNode;
   'aria-label'?: string;
+  onClick?: () => void;
 }) {
   const returnTo = useReturnTo();
   return (

@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 import { buttonPrimary, buttonSecondary } from '@/components/ui.css';
 
@@ -139,13 +139,48 @@ export const body = style({
   overflowWrap: 'anywhere',
 });
 
+// 왼쪽은 좋아요, 오른쪽은 날짜
 export const foot = style({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: vars.space.sm,
   marginTop: vars.space.md,
-  textAlign: 'right',
   fontSize: 14,
   color: vars.color.textMuted,
   fontVariantNumeric: 'tabular-nums',
 });
+
+// 하트와 수. 본인 댓글에서는 누를 수 없는 글자다.
+export const likeCount = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: vars.space.xs,
+  minHeight: 36,
+});
+
+globalStyle(`${likeCount} svg`, { width: 18, height: 18 });
+
+// 누르는 영역은 44px로 넓히고, 아이콘은 카드의 왼쪽 선에 맞춘다.
+export const likeButton = style([
+  likeCount,
+  {
+    position: 'relative',
+    marginLeft: -10,
+    padding: '0 10px',
+    border: 0,
+    borderRadius: vars.radius.pill,
+    background: 'transparent',
+    color: 'inherit',
+    font: 'inherit',
+    cursor: 'pointer',
+    selectors: {
+      '&::before': { content: '', position: 'absolute', inset: '-4px 0' },
+      '&:hover': { background: vars.color.surfaceMuted },
+    },
+  },
+]);
 
 // 본인 댓글에만 보이는 … 메뉴(수정·삭제)
 export const menu = style({ position: 'relative', flexShrink: 0 });

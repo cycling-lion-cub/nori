@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import { ContentRow } from '@/components/ContentRow';
-import type { ContentSummary } from '@/interfaces/content';
+import { useLikeViewer } from '@/features/likes/LikesProvider';
+import type { LikableContent } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import { loadMoreContents } from './actions';
 import * as styles from './ContentList.css';
@@ -12,7 +13,7 @@ import { SaveHeart } from './SaveHeart';
 import * as filterStyles from './FilterLayout.css';
 
 type Props = {
-  initialItems: ContentSummary[];
+  initialItems: LikableContent[];
   initialHasMore: boolean;
   category: string;
   q?: string | undefined;
@@ -36,9 +37,19 @@ export function ContentList({
   to,
 }: Props) {
   const t = useT();
-  const [items, setItems] = useState(initialItems);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialHasMore);
+  const { since } = useLikeViewer();
+  // 이어 받은 쪽. 화면을 다시 받아도 두고, 회원이 바뀌면 하트가 앞의 회원 것이라 버린다.
+  const [more, setMore] = useState<{
+    since: number;
+    items: LikableContent[];
+    page: number;
+    hasMore: boolean;
+  } | null>(null);
+  const current =
+    more?.since === since
+      ? more
+      : { since, items: [], page: 1, hasMore: initialHasMore };
+  const items = appendItems(initialItems, current.items);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -58,11 +69,14 @@ export function ContentList({
           regions,
           from,
           to,
-          page: page + 1,
+          page: current.page + 1,
         });
-        setItems((prev) => appendItems(prev, next.items));
-        setPage(next.page);
-        setHasMore(next.hasMore);
+        setMore({
+          since,
+          items: appendItems(current.items, next.items),
+          page: next.page,
+          hasMore: next.hasMore,
+        });
       } catch {
         setFailed(true);
       }
@@ -78,13 +92,14 @@ export function ContentList({
             {/* 버튼은 링크 안에 넣을 수 없어 옆에 두고 사진 위에 겹친다. */}
             <SaveHeart
               contentId={item.id}
+              likes={item.likes}
               title={pickText(item.titleEn, item.titleKo, t.lang) ?? ''}
               className={styles.itemHeart}
             />
           </li>
         ))}
       </ul>
-      {(hasMore || failed) && (
+      {(current.hasMore || failed) && (
         <div className={styles.footer}>
           {failed && (
             <p className={styles.error} role="alert">

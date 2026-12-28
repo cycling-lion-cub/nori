@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { useFavorites } from '@/features/contents/favorites';
+import { useState } from 'react';
 import type { ContentSummary } from '@/interfaces/content';
 import type { Lang } from '@/lib/i18n/core';
 import {
@@ -12,7 +11,6 @@ import {
 } from '@/features/contents/format';
 import { kstToday } from '@/features/contents/quick-periods';
 import { useT } from '@/lib/i18n/client';
-import { fetchSavedContents } from './actions';
 import {
   monthWeeks,
   shiftMonth,
@@ -39,34 +37,22 @@ function toEvents(items: ContentSummary[], lang: Lang): CalendarEvent[] {
   );
 }
 
-// 마이페이지 "내 일정": 하트를 누른 축제의 기간을 달력에 막대로 보여 준다.
-// 저장 정보가 브라우저에 있어 클라이언트에서 그린다.
-export function Schedule() {
+// 마이페이지 "내 일정": 하트를 누른 축제의 기간을 달력에 막대로 보여 준다. 불러오지 못했으면 items가 null이다.
+// 저장한 축제가 아주 많으면 최근 것만 받으므로, 전체 수(totalCount)보다 적으면 그렇다고 알린다.
+export function Schedule({
+  items,
+  totalCount,
+}: {
+  items: ContentSummary[] | null;
+  totalCount: number;
+}) {
   const t = useT();
-  const ids = useFavorites();
-  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const events = toEvents(items ?? [], t.lang);
   const today = kstToday();
   const [month, setMonth] = useState(() => today.slice(0, 7));
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchSavedContents(ids, t.lang)
-      .then((items) => {
-        if (cancelled) return;
-        setEvents(toEvents(items, t.lang));
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [ids, t.lang]);
-
   const [year, monthNumber] = month.split('-').map(Number) as [number, number];
-  const inMonth = (events ?? [])
+  const inMonth = events
     .filter((e) => e.start.slice(0, 7) <= month && e.end.slice(0, 7) >= month)
     .sort((a, b) => a.start.localeCompare(b.start));
 
@@ -127,7 +113,7 @@ export function Schedule() {
               ))}
             </div>
             <div className={styles.bars}>
-              {weekBars(week, events ?? []).map((bar) => (
+              {weekBars(week, events).map((bar) => (
                 <Link
                   key={bar.id}
                   href={`/events/${bar.id}`}
@@ -152,16 +138,19 @@ export function Schedule() {
         ))}
       </div>
 
-      {failed ? (
+      {items && items.length < totalCount && (
+        <p className={page.empty}>
+          {t('최근에 저장한 축제 {n}개만 보여 드립니다.', { n: items.length })}
+        </p>
+      )}
+      {items === null ? (
         <p className={page.empty} role="alert">
           {t('일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
         </p>
-      ) : events === null ? (
-        <p className={page.empty}>{t('불러오는 중…')}</p>
       ) : events.length === 0 ? (
         <>
           <p className={page.empty}>
-            {t('축제 상세에서 하트를 누르면 일정이 여기에 표시됩니다.')}
+            {t('축제의 하트를 누르면 일정이 여기에 표시됩니다.')}
           </p>
           <div className={page.cardFoot}>
             <Link href="/events" className={page.outlineButton}>

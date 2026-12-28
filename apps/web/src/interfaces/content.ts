@@ -1,4 +1,5 @@
 import type { FestivalStatus, NearbyPlaceType } from '@/gql/graphql';
+import type { Likes } from './likes';
 
 // 화면이 쓰는 타입. API의 모양이 바뀌면 features/contents/mapper.ts에서 맞춘다.
 
@@ -23,8 +24,11 @@ export type ContentSummary = {
   status: EventStatus | null;
 };
 
+// 하트를 누를 수 있는 축제와 여행지. 회원마다 값이 달라 'use cache' 안에서는 쓰지 않는다.
+export type LikableContent = ContentSummary & { likes: Likes };
+
 export type ContentPage = {
-  items: ContentSummary[];
+  items: LikableContent[];
   totalCount: number;
   // 1부터
   page: number;
@@ -34,7 +38,7 @@ export type ContentPage = {
 // kogl: 공공누리 유형(1~4). 모르면 null
 export type ContentPhoto = { url: string; kogl: number | null };
 
-export type ContentDetail = ContentSummary & {
+export type ContentDetail = LikableContent & {
   // 고른 언어의 설명과, 영어 화면에서 함께 보여 줄 국문 원문
   overview: string | null;
   overviewOriginal: string | null;

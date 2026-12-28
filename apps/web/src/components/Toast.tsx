@@ -12,13 +12,14 @@ import * as styles from './Toast.css';
 
 const DEFAULT_DURATION = 2200;
 
-type ShowToast = (message: string, options?: { duration?: number }) => void;
+// 링크처럼 누를 것을 함께 넣을 때는 duration을 길게 준다.
+type ShowToast = (message: ReactNode, options?: { duration?: number }) => void;
 
 const ToastContext = createContext<ShowToast | null>(null);
 
 // 화면 아래 가운데에 잠깐 뜨는 안내. 한 번에 하나만 보이고 새 안내가 앞의 것을 바꾼다.
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(
+  const [toast, setToast] = useState<{ id: number; message: ReactNode } | null>(
     null,
   );
   const lastId = useRef(0);

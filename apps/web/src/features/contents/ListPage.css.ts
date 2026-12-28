@@ -11,6 +11,12 @@ export const page = style({
   },
 });
 
+export const otherView = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  marginBottom: vars.space.md,
+});
+
 export const skeleton = style({
   display: 'grid',
   gap: vars.space.lg,
