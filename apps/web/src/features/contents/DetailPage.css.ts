@@ -219,20 +219,6 @@ export const missing = style({
   color: vars.color.textMuted,
 });
 
-export const removed = style({
-  maxWidth: 480,
-  margin: '0 auto',
-  padding: `${vars.space.xl} 0`,
-  textAlign: 'center',
-});
-
-export const removedTitle = style({ fontSize: 24, fontWeight: 800 });
-
-export const removedText = style({
-  color: vars.color.textMuted,
-  margin: `${vars.space.sm} 0 ${vars.space.lg}`,
-});
-
 export const map = style({
   display: 'block',
   width: '100%',

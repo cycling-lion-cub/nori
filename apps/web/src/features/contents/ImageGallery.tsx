@@ -9,12 +9,11 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import type { ContentPhoto } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './ImageGallery.css';
 
-export type GalleryImage = { url: string; kogl: number | null };
-
-type Props = { images: GalleryImage[]; title: string };
+type Props = { images: ContentPhoto[]; title: string };
 
 // 공공누리(KOGL) 유형별 이용 조건. 제3유형은 변경할 수 없으므로 이미지를 자르지 않고 전체를 보여 준다.
 const KOGL_TERMS: Record<number, string> = {

@@ -51,29 +51,43 @@ const REGION_LABEL: Record<string, string> = {
   제주특별자치도: '제주',
 };
 
-// 필터에 보여 줄 시·도 목록(짧은 이름, 국문 이름). API에는 국문 이름을 보낸다.
-export const REGION_OPTIONS: { key: string; ko: string; label: string }[] = [
-  ['서울특별시'],
-  ['부산광역시'],
-  ['대구광역시'],
-  ['인천광역시'],
-  ['대전광역시'],
-  ['울산광역시'],
-  ['세종특별자치시'],
-  ['경기도'],
-  ['강원특별자치도'],
-  ['충청북도'],
-  ['충청남도'],
-  ['전북특별자치도'],
-  ['전남광주통합특별시'],
-  ['경상북도'],
-  ['경상남도'],
-  ['제주특별자치도'],
-].map(([ko]) => ({
-  key: REGION_SHORT[ko!]!,
-  ko: ko!,
-  label: REGION_LABEL[ko!]!,
+// 필터에 보여 줄 시·도 목록. 주소에는 짧은 이름(key)을, API에는 TourAPI 시·도 코드(code)를 쓴다.
+// 2026년에 합쳐진 광주와 전남은 하나다.
+export type RegionOption = {
+  code: string;
+  key: string;
+  ko: string;
+  label: string;
+};
+
+export const REGION_OPTIONS: RegionOption[] = (
+  [
+    ['11', '서울특별시'],
+    ['26', '부산광역시'],
+    ['27', '대구광역시'],
+    ['28', '인천광역시'],
+    ['30', '대전광역시'],
+    ['31', '울산광역시'],
+    ['36110', '세종특별자치시'],
+    ['41', '경기도'],
+    ['51', '강원특별자치도'],
+    ['43', '충청북도'],
+    ['44', '충청남도'],
+    ['52', '전북특별자치도'],
+    ['12', '전남광주통합특별시'],
+    ['47', '경상북도'],
+    ['48', '경상남도'],
+    ['50', '제주특별자치도'],
+  ] as const
+).map(([code, ko]) => ({
+  code,
+  key: REGION_SHORT[ko]!,
+  ko,
+  label: REGION_LABEL[ko]!,
 }));
+
+export const regionByCode = (code: string): RegionOption | undefined =>
+  REGION_OPTIONS.find((region) => region.code === code);
 
 export const pickRegionShort = (
   en: string | null,
@@ -141,3 +155,9 @@ export const STATUS_LABEL = {
   ONGOING: '진행 중',
   ENDED: '종료',
 } as const;
+
+// 1km 미만은 10m 단위의 m, 그 이상은 소수 한 자리 km
+export function formatDistance(meters: number): string {
+  const rounded = Math.max(Math.round(meters / 10) * 10, 10);
+  return rounded < 1000 ? `${rounded}m` : `${(meters / 1000).toFixed(1)}km`;
+}

@@ -1,28 +1,30 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import type { ContentCardData } from '@/components/ContentRow';
 import { ContentRow } from '@/components/ContentRow';
+import type { ContentSummary } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import { loadMoreContents } from './actions';
 import * as styles from './ContentList.css';
 import { pickText } from './format';
+import { appendItems } from './mapper';
 import { SaveHeart } from './SaveHeart';
 import * as filterStyles from './FilterLayout.css';
 
 type Props = {
-  initialItems: ContentCardData[];
+  initialItems: ContentSummary[];
   initialHasMore: boolean;
   category: string;
   q?: string | undefined;
   status?: string | undefined;
+  // 시·도 코드
   regions?: string[] | undefined;
   from?: string | undefined;
   to?: string | undefined;
 };
 
 // 첫 페이지는 서버에서 받아 오고, "더 보기"는 Server Action으로 이어서 받는다.
-// 검색어·필터가 바뀌면 부모가 key를 바꿔서 이 컴포넌트가 새로 시작한다.
+// 검색어·필터·언어가 바뀌면 부모가 key를 바꿔서 이 컴포넌트가 새로 시작한다.
 export function ContentList({
   initialItems,
   initialHasMore,
@@ -35,6 +37,7 @@ export function ContentList({
 }: Props) {
   const t = useT();
   const [items, setItems] = useState(initialItems);
+  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -47,17 +50,18 @@ export function ContentList({
     setFailed(false);
     startTransition(async () => {
       try {
-        const page = await loadMoreContents({
+        const next = await loadMoreContents({
           category,
           q,
           status,
           regions,
           from,
           to,
-          offset: items.length,
+          page: page + 1,
         });
-        setItems((prev) => [...prev, ...page.items]);
-        setHasMore(page.hasMore);
+        setItems((prev) => appendItems(prev, next.items));
+        setPage(next.page);
+        setHasMore(next.hasMore);
       } catch {
         setFailed(true);
       }

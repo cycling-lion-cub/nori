@@ -1,44 +1,27 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
-import { graphqlClient } from '@/lib/graphql';
+import { FEATURES } from '@/constants/features';
+import { fetchContentIds } from '@/features/contents/api';
 import { SITE_URL } from '@/lib/site';
 
-const PAGE = 50; // API의 한 번 최대 개수
 const CONCURRENCY = 6;
 const MAX_URLS = 40_000; // sitemap 한 파일의 상한(50,000)보다 작게
 
-const QUERY = `
-  query SitemapContents($category: ContentCategory!, $offset: Int!) {
-    contents(category: $category, limit: ${PAGE}, offset: $offset) {
-      totalCount
-      items { id }
-    }
-  }
-`;
-
-type Result = { contents: { totalCount: number; items: { id: number }[] } };
-
-async function fetchIds(
-  category: 'EVENT' | 'PLACE' | 'FOOD',
-): Promise<number[]> {
-  const first = await graphqlClient.request<Result>(QUERY, {
-    category,
-    offset: 0,
-  });
-  const ids = first.contents.items.map((i) => i.id);
-  const offsets: number[] = [];
-  for (let o = PAGE; o < first.contents.totalCount; o += PAGE) offsets.push(o);
+// 검색 로봇은 언어 쿠키가 없어 영어 화면을 본다. 영어로 볼 수 있는 콘텐츠만 담는다.
+async function fetchAllIds(category: 'EVENT' | 'PLACE'): Promise<number[]> {
+  const first = await fetchContentIds(category, 1, 'en');
+  const ids = [...first.ids];
 
   // 여러 쪽을 조금씩 나눠 동시에 가져온다.
-  for (let i = 0; i < offsets.length; i += CONCURRENCY) {
+  for (let page = 2; page <= first.totalPages; page += CONCURRENCY) {
+    const length = Math.min(CONCURRENCY, first.totalPages - page + 1);
+    // oxlint-disable-next-line no-await-in-loop -- 한꺼번에 너무 많이 부르지 않는다.
     const pages = await Promise.all(
-      offsets
-        .slice(i, i + CONCURRENCY)
-        .map((offset) =>
-          graphqlClient.request<Result>(QUERY, { category, offset }),
-        ),
+      Array.from({ length }, (_, i) =>
+        fetchContentIds(category, page + i, 'en'),
+      ),
     );
-    for (const page of pages) ids.push(...page.contents.items.map((i) => i.id));
+    ids.push(...pages.flatMap((result) => result.ids));
   }
   return ids;
 }
@@ -52,16 +35,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/events`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/places`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/food`, changeFrequency: 'daily', priority: 0.8 },
+    ...(FEATURES.food
+      ? [
+          {
+            url: `${SITE_URL}/food`,
+            changeFrequency: 'daily' as const,
+            priority: 0.8,
+          },
+        ]
+      : []),
     { url: `${SITE_URL}/guide`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.1 },
   ];
 
   try {
-    const [events, places, foods] = await Promise.all([
-      fetchIds('EVENT'),
-      fetchIds('PLACE'),
-      fetchIds('FOOD'),
+    const [events, places] = await Promise.all([
+      fetchAllIds('EVENT'),
+      fetchAllIds('PLACE'),
     ]);
     const detail = (path: string, ids: number[], priority: number) =>
       ids.map((id) => ({
@@ -73,7 +63,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...fixed,
       ...detail('events', events, 0.8),
       ...detail('places', places, 0.6),
-      ...detail('food', foods, 0.5),
     ].slice(0, MAX_URLS);
   } catch {
     return fixed;

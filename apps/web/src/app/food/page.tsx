@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { ListPage, type SearchParams } from '@/features/contents/ListPage';
+import { FEATURES } from '@/constants/features';
 import { getT } from '@/lib/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (!FEATURES.food) notFound();
   const t = await getT();
   return {
     title: t('맛집'),
@@ -18,6 +21,7 @@ export default async function FoodPage({
 }: {
   searchParams: SearchParams;
 }) {
+  if (!FEATURES.food) notFound();
   const t = await getT();
   return (
     <ListPage

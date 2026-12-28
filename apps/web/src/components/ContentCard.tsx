@@ -2,7 +2,7 @@
 
 import { contentPath } from '@/lib/content-path';
 import Link from 'next/link';
-import type { ContentsQuery } from '@/gql/graphql';
+import type { ContentSummary } from '@/interfaces/content';
 import {
   STATUS_LABEL,
   formatDateRangeShort,
@@ -12,27 +12,30 @@ import {
 import { useT } from '@/lib/i18n/client';
 import * as styles from './ContentCard.css';
 
-export type ContentCardData = ContentsQuery['contents']['items'][number];
-
-// distance를 주면 "주변 갈 만한 곳" 모양이 된다: 제목은 한 줄, 맨 아래 줄 왼쪽에 거리·오른쪽에 지역.
+// distance를 주면 "주변 갈 만한 곳" 모양이 된다: 제목은 한 줄, 맨 아래 줄 왼쪽에 거리·오른쪽에 뱃지.
 export function ContentCard({
   item,
   distance,
+  badge,
+  linked = true,
   oneLine = Boolean(distance),
 }: {
-  item: ContentCardData;
+  item: ContentSummary;
   distance?: string;
+  // 뱃지에 지역 대신 쓸 말(장소의 종류)
+  badge?: string;
+  // 상세 화면이 없는 장소는 링크로 만들지 않는다.
+  linked?: boolean;
   // 제목을 한 줄로(넘치면 …)
   oneLine?: boolean;
 }) {
   const t = useT();
-  const href = contentPath(item.category, item.id);
   const title = pickText(item.titleEn, item.titleKo, t.lang) ?? '';
-  const region = pickRegionShort(item.regionEn, item.regionKo, t.lang);
+  const region = badge ?? pickRegionShort(item.regionEn, item.regionKo, t.lang);
   const dates = formatDateRangeShort(item.startDate, item.endDate);
 
-  return (
-    <Link href={href} className={styles.card}>
+  const body = (
+    <>
       <div className={styles.media}>
         {item.imageUrl ? (
           // 이미지 호스트가 확정되지 않아 next/image 대신 기본 img를 쓴다.
@@ -73,6 +76,13 @@ export function ContentCard({
           region && <span className={styles.regionBadge}>{region}</span>
         )}
       </div>
+    </>
+  );
+  return linked ? (
+    <Link href={contentPath(item.category, item.id)} className={styles.card}>
+      {body}
     </Link>
+  ) : (
+    <div className={styles.cardStatic}>{body}</div>
   );
 }
