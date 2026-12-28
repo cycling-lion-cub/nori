@@ -31,7 +31,7 @@
 
 `CORS_ORIGINS`에 있는 출처 뒤에 `/auth/google/callback`을 붙인 주소와 **글자까지 같아야** 한다. 물음표 뒤의 값이나 끝의 `/`가 붙어도 거절하고, 거절하면 Google에 보내지 않는다.
 
-- **개발에서도 검사한다.** `.env.example`의 `CORS_ORIGINS`는 비어 있어, 그대로 두면 이 방법의 로그인이 모두 `BAD_USER_INPUT`이다. `CORS_ORIGINS=http://localhost:3000`처럼 채운다.
+- **개발에서도 검사한다.** `.env.example`의 기본값은 `CORS_ORIGINS=http://localhost:3000`이다. 값이 비어 있거나 웹 주소와 다르면 이 방법의 로그인이 모두 `BAD_USER_INPUT`이다. 웹 포트를 바꾸면 이 값도 함께 바꾼다.
 - `CORS_ORIGINS`의 주소 끝에 `/`를 붙이지 않는다.
 - 같은 주소를 Google Cloud Console의 승인된 리디렉션 URI에도 넣는다.
 
