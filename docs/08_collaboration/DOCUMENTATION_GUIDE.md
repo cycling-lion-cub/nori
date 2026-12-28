@@ -49,7 +49,7 @@ docs/
 ├── 05_enhancement/     ROADMAP
 ├── 06_infrastructure/  ENVIRONMENT  AWS_COST_AND_SCOPE  DEPLOYMENT
 ├── 07_testing/         TESTING  QA_RESULTS  RELEASE_CHECKLIST
-├── 08_collaboration/   CONTRIBUTING  DOCUMENTATION_GUIDE  DECISIONS
+├── 08_collaboration/   CONTRIBUTING  DOCUMENTATION_GUIDE  DECISIONS  ONBOARDING
 │   ├── adr/            0001_TITLE …
 │   └── templates/      DOCUMENT  SPEC  TASK  ADR  CONTRACT
 └── 09_archive/         README  원문
