@@ -1,37 +1,50 @@
+import { StateMessage } from '@/components/StateMessage';
 import { fetchMe } from '@/features/auth/api';
 import { getT } from '@/lib/i18n/server';
-import { fetchComments } from './api';
+import { fetchComments, fetchMyComment } from './api';
 import { CommentList } from './CommentList';
 import * as styles from './CommentSection.css';
 
+type Props = {
+  contentId: number;
+  // 본인 것까지 더한 댓글 수
+  total: number;
+  isUpcoming: boolean;
+};
+
 // 상세 페이지의 댓글 영역. 첫 페이지는 서버에서 받아 오고 이후 동작은 클라이언트에서 처리한다.
-export async function CommentSection({ contentId }: { contentId: number }) {
+export async function CommentSection({ contentId, total, isUpcoming }: Props) {
   const t = await getT();
-  let page;
+  const me = await fetchMe();
+  let data;
   try {
-    page = await fetchComments(contentId);
+    data = await Promise.all([
+      fetchComments(contentId, t.lang),
+      me ? fetchMyComment(contentId, t.lang) : null,
+    ]);
   } catch {
     return (
       <section className={styles.section}>
-        <p className={styles.empty} role="alert">
-          {t('댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
-        </p>
+        <StateMessage
+          kind="error"
+          message={t('댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
+        />
       </section>
     );
   }
-
-  // 로그인·로그아웃·탈퇴로 회원이 바뀌면 목록을 새로 만든다(작성자 전용 삭제 버튼, 탈퇴한 회원의 댓글 반영).
-  const me = await fetchMe();
+  const [firstPage, myComment] = data;
 
   return (
     <section className={styles.section}>
+      {/* 로그인·로그아웃으로 회원이 바뀌면 목록과 쓰던 글을 새로 시작한다. */}
       <CommentList
         key={me?.id ?? 'visitor'}
         contentId={contentId}
-        initialItems={page.items}
-        initialTotal={page.totalCount}
-        initialHasMore={page.hasMore}
-        canPost={me !== null}
+        total={total}
+        firstPage={firstPage}
+        myComment={myComment}
+        isLoggedIn={me !== null}
+        isUpcoming={isUpcoming}
       />
     </section>
   );

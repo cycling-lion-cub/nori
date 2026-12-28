@@ -2,8 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import type { CommentsQuery } from '@/gql/graphql';
-import { useReturnTo } from '@/features/auth/LoginLink';
+import { useToast } from '@/components/Toast';
+import { LoginLink } from '@/features/auth/LoginLink';
+import {
+  button as moreButton,
+  footer as moreFooter,
+} from '@/features/contents/ContentList.css';
+import { moreArrow } from '@/features/contents/FilterLayout.css';
+import { appendItems } from '@/features/contents/mapper';
+import type { CommentData, CommentPage } from '@/interfaces/comment';
+import type { Result } from '@/interfaces/result';
+import { errorMessage, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import {
   editComment,
@@ -11,115 +20,95 @@ import {
   removeComment,
   submitComment,
 } from './actions';
-import { CommentAvatar } from './CommentAvatar';
+import { CommentCard } from './CommentCard';
+import { CommentForm } from './CommentForm';
+import { MyComment } from './MyComment';
+import type { CommentDraft, CommentInput } from './rules';
 import * as styles from './CommentSection.css';
-import {
-  button as moreButton,
-  footer as moreFooter,
-} from '@/features/contents/ContentList.css';
-import { moreArrow } from '@/features/contents/FilterLayout.css';
 
-type CommentData = CommentsQuery['comments']['items'][number];
-
-const MAX_LENGTH = 500;
-
-// 서버와 브라우저가 같은 결과를 내도록 시간대를 고정한다.
-const dateFormatter = new Intl.DateTimeFormat('en-CA', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'Asia/Seoul',
-});
+const EMPTY_DRAFT: CommentDraft = { rating: null, content: '' };
 
 type Props = {
   contentId: number;
-  initialItems: CommentData[];
-  initialTotal: number;
-  initialHasMore: boolean;
-  canPost: boolean;
+  total: number;
+  // 다른 사람의 댓글 첫 쪽
+  firstPage: CommentPage;
+  myComment: CommentData | null;
+  isLoggedIn: boolean;
+  // 아직 시작하지 않은 축제에는 댓글을 쓸 수 없다.
+  isUpcoming: boolean;
 };
 
+// 댓글 목록과 쓰는 칸. 저장하거나 지우면 화면을 다시 받아 평균 별점과 개수까지 맞춘다.
 export function CommentList({
   contentId,
-  initialItems,
-  initialTotal,
-  initialHasMore,
-  canPost,
+  total,
+  firstPage,
+  myComment,
+  isLoggedIn,
+  isUpcoming,
 }: Props) {
   const t = useT();
-  const [items, setItems] = useState(initialItems);
-  const [total, setTotal] = useState(initialTotal);
-  const [hasMore, setHasMore] = useState(initialHasMore);
-  const [draft, setDraft] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  // 수정 중인 댓글(한 번에 하나)과 그 입력값
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editDraft, setEditDraft] = useState('');
   const router = useRouter();
-  const returnTo = useReturnTo();
-  // 로그인하지 않았으면 입력칸을 누르는 순간 로그인 화면으로 보낸다(로그인 뒤 이 화면으로 돌아온다).
-  const goToLogin = () =>
-    router.push(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+  const toast = useToast();
+  const [more, setMore] = useState<CommentPage | null>(null);
+  const [moreFailure, setMoreFailure] = useState<ErrorCode | null>(null);
+  const [loadingMore, startLoading] = useTransition();
+  const [editing, setEditing] = useState(false);
+  // 저장하지 못한 글. 그사이 내 댓글이 생기거나 사라져 쓰던 칸이 없어져도 다음 칸에서 이어 쓴다.
+  const [draft, setDraft] = useState<CommentDraft | null>(null);
+  const [failure, setFailure] = useState<ErrorCode | null>(null);
+  const [saving, startSaving] = useTransition();
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!draft.trim()) return;
-    setError(null);
-    startTransition(async () => {
-      const result = await submitComment(contentId, draft);
-      if (!result.ok) return setError(result.error);
-      setItems((prev) => [result.data, ...prev]);
-      setTotal((n) => n + 1);
-      setDraft('');
+  const comments = appendItems(firstPage.comments, more?.comments ?? []);
+  const nextCursor = more ? more.nextCursor : firstPage.nextCursor;
+
+  const loadMore = (after: string) => {
+    setMoreFailure(null);
+    startLoading(async () => {
+      const result = await loadMoreComments(contentId, after);
+      if (!result.ok) return setMoreFailure(result.code);
+      setMore({
+        comments: [...(more?.comments ?? []), ...result.data.comments],
+        nextCursor: result.data.nextCursor,
+      });
     });
   };
 
-  const startEdit = (comment: CommentData) => {
-    setError(null);
-    setEditingId(comment.id);
-    setEditDraft(comment.body);
-  };
-
-  const cancelEdit = () => {
-    setEditingId(null);
-    setError(null);
-  };
-
-  const saveEdit = (comment: CommentData) => {
-    if (!editDraft.trim()) return;
-    setError(null);
-    startTransition(async () => {
-      const result = await editComment(comment.id, editDraft);
-      if (!result.ok) return setError(result.error);
-      setItems((prev) =>
-        prev.map((c) => (c.id === comment.id ? result.data : c)),
-      );
-      setEditingId(null);
+  const save = (
+    input: CommentInput,
+    send: (input: CommentInput) => Promise<Result<void>>,
+  ) => {
+    setFailure(null);
+    startSaving(async () => {
+      const result = await send(input);
+      if (result.ok) {
+        setDraft(null);
+        setEditing(false);
+        toast(t('저장했습니다.'));
+        router.refresh();
+        return;
+      }
+      setFailure(result.code);
+      // 이미 쓴 댓글이 있거나(CONFLICT) 고치던 댓글이 사라졌으면(NOT_FOUND) 지금 상태를 다시 받는다.
+      if (result.code === 'CONFLICT' || result.code === 'NOT_FOUND') {
+        setDraft(input);
+        setEditing(false);
+        router.refresh();
+      }
     });
   };
 
   const remove = (id: number) => {
-    if (!window.confirm('이 댓글을 삭제할까요?')) return;
-    setError(null);
-    setDeletingId(id);
-    startTransition(async () => {
+    setFailure(null);
+    startSaving(async () => {
       const result = await removeComment(id);
-      setDeletingId(null);
-      if (!result.ok) return setError(result.error);
-      setItems((prev) => prev.filter((c) => c.id !== id));
-      setTotal((n) => Math.max(n - 1, 0));
-    });
-  };
-
-  const loadMore = () => {
-    setError(null);
-    startTransition(async () => {
-      const result = await loadMoreComments(contentId, items.length);
-      if (!result.ok) return setError(result.error);
-      setItems((prev) => [...prev, ...result.data.items]);
-      setHasMore(result.data.hasMore);
+      // 다른 곳에서 이미 지웠으면 지운 것과 같다.
+      if (!result.ok && result.code !== 'NOT_FOUND') {
+        return setFailure(result.code);
+      }
+      toast(t('댓글을 삭제했습니다.'));
+      router.refresh();
     });
   };
 
@@ -127,173 +116,83 @@ export function CommentList({
     <>
       <h2 className={styles.title}>{t('댓글 ({n})', { n: total })}</h2>
 
-      {items.length === 0 ? (
+      {!myComment && comments.length === 0 ? (
         <p className={styles.empty}>{t('아직 댓글이 없습니다.')}</p>
       ) : (
         <ul className={styles.list}>
-          {items.map((comment) => (
-            <li key={comment.id} className={styles.item}>
-              <div className={styles.head}>
-                <div className={styles.authorRow}>
-                  <CommentAvatar
-                    name={comment.author.displayName}
-                    pictureUrl={comment.author.pictureUrl ?? null}
-                  />
-                  <span className={styles.author}>
-                    {comment.author.displayName}
-                  </span>
-                </div>
-                {(comment.canEdit || comment.canDelete) &&
-                  editingId !== comment.id && (
-                    <details className={styles.menu}>
-                      <summary
-                        className={styles.menuButton}
-                        aria-label={t('댓글 옵션')}
-                      >
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          aria-hidden
-                        >
-                          <circle cx="5" cy="12" r="1.8" fill="currentColor" />
-                          <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-                          <circle cx="19" cy="12" r="1.8" fill="currentColor" />
-                        </svg>
-                      </summary>
-                      <div className={styles.menuPanel}>
-                        {comment.canEdit && (
-                          <button
-                            type="button"
-                            className={styles.editButton}
-                            onClick={() => startEdit(comment)}
-                          >
-                            {t('수정')}
-                          </button>
-                        )}
-                        {comment.canDelete && (
-                          <button
-                            type="button"
-                            className={styles.deleteButton}
-                            onClick={() => remove(comment.id)}
-                            disabled={pending && deletingId === comment.id}
-                          >
-                            {t('삭제')}
-                          </button>
-                        )}
-                      </div>
-                    </details>
-                  )}
-              </div>
-              {editingId === comment.id ? (
-                <div className={styles.editBox}>
-                  <textarea
-                    className={styles.editTextarea}
-                    value={editDraft}
-                    onChange={(e) => setEditDraft(e.target.value)}
-                    maxLength={MAX_LENGTH}
-                    aria-label={t('내 댓글 수정')}
-                    disabled={pending}
-                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- 수정을 시작한 직후 바로 입력할 수 있게 한다.
-                    autoFocus
-                  />
-                  <div className={styles.editActions}>
-                    <span className={styles.hint}>
-                      {editDraft.length}/{MAX_LENGTH}
-                    </span>
-                    <div className={styles.editButtons}>
-                      <button
-                        type="button"
-                        className={styles.cancel}
-                        onClick={cancelEdit}
-                        disabled={pending}
-                      >
-                        {t('취소')}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.submit}
-                        onClick={() => saveEdit(comment)}
-                        disabled={
-                          pending ||
-                          !editDraft.trim() ||
-                          editDraft.trim() === comment.body
-                        }
-                      >
-                        {t('저장')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <p className={styles.body}>{comment.body}</p>
-              )}
-              <p className={styles.foot}>
-                <time dateTime={comment.createdAt}>
-                  {dateFormatter
-                    .format(new Date(comment.createdAt))
-                    .replaceAll('-', '.')}
-                </time>
-                {comment.edited && (
-                  <span className={styles.edited}>{t('(수정됨)')}</span>
-                )}
-              </p>
-            </li>
+          {myComment && (
+            <MyComment
+              comment={myComment}
+              draft={draft}
+              pending={saving}
+              failure={failure}
+              editing={editing}
+              onEdit={(next) => {
+                setFailure(null);
+                setEditing(next);
+                if (!next) setDraft(null);
+              }}
+              onSave={(input) =>
+                save(input, (value) => editComment(myComment.id, value))
+              }
+              onDelete={() => remove(myComment.id)}
+            />
+          )}
+          {comments.map((comment) => (
+            <CommentCard key={comment.id} comment={comment} />
           ))}
         </ul>
       )}
 
-      {hasMore && (
+      {myComment && !editing && failure === 'CONFLICT' && (
+        <p className={styles.error} role="alert">
+          {t(errorMessage(failure, 'comment'))}
+        </p>
+      )}
+
+      {nextCursor && (
         <div className={moreFooter}>
           <button
             type="button"
             className={moreButton}
-            onClick={loadMore}
-            disabled={pending}
+            onClick={() => loadMore(nextCursor)}
+            disabled={loadingMore}
           >
-            {pending ? t('불러오는 중…') : t('더 보기')}
+            {loadingMore ? t('불러오는 중…') : t('더 보기')}
             <span className={moreArrow} aria-hidden />
           </button>
         </div>
       )}
-      {error && (
+      {moreFailure && (
         <p className={styles.error} role="alert">
-          {t(error)}
+          {t(errorMessage(moreFailure))}
         </p>
       )}
 
-      <form className={styles.form} onSubmit={submit}>
-        <textarea
-          className={styles.textarea}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          maxLength={MAX_LENGTH}
-          placeholder={
-            canPost
-              ? t('팁을 나누거나 질문해 보세요…')
-              : t('댓글을 남기려면 로그인하세요')
-          }
-          aria-label={t('댓글 작성')}
-          readOnly={!canPost}
-          disabled={pending}
-          onFocus={canPost ? undefined : goToLogin}
-          onClick={canPost ? undefined : goToLogin}
-        />
-        {canPost && (
-          <div className={styles.formFooter}>
-            <span className={styles.hint}>
-              {draft.length}/{MAX_LENGTH}
-            </span>
-            <button
-              type="submit"
-              className={styles.submit}
-              disabled={pending || !draft.trim()}
-            >
-              {t('등록')}
-            </button>
-          </div>
-        )}
-      </form>
+      {!myComment && (
+        <div className={styles.form}>
+          {isUpcoming ? (
+            <p className={styles.notice}>
+              {t('축제가 시작하면 댓글을 쓸 수 있습니다.')}
+            </p>
+          ) : isLoggedIn ? (
+            <CommentForm
+              initial={draft ?? EMPTY_DRAFT}
+              submitLabel={t('등록')}
+              pending={saving}
+              failure={failure}
+              onSubmit={(input) =>
+                save(input, (value) => submitComment(contentId, value))
+              }
+            />
+          ) : (
+            <p className={styles.notice}>
+              {t('다녀오셨나요? 로그인하고 별점과 후기를 남겨 보세요.')}{' '}
+              <LoginLink className={styles.inlineLink}>{t('로그인')}</LoginLink>
+            </p>
+          )}
+        </div>
+      )}
     </>
   );
 }
