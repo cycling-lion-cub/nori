@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import pg from 'pg';
+import { Client } from 'pg';
 
 // server와 cron의 테스트가 서로의 데이터를 지우지 않게 DB를 나눈다.
 const TEST_DATABASES = ['nori_server_test', 'nori_cron_test'];
@@ -12,7 +12,7 @@ if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL이 없습니다. .env.example을 .env로 복사하세요.');
 }
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
   for (const name of TEST_DATABASES) {
