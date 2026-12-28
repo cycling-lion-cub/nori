@@ -9,6 +9,8 @@
 
 ## 처음 읽는 순서
 
+원 레포에서 일하던 팀원은 먼저 [ONBOARDING](08_collaboration/ONBOARDING.md)에서 네 레포를 합친 모양을 본다.
+
 1. [README](../README.md): 실행 방법
 2. [PRD](01_planning/PRD.md)와 [용어집](01_planning/GLOSSARY.md): 무엇을 왜 만드는지, 무엇이라고 부르는지
 3. [ARCHITECTURE](02_architecture/ARCHITECTURE.md): 앱과 데이터의 흐름
@@ -82,6 +84,7 @@
 
 | 문서                                                           | 내용                                  |
 | -------------------------------------------------------------- | ------------------------------------- |
+| [ONBOARDING](08_collaboration/ONBOARDING.md)                   | 네 레포를 합친 모양을 그림으로 안내   |
 | [CONTRIBUTING](08_collaboration/CONTRIBUTING.md)               | 브랜치, 커밋, PR, 충돌 방지           |
 | [DOCUMENTATION_GUIDE](08_collaboration/DOCUMENTATION_GUIDE.md) | 문서의 자리, 형식, 상태               |
 | [DECISIONS](08_collaboration/DECISIONS.md)                     | 모든 결정과 아직 정하지 않은 것       |
