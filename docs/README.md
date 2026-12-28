@@ -19,15 +19,15 @@
 
 ## 루트와 폴더별 문서
 
-| 문서                                                       | 내용                                                   |
-| ---------------------------------------------------------- | ------------------------------------------------------ |
-| [README](../README.md)                                     | 서비스 소개, 실행, 명령                                |
-| [AGENTS](../AGENTS.md)                                     | 사람과 에이전트의 공통 작업 규칙                       |
-| [DESIGN](../DESIGN.md)                                     | 시각 원칙, 토큰, 사진 기준                             |
-| [apps/cron/AGENTS](../apps/cron/AGENTS.md)                 | 수집·번역 코드의 규칙                                  |
-| [packages/database/AGENTS](../packages/database/AGENTS.md) | 스키마를 바꾸는 순서                                   |
-| [apps/server/AGENTS](../apps/server/AGENTS.md)             | 서버 코드의 규칙                                       |
-| [apps/web/AGENTS](../apps/web/AGENTS.md)                   | Next.js가 만든 안내만 있다. 웹의 작업 규칙은 작성 예정 |
+| 문서                                                       | 내용                             |
+| ---------------------------------------------------------- | -------------------------------- |
+| [README](../README.md)                                     | 서비스 소개, 실행, 명령          |
+| [AGENTS](../AGENTS.md)                                     | 사람과 에이전트의 공통 작업 규칙 |
+| [DESIGN](../DESIGN.md)                                     | 시각 원칙, 토큰, 사진 기준       |
+| [apps/cron/AGENTS](../apps/cron/AGENTS.md)                 | 수집·번역 코드의 규칙            |
+| [packages/database/AGENTS](../packages/database/AGENTS.md) | 스키마를 바꾸는 순서             |
+| [apps/server/AGENTS](../apps/server/AGENTS.md)             | 서버 코드의 규칙                 |
+| [apps/web/AGENTS](../apps/web/AGENTS.md)                   | 웹 코드의 규칙                   |
 
 ## 01. 기획
 
@@ -61,7 +61,7 @@
 | [API_CONTRACT](04_development/API_CONTRACT.md) | 웹과 서버의 GraphQL 계약        |
 | [BACKEND](04_development/BACKEND.md)           | 서버 코드 작성법                |
 | [FRONTEND](04_development/FRONTEND.md)         | 웹 코드 작성법                  |
-| `04_development/WEB_SCREENS.md` 작성 예정      | 화면별 구성                     |
+| [WEB_SCREENS](04_development/WEB_SCREENS.md)   | 화면별 구성                     |
 | [AUTH](04_development/AUTH.md)                 | 로그인과 세션, 웹의 로그인 흐름 |
 | [I18N](04_development/I18N.md)                 | 화면 언어와 문구                |
 | `04_development/specs/`, `tasks/` 작성 예정    | 기능 스펙과 작업 문서           |
@@ -75,7 +75,7 @@
 | [DEPLOYMENT](06_infrastructure/DEPLOYMENT.md)       | compose 사용법, 이미지, 배포 미정 |
 | `06_infrastructure/AWS_COST_AND_SCOPE.md` 작성 예정 | AWS 비용과 범위                   |
 | [TESTING](07_testing/TESTING.md)                    | 테스트 실행, CI, 검증한 범위      |
-| `07_testing/QA_RESULTS.md` 작성 예정                | 기능별 확인 결과                  |
+| [QA_RESULTS](07_testing/QA_RESULTS.md)              | 기능별 확인 결과                  |
 | `07_testing/RELEASE_CHECKLIST.md` 작성 예정         | 공개 전 확인 목록                 |
 
 ## 08. 협업
