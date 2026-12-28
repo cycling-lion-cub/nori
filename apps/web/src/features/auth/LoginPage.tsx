@@ -42,10 +42,10 @@ export async function LoginPage({
         <h1 className={styles.title}>{t('놀이에 오신 것을 환영합니다')}</h1>
         <p className={styles.subtitle}>
           <span className={styles.subtitleLine}>
-            {t('로그인하고 장소와 행사에 대한')}
+            {t('로그인하고 다녀온 축제와 여행지의')}
           </span>
           <span className={styles.subtitleLine}>
-            {t('팁과 질문을 나눠 보세요.')}
+            {t('별점과 후기를 남겨 보세요.')}
           </span>
         </p>
 

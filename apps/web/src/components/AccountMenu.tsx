@@ -10,7 +10,7 @@ import { UserIcon } from './icons';
 import * as header from './Header.css';
 import * as styles from './AccountMenu.css';
 
-export type AccountMe = { displayName: string; pictureUrl: string | null };
+export type AccountMe = { displayName: string };
 
 // 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03, 탈퇴 버튼은 2026-12-18에 화면에서 뺌).
 export function AccountMenu({ me }: { me: AccountMe | null }) {
@@ -64,19 +64,9 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
       >
-        {me.pictureUrl ? (
-          // oxlint-disable-next-line nextjs/no-img-element -- 외부(Google) 프로필 사진이라 next/image를 쓰지 않는다.
-          <img
-            className={styles.avatar}
-            src={me.pictureUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <span className={styles.avatarFallback} aria-hidden="true">
-            {me.displayName.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        <span className={styles.avatarFallback} aria-hidden="true">
+          {me.displayName.slice(0, 1).toUpperCase()}
+        </span>
       </button>
 
       {open && (
