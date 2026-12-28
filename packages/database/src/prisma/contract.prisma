@@ -1,6 +1,6 @@
 // use prisma-8
 
-// 테이블과 칸의 뜻은 docs/database.md를 따른다.
+// 테이블과 칸의 뜻은 docs/03_data/DATABASE.md를 따른다.
 
 enum PlaceType {
   @@type("pg/text@1")

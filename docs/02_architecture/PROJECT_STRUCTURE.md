@@ -33,28 +33,29 @@ docs/                         번호 폴더 문서
 
 ## `apps/server/src`
 
-| 폴더           | 내용                                                      |
-| -------------- | --------------------------------------------------------- |
-| `places/`      | 아이템 목록·상세, 검색, 달력, 근처 장소, 지역·분류의 이름 |
-| `comments/`    | 댓글과 별점, 댓글 좋아요                                  |
-| `auth/`        | Google 로그인과 세션                                      |
-| `users/`       | 회원 정보                                                 |
-| `health/`      | 상태 확인                                                 |
-| `common/`      | 여러 기능이 함께 쓰는 에러, 필터, 가드, 상수              |
-| `config/`      | 환경 변수 검사, CORS                                      |
-| `prisma/db.ts` | `createDatabase`로 만든 DB 연결                           |
-| `scripts/`     | `schema.graphql` 생성                                     |
+| 폴더           | 내용                                                          |
+| -------------- | ------------------------------------------------------------- |
+| `places/`      | 아이템 목록·상세, 검색, 달력, 근처 장소, 지역·분류의 이름     |
+| `comments/`    | 댓글과 별점, 댓글 좋아요                                      |
+| `auth/`        | Google 로그인과 세션                                          |
+| `users/`       | 회원 정보                                                     |
+| `health/`      | 상태 확인. `GET /api/health`와 쿼리 `health`                  |
+| `common/`      | 여러 기능이 함께 쓰는 에러, 필터, 가드, 상수, 언어, 입력 검사 |
+| `config/`      | 환경 변수 검사, CORS                                          |
+| `prisma/db.ts` | `createDatabase`로 만든 DB 연결                               |
+| `scripts/`     | `schema.graphql` 생성                                         |
 
 ## `apps/cron/src`
 
-| 폴더           | 내용                                                           |
-| -------------- | -------------------------------------------------------------- |
-| `tour-api/`    | TourAPI 호출, 재시도와 호출 수 상한, 응답을 우리 형식으로 변환 |
-| `translation/` | Gemini 호출, 지시문, 번역 사전, 결과 검사                      |
-| `sync/`        | 무엇을 받고 번역할지 고르고 DB에 저장                          |
-| `scripts/`     | 명령의 시작점. `package.json`의 `sync:*`, `translate:*`와 짝   |
-| `config/`      | 환경 변수 검사                                                 |
-| `prisma/db.ts` | `createDatabase`로 만든 DB 연결                                |
+| 폴더           | 내용                                                                     |
+| -------------- | ------------------------------------------------------------------------ |
+| `tour-api/`    | TourAPI 호출, 재시도와 호출 수 상한, 응답을 우리 형식으로 변환           |
+| `translation/` | Gemini 호출, 지시문, 번역 사전, 결과 검사                                |
+| `sync/`        | 무엇을 받고 번역할지 고르고 DB에 저장                                    |
+| `sample/`      | 개발용 샘플 데이터                                                       |
+| `scripts/`     | 명령의 시작점. `package.json`의 `sync:*`, `translate:*`, `db:seed*`와 짝 |
+| `config/`      | 환경 변수 검사                                                           |
+| `prisma/db.ts` | `createDatabase`로 만든 DB 연결                                          |
 
 ## `apps/web/src`
 

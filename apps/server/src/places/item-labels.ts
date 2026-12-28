@@ -1,7 +1,7 @@
 import { Language } from '../common/language.js';
 
 // TourAPI의 코드와 화면에 보여줄 이름. 영어 이름은 임시로 정한 것이다.
-// 코드와 이름은 docs/designs/mvp-1/02-items.md의 표를 따른다.
+// 코드와 이름은 docs/04_development/API_CONTRACT.md의 표를 따른다.
 
 type Labels = ReadonlyMap<string, Readonly<Record<Language, string>>>;
 

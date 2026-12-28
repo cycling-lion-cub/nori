@@ -5,7 +5,7 @@
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안
 - 구현 상태: 구현
-- 검증 상태: 부분 검증(커밋 `66add8d`의 코드와 설정을 읽어 확인. 변수마다 실행해 보지는 않음)
+- 검증 상태: 부분 검증(커밋 `cd80f8b`의 코드와 설정을 읽어 확인. 변수마다 실행해 보지는 않음)
 
 값은 적지 않는다. 이름의 정본은 루트 `.env.example`과 `apps/web/.env.example`이다.
 
@@ -24,17 +24,18 @@
 
 ### 앱이 읽는 값
 
-| 이름                  | 쓰는 앱                      | 필수        | 기본값                      | 내용                                                            |
-| --------------------- | ---------------------------- | ----------- | --------------------------- | --------------------------------------------------------------- |
-| `NODE_ENV`            | `server`, `cron`             | 아니요      | `development`               | `production`이면 CORS 목록을 적용하고 쿠키에 `Secure`를 붙인다. |
-| `DATABASE_URL`        | `server`, `cron`, `database` | 예          | 없음(예시 파일에 로컬용 값) | PostgreSQL 주소                                                 |
-| `PORT`                | `server`                     | 예          | 없음(예시 파일은 4000)      | API가 여는 포트                                                 |
-| `CORS_ORIGINS`        | `server`                     | 운영에서만  | 빈 값                       | 허용할 웹 주소. 쉼표로 나눈다. 개발에서는 모두 허용한다.        |
-| `GOOGLE_CLIENT_ID`    | `server`                     | 로그인할 때 | 빈 값                       | Google OAuth 클라이언트 ID                                      |
-| `TOUR_API_KEY`        | `cron`                       | 수집할 때   | 빈 값                       | TourAPI 인증키. 비밀 값                                         |
-| `TOUR_API_CALL_LIMIT` | `cron`                       | 아니요      | 950                         | 한 번 실행에서 TourAPI를 부르는 횟수의 상한. 1 이상의 정수      |
-| `GEMINI_API_KEY`      | `cron`                       | 번역할 때   | 빈 값                       | Gemini 키. 비밀 값                                              |
-| `GEMINI_MODEL`        | `cron`                       | 아니요      | `gemini-3.5-flash-lite`     | 번역 모델                                                       |
+| 이름                   | 쓰는 앱                      | 필수                          | 기본값                      | 내용                                                                                                                                       |
+| ---------------------- | ---------------------------- | ----------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`             | `server`, `cron`             | 아니요                        | `development`               | `production`이면 CORS 목록을 적용하고 쿠키에 `Secure`를 붙인다.                                                                            |
+| `DATABASE_URL`         | `server`, `cron`, `database` | 예                            | 없음(예시 파일에 로컬용 값) | PostgreSQL 주소                                                                                                                            |
+| `PORT`                 | `server`                     | 예                            | 없음(예시 파일은 4000)      | API가 여는 포트                                                                                                                            |
+| `CORS_ORIGINS`         | `server`                     | 운영, 인가 코드로 로그인할 때 | 빈 값                       | 허용할 웹 주소. 쉼표로 나눈다. 브라우저 요청은 개발에서 모두 허용한다. 인가 코드 로그인의 `redirectUri`는 개발에서도 이 목록으로 검사한다. |
+| `GOOGLE_CLIENT_ID`     | `server`                     | 로그인할 때                   | 빈 값                       | Google OAuth 클라이언트 ID                                                                                                                 |
+| `GOOGLE_CLIENT_SECRET` | `server`                     | 인가 코드로 로그인할 때       | 빈 값                       | Google OAuth 클라이언트 보안 비밀번호. 비밀 값                                                                                             |
+| `TOUR_API_KEY`         | `cron`                       | 수집할 때                     | 빈 값                       | TourAPI 인증키. 비밀 값                                                                                                                    |
+| `TOUR_API_CALL_LIMIT`  | `cron`                       | 아니요                        | 950                         | 한 번 실행에서 TourAPI의 기능 하나를 부르는 횟수의 상한. 1 이상의 정수                                                                     |
+| `GEMINI_API_KEY`       | `cron`                       | 번역할 때                     | 빈 값                       | Gemini 키. 비밀 값                                                                                                                         |
+| `GEMINI_MODEL`         | `cron`                       | 아니요                        | `gemini-3.5-flash-lite`     | 번역 모델                                                                                                                                  |
 
 키를 발급하는 방법은 [API_KEY_SETUP](../03_data/API_KEY_SETUP.md)에 있다.
 
@@ -47,7 +48,7 @@
 | `SERVER_PORT`            | 4000           | 내 컴퓨터에서 여는 API 컨테이너 포트 |
 | `CONTAINER_DATABASE_URL` | compose의 `db` | 컨테이너에서 보는 DB 주소            |
 
-`CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `TOUR_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`은 컨테이너에도 전달된다. `DATABASE_URL`은 전달되지 않는다. `localhost`가 컨테이너 자신을 가리키기 때문이다.
+`CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TOUR_API_KEY`, `TOUR_API_CALL_LIMIT`, `GEMINI_API_KEY`, `GEMINI_MODEL`은 쓰는 앱의 컨테이너에도 전달된다. `CORS_ORIGINS`가 비어 있으면 compose는 `http://localhost:<WEB_PORT>`를 넣는다. `DATABASE_URL`은 전달되지 않는다. `localhost`가 컨테이너 자신을 가리키기 때문이다.
 
 ## 웹 `apps/web/.env.local`
 
@@ -84,9 +85,8 @@
 
 ## 남은 작업 및 제약
 
-- 커밋 `66add8d`의 `compose.yaml`은 `TOUR_API_CALL_LIMIT`를 `cron` 컨테이너에 넘기지 않는다. 넘기기 전까지는 `docker compose run --rm -e TOUR_API_CALL_LIMIT=300 cron`처럼 준다.
 - 배포 환경에 비밀 값을 넣는 방법은 정하지 않았다.
-- 로그인 방식을 맞추면([ADR 0003](../08_collaboration/adr/0003_SESSION_LOGIN.md)) Google 관련 변수가 바뀔 수 있다.
+- 웹의 로그인을 서버의 세션에 맞추면([AUTH](../04_development/AUTH.md)) 웹의 Google 관련 변수가 바뀔 수 있다.
 
 ## 관련 문서와 출처
 

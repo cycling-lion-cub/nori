@@ -4,8 +4,8 @@
 - 담당 역할: 백엔드(하경), 웹(경래)
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안
-- 구현 상태: 진행 중(DB 세션은 하경, 로그인 화면은 경래 레포에서 구현, 둘의 연결은 미착수)
-- 검증 상태: 미검증
+- 구현 상태: 진행 중(서버의 세션과 code 교환은 구현, 웹 연결은 남음)
+- 검증 상태: 부분 검증(서버 쪽만 가짜 Google로 자동 테스트. 실제 Google 계정은 미확인)
 - 결정 번호: [D-013](../DECISIONS.md)
 
 ## 맥락
@@ -77,7 +77,7 @@ sequenceDiagram
 
 ## 미정 사항과 다시 검토할 조건
 
-- **code를 ID 토큰으로 바꿀 곳.** 웹이 하면 API를 고치지 않지만 `GOOGLE_CLIENT_SECRET`을 웹에 둔다. API가 하면 비밀값이 API에만 있지만 교환 기능을 더해야 한다. 하경과 경래가 정한다.
+- **code를 ID 토큰으로 바꿀 곳.** 웹이 하면 API를 고치지 않지만 `GOOGLE_CLIENT_SECRET`을 웹에 둔다. API가 하면 비밀값이 API에만 있다. 서버에 교환 기능(`loginWithGoogleCode`)을 구현해 두었다. 이 방식으로 확정할지는 하경과 경래가 정한다.
 - 앱 안 브라우저(카카오톡, 네이버 등)에서 로그인이 막힐 때의 안내. 하경 웹에 구현이 있다.
 - 세션 조회가 실제로 느려지면 캐시를 검토한다.
 
@@ -86,4 +86,4 @@ sequenceDiagram
 - 원본: `홍균:docs/adr/0003-session-login-web-proxy.md` ([보관 목록](../../09_archive/README.md))
 - 하경: `하경:docs/designs/mvp-1/05-google-login.md`, `하경:apps/api/src/auth/`, `하경:apps/web/src/lib/login-cookie.ts`
 - 경래: `경래:docs/기획서.md` 11장, `경래:apps/web/src/app/auth/google/callback/route.ts`
-- 구현 정본은 `docs/04_development/AUTH.md`(작성 예정)에 둔다.
+- 구현 정본은 [AUTH](../../04_development/AUTH.md)다.

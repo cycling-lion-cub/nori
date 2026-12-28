@@ -35,7 +35,7 @@
 
 ### 감수하는 것
 
-- 서버 코드를 먼저 써야 스키마가 생긴다. API 모양을 미리 맞출 때는 `docs/04_development/API_CONTRACT.md`(작성 예정)를 기준으로 한다.
+- 서버 코드를 먼저 써야 스키마가 생긴다. API 모양을 미리 맞출 때는 [API_CONTRACT](../../04_development/API_CONTRACT.md)를 기준으로 한다.
 - 다시 생성하는 일을 빠뜨리면 웹이 옛 타입을 쓴다. CI가 스키마를 다시 생성해 차이가 없는지 확인한다([TESTING](../../07_testing/TESTING.md#ci)). 웹의 생성 타입은 아직 확인하지 않는다.
 - 경래 웹에는 codegen이 검사하지 못하는 문자열 쿼리가 둘 있다(`app/sitemap.ts`, `proxy.ts`). 하경 API에 맞출 때 직접 고쳐야 한다. `proxy.ts`의 쿼리는 [ADR 0003](0003_SESSION_LOGIN.md)에 따라 없앤다.
 - 경래 웹은 `graphql` 16, 하경 서버는 17을 쓴다. 스키마 파일로만 이어지므로 억지로 맞추지 않는다.
