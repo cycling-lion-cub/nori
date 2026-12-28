@@ -1,0 +1,24 @@
+# 로컬 개발용 DB다. 내 컴퓨터에서만 접속할 수 있게 연다.
+# 폴더 이름이 같은 다른 프로젝트의 컨테이너와 섞이지 않게 이름을 정해 둔다.
+name: nori-monorepo
+
+services:
+  db:
+    image: postgres:17
+    ports:
+      # 5433을 이미 쓰고 있으면 .env의 DB_PORT와 DATABASE_URL의 포트를 함께 바꾼다.
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    environment:
+      POSTGRES_USER: nori
+      POSTGRES_PASSWORD: nori
+      POSTGRES_DB: nori
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nori -d nori']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

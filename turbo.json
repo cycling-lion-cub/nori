@@ -1,0 +1,83 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalEnv": ["NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "check-types"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": [
+        "NEXT_PUBLIC_GRAPHQL_URL",
+        "GOOGLE_CLIENT_ID",
+        "APP_ORIGIN",
+        "SITE_URL"
+      ]
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "CORS_ORIGINS",
+        "GOOGLE_CLIENT_ID",
+        "NEXT_PUBLIC_GRAPHQL_URL",
+        "APP_ORIGIN",
+        "SITE_URL",
+        "DEV_COMMENT_USER_ID"
+      ]
+    },
+    "schema:generate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "sync:places": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY"]
+    },
+    "sync:details": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY"]
+    },
+    "sync:daily": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "TOUR_API_KEY",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL"
+      ]
+    },
+    "translate:items": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "TOUR_API_KEY",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL"
+      ]
+    },
+    "translate:trial": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "TOUR_API_KEY",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL"
+      ]
+    }
+  }
+}
