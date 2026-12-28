@@ -11,6 +11,7 @@ export const trigger = style({ display: 'contents' });
 // 계정 패널과 같은 흰 면·테두리·그림자. 자리는 Popover.tsx가 버튼에 맞춰 정한다.
 export const box = style({
   position: 'fixed',
+  zIndex: vars.zIndex.popover,
   inset: 'auto',
   margin: 0,
   width: 'min(300px, calc(100vw - 32px))',

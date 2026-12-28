@@ -1,12 +1,20 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './Popover.css';
 import { buttonPill } from './ui.css';
 
 // 안내 상자와 화면 가장자리 사이에 남기는 여백
 const SCREEN_MARGIN = 16;
+// 고정 헤더의 높이. 버튼이 이 뒤로 들어가면 보이지 않는 것으로 본다.
+const HEADER_HEIGHT = 64;
 // 버튼과 안내 상자 사이의 간격
 const GAP = 8;
 
@@ -27,6 +35,7 @@ type Props = {
 };
 
 // 버튼 바로 아래에 떠 있는 안내. 화면을 막지 않으며 Esc·바깥 누르기·닫기로 닫는다.
+// 화면을 움직여 버튼이 보이지 않게 되어도 닫는다.
 export function Popover({
   open,
   onClose,
@@ -61,6 +70,21 @@ export function Popover({
     };
   }, [open, onClose]);
 
+  // 캐러셀을 넘기거나 헤더 뒤로 들어가 버튼이 가려지면 닫는다. 자르는 칸까지 함께 봐 준다.
+  const onHidden = useEffectEvent(onClose);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!open || !wrap) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) onHidden();
+      },
+      { rootMargin: `-${HEADER_HEIGHT}px 0px 0px 0px` },
+    );
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [open]);
+
   // 넘친 부분을 자르는 칸(메인의 추천 묶음 등) 안에서도 다 보이게 브라우저의 맨 위 층에 띄우고,
   // 버튼 아래에 맞춘다. 화면 밖으로 나가면 안쪽으로 밀고, 아래가 좁으면 버튼 위에 놓는다.
   useLayoutEffect(() => {
@@ -78,7 +102,8 @@ export function Popover({
       box.style.left = `${Math.max(Math.min(left, maxLeft), SCREEN_MARGIN)}px`;
       box.style.top = `${below + height > clientHeight && above > 0 ? above : below}px`;
     };
-    box.showPopover();
+    // 맨 위 층을 모르는 브라우저(iOS 16 등)에서는 z-index로 띄운다.
+    box.showPopover?.();
     place();
     // 안쪽 칸이 움직여도 따라가도록 capture로 듣는다.
     window.addEventListener('scroll', place, { capture: true, passive: true });

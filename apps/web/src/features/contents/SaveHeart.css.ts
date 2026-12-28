@@ -1,7 +1,8 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
-// 사진 위의 자리(위치는 쓰는 쪽에서 정한다)
-export const place = style({ position: 'absolute', zIndex: 2 });
+// 사진 위의 자리(위치는 쓰는 쪽에서 정한다). 사진보다 뒤에 놓여 z-index 없이도 위에 보인다.
+// z-index를 주면 로그인 안내가 이 층에 갇혀 다음 카드의 하트 아래로 들어간다.
+export const place = style({ position: 'absolute' });
 
 // 하트: 사진 위의 반투명 흰 원
 export const heart = style({
