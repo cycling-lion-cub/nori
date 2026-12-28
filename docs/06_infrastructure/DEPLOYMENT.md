@@ -86,6 +86,7 @@ docker compose up -d server web      # 이미지를 빌드하고 API와 웹을 �
 - HTTPS. `production`에서는 로그인 쿠키에 `Secure`가 붙는다.
 - 브라우저가 API를 직접 부르게 되면 `CORS_ORIGINS`에 실제 웹 주소를 넣는다. `production`에서는 목록에 없는 주소를 막는다.
 - 인가 코드 로그인을 쓰면 `CORS_ORIGINS`에 웹 주소가 꼭 있어야 한다. 코드의 기본값은 비어 있고, 없으면 로그인이 모두 거절된다([AUTH](../04_development/AUTH.md#redirecturi-허용-규칙)).
+- **웹 앞의 프록시가 `x-forwarded-host`를 실제 웹 주소로 덮어쓰게 한다.** Next.js는 서버 액션을 받을 때 `Origin`의 호스트를 `x-forwarded-host`와, 없으면 `host`와 비교해 다르면 거절한다. 다른 사이트가 보낸 요청을 막는 검사다. 바깥에서 온 값을 그대로 넘기면 이 비교를 믿을 수 없고, 내부 주소를 넣으면 댓글, 좋아요, "더 보기"가 모두 거절된다. 근거는 설치된 Next.js 16.5.1의 `next/dist/docs/app/api-reference/config/next-config-js/serverActions.md`다. 실제 프록시로 확인한 적은 없다.
 - 상태 확인 주소로 `GET /api/health`를 쓴다.
 - 로컬용이 아닌 DB 비밀번호와, 바깥에서 DB에 접속할 수 없는 설정
 - 수집을 하루에 한 번만 시작하는 예약과 실패 알림
