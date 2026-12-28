@@ -32,6 +32,7 @@ services:
       DATABASE_URL: ${CONTAINER_DATABASE_URL:-postgresql://nori:nori@db:5432/nori}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${WEB_PORT:-3000}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
@@ -41,13 +42,8 @@ services:
         - node
         - -e
         - |
-          fetch('http://127.0.0.1:4000/api/graphql', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ query: '{ health }' }),
-          })
-            .then((res) => res.json())
-            .then((body) => process.exit(body.data?.health ? 0 : 1))
+          fetch('http://127.0.0.1:4000/api/health')
+            .then((res) => process.exit(res.ok ? 0 : 1))
             .catch(() => process.exit(1));
       interval: 10s
       timeout: 5s
@@ -83,6 +79,7 @@ services:
     environment:
       DATABASE_URL: ${CONTAINER_DATABASE_URL:-postgresql://nori:nori@db:5432/nori}
       TOUR_API_KEY: ${TOUR_API_KEY:-}
+      TOUR_API_CALL_LIMIT: ${TOUR_API_CALL_LIMIT:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
     depends_on:

@@ -29,7 +29,9 @@
         "DATABASE_URL",
         "CORS_ORIGINS",
         "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
         "NEXT_PUBLIC_GRAPHQL_URL",
+        "API_URL",
         "APP_ORIGIN",
         "SITE_URL",
         "DEV_COMMENT_USER_ID"
