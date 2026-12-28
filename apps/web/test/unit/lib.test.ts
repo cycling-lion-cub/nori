@@ -50,10 +50,19 @@ describe('에러 코드', () => {
       'INTERNAL_SERVER_ERROR',
       'UNKNOWN',
     ] as const;
+    const tasks = [
+      'createComment',
+      'changeComment',
+      'likeItem',
+      'likeComment',
+      'updateName',
+      'deleteAccount',
+    ] as const;
     for (const code of codes) {
       expect(t(errorMessage(code))).not.toMatch(/[가-힣]/);
-      expect(t(errorMessage(code, 'createComment'))).not.toMatch(/[가-힣]/);
-      expect(t(errorMessage(code, 'changeComment'))).not.toMatch(/[가-힣]/);
+      for (const task of tasks) {
+        expect(t(errorMessage(code, task))).not.toMatch(/[가-힣]/);
+      }
     }
   });
 });

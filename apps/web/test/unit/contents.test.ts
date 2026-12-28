@@ -22,9 +22,9 @@ import {
   toKogl,
   toNearbyContent,
 } from '@/features/contents/mapper';
-import type { ItemSummaryFragment } from '@/gql/graphql';
+import type { ItemWithLikesFragment } from '@/gql/graphql';
 
-const festival: ItemSummaryFragment = {
+const festival: ItemWithLikesFragment = {
   id: 1,
   type: 'FESTIVAL',
   name: 'Winter Light Festival',
@@ -36,6 +36,8 @@ const festival: ItemSummaryFragment = {
   startDate: '2026-12-01',
   endDate: '2027-01-31',
   status: 'ONGOING',
+  isLiked: true,
+  likeCount: 3,
 };
 
 describe('toContentSummary', () => {
@@ -133,6 +135,11 @@ describe('페이지', () => {
   it('마지막 쪽이 아니면 더 있다', () => {
     expect(toContentPage({ ...page, page: 2 }, 'en').hasMore).toBe(true);
     expect(toContentPage({ ...page, page: 3 }, 'en').hasMore).toBe(false);
+  });
+
+  it('아이템마다 좋아요를 함께 담는다', () => {
+    const [item] = toContentPage({ ...page, page: 1 }, 'en').items;
+    expect(item?.likes).toEqual({ isLiked: true, likeCount: 3 });
   });
 
   it('결과가 없으면 더 없다', () => {
