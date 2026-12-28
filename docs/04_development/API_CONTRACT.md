@@ -4,8 +4,8 @@
 - 담당 역할: 백엔드(하경), 웹 연결(경래)
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안(D-011, D-012). 언어와 댓글 규칙은 검토 중(D-005~D-007)
-- 구현 상태: 진행 중(서버는 구현, 웹 연결은 진행 중)
-- 검증 상태: 부분 검증(서버의 자동 테스트만. 웹에서 부른 결과는 미확인)
+- 구현 상태: 진행 중(서버는 구현. 웹은 좋아요, 달력, 이름 수정, 정렬, 분류 필터를 아직 쓰지 않음)
+- 검증 상태: 부분 검증(서버의 자동 테스트와, 샘플 데이터로 웹에서 부른 결과)
 
 ## 범위
 
@@ -27,7 +27,7 @@
 - 상세와 그 댓글을 부를 때는 같은 언어를 보낸다. `KO`에서 연 번역 전 아이템에 `language` 없이 `setItemLike`나 `createComment`를 부르면 `NOT_FOUND`다.
 - 이름순 정렬, 지역과 분류의 이름, 방문 정보의 제목도 언어를 따른다. 코드로 비교할 때는 이름이 아니라 `regionCode`를 쓴다.
 - 검색은 언어와 상관없이 한글과 영어의 이름, 주소에서 찾는다. 띄어쓰기로 나눈 단어가 모두 있어야 한다.
-- 에러의 `message`는 언어를 따르지 않는다. 서버가 정한 문구는 한국어이고, 요청문이 틀렸을 때는 GraphQL의 영어 문구가 온다. 화면에 그대로 보여주지 않는다.
+- 에러의 `message`는 언어를 따르지 않는다. 서버가 정한 문구는 한국어이고, 요청문이 틀렸을 때는 GraphQL의 영어 문구가 온다. 화면에 그대로 보여주지 않는다. 웹의 문구는 `apps/web/src/lib/api-error.ts`에 있다.
 
 ## 지역과 분류
 
@@ -161,6 +161,6 @@ query ItemComments($itemId: Int!, $after: String, $language: Language) {
 
 ## 영향받는 문서
 
-[AUTH](AUTH.md), [BACKEND](BACKEND.md), [ARCHITECTURE](../02_architecture/ARCHITECTURE.md), [MVP](../01_planning/MVP.md), [용어집](../01_planning/GLOSSARY.md)
+[AUTH](AUTH.md), [BACKEND](BACKEND.md), [FRONTEND](FRONTEND.md), [I18N](I18N.md), [ARCHITECTURE](../02_architecture/ARCHITECTURE.md), [MVP](../01_planning/MVP.md), [용어집](../01_planning/GLOSSARY.md)
 
 출처: `하경:docs/designs/mvp-1/02-items.md`, `하경:docs/architecture.md`([보관 목록](../09_archive/README.md))

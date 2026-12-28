@@ -10,7 +10,7 @@
 ## 범위
 
 - 다루는 것: 번역 대상, 모델, 번역 사전, 결과 검사, 재시도
-- 다루지 않는 것: 원문을 받는 순서는 [INGESTION](INGESTION.md), 화면 문구의 번역은 `docs/04_development/I18N.md`(작성 예정)
+- 다루지 않는 것: 원문을 받는 순서는 [INGESTION](INGESTION.md), 화면 문구의 번역은 [I18N](../04_development/I18N.md)
 
 정본 파일은 `apps/cron/src/translation/`과 `apps/cron/src/sync/translation-load.service.ts`다.
 
