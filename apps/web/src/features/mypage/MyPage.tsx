@@ -24,13 +24,19 @@ import { Schedule } from './Schedule';
 import { SidebarMenu } from './SidebarMenu';
 import * as styles from './MyPage.css';
 
+// 내 일정에 보여 줄 가장 많은 쪽 수. 최근에 하트를 누른 240개까지다.
+const MAX_SCHEDULE_PAGES = 10;
+
 // 내 일정에는 하트를 누른 축제가 모두 필요하다. 이미 받은 첫 쪽 뒤의 것을 마저 받는다.
 async function fetchAllLikedFestivals(
   first: ContentPage | null,
   lang: Lang,
 ): Promise<LikableContent[] | null> {
   if (!first) return null;
-  const pageCount = Math.ceil(first.totalCount / MAX_PAGE_SIZE);
+  const pageCount = Math.min(
+    Math.ceil(first.totalCount / MAX_PAGE_SIZE),
+    MAX_SCHEDULE_PAGES,
+  );
   try {
     const rest = await Promise.all(
       Array.from({ length: Math.max(pageCount - 1, 0) }, (_, i) =>
@@ -102,6 +108,7 @@ export async function MyPage({
         {tab === 'schedule' ? (
           <Schedule
             items={await fetchAllLikedFestivals(savedFestivals, t.lang)}
+            totalCount={savedFestivals?.totalCount ?? 0}
           />
         ) : tab === 'stamps' ? (
           <StampBoard />

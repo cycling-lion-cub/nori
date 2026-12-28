@@ -38,7 +38,14 @@ function toEvents(items: ContentSummary[], lang: Lang): CalendarEvent[] {
 }
 
 // 마이페이지 "내 일정": 하트를 누른 축제의 기간을 달력에 막대로 보여 준다. 불러오지 못했으면 items가 null이다.
-export function Schedule({ items }: { items: ContentSummary[] | null }) {
+// 저장한 축제가 아주 많으면 최근 것만 받으므로, 전체 수(totalCount)보다 적으면 그렇다고 알린다.
+export function Schedule({
+  items,
+  totalCount,
+}: {
+  items: ContentSummary[] | null;
+  totalCount: number;
+}) {
   const t = useT();
   const events = toEvents(items ?? [], t.lang);
   const today = kstToday();
@@ -131,6 +138,11 @@ export function Schedule({ items }: { items: ContentSummary[] | null }) {
         ))}
       </div>
 
+      {items && items.length < totalCount && (
+        <p className={page.empty}>
+          {t('최근에 저장한 축제 {n}개만 보여 드립니다.', { n: items.length })}
+        </p>
+      )}
       {items === null ? (
         <p className={page.empty} role="alert">
           {t('일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
