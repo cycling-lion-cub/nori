@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import type { ContentCategory } from '@/gql/graphql';
+import type { ContentCategory } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './BestSection.css';
 

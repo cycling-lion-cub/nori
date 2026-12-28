@@ -7,22 +7,26 @@ import { Footer } from '@/components/Footer';
 import { ToastProvider } from '@/components/Toast';
 import { ChatBot } from '@/features/chat/ChatBot';
 import { LangProvider } from '@/lib/i18n/client';
-import { getLang } from '@/lib/i18n/server';
+import { getLang, getT } from '@/lib/i18n/server';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
-  description: SITE_DESCRIPTION,
-  openGraph: {
-    siteName: SITE_NAME,
-    type: 'website',
-    locale: 'ko_KR',
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
-  },
-  twitter: { card: 'summary_large_image' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  const description = t(SITE_DESCRIPTION);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+    description,
+    openGraph: {
+      siteName: SITE_NAME,
+      type: 'website',
+      locale: t.lang === 'ko' ? 'ko_KR' : 'en_US',
+      title: SITE_NAME,
+      description,
+    },
+    twitter: { card: 'summary_large_image' },
+  };
+}
 
 async function WithLang({ children }: { children: ReactNode }) {
   return <LangProvider lang={await getLang()}>{children}</LangProvider>;
@@ -30,7 +34,7 @@ async function WithLang({ children }: { children: ReactNode }) {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko">
+    <html lang="en">
       <body>
         {/* 고른 언어(쿠키)는 요청 시점 값이라 화면 전체를 Suspense 안에 둔다. */}
         <Suspense fallback={null}>

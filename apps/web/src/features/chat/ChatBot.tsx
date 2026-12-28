@@ -4,12 +4,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CloseIcon } from '@/components/icons';
+import { FEATURES } from '@/constants/features';
 import { useT } from '@/lib/i18n/client';
 import { askChat, type ChatAnswer } from './actions';
 import { Cat } from './Cat';
 import * as styles from './ChatBot.css';
 
-const SUGGESTIONS = ['이번 주말 축제', '서울 맛집', '교통카드', '긴급 전화'];
+const SUGGESTIONS = [
+  '이번 주말 축제',
+  FEATURES.food ? '서울 맛집' : '서울 여행지',
+  '교통카드',
+  '긴급 전화',
+];
 
 // 고양이가 가끔 말풍선으로 거는 말(차례로 나온다)
 const BUBBLES = [

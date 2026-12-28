@@ -2,17 +2,19 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ContentCard, type ContentCardData } from '@/components/ContentCard';
+import { ContentCard } from '@/components/ContentCard';
+import { FEATURES } from '@/constants/features';
 import { useFavorites } from '@/features/contents/favorites';
+import type { ContentSummary } from '@/interfaces/content';
 import { useT } from '@/lib/i18n/client';
 import { fetchSavedContents } from './actions';
 import * as styles from './MyPage.css';
 
-// 맨 위의 활동 요약(숫자 4개)과 저장한 곳 목록. 저장 정보가 브라우저에 있어 클라이언트에서 그린다.
+// 맨 위의 활동 요약(숫자)과 저장한 곳 목록. 저장 정보가 브라우저에 있어 클라이언트에서 그린다.
 export function SavedSection({ commentCount }: { commentCount: number }) {
   const t = useT();
   const ids = useFavorites();
-  const [items, setItems] = useState<ContentCardData[] | null>(null);
+  const [items, setItems] = useState<ContentSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -31,12 +33,19 @@ export function SavedSection({ commentCount }: { commentCount: number }) {
     };
   }, [ids]);
 
-  const count = (match: (item: ContentCardData) => boolean) =>
+  const count = (match: (item: ContentSummary) => boolean) =>
     items ? items.filter(match).length : '–';
   const stats = [
     { label: t('저장한 축제'), value: count((i) => i.category === 'EVENT') },
     { label: t('저장한 여행지'), value: count((i) => i.category === 'PLACE') },
-    { label: t('저장한 맛집'), value: count((i) => i.category === 'FOOD') },
+    ...(FEATURES.food
+      ? [
+          {
+            label: t('저장한 맛집'),
+            value: count((i) => i.category === 'FOOD'),
+          },
+        ]
+      : []),
     { label: t('댓글'), value: commentCount },
   ];
 

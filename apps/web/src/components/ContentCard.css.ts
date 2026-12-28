@@ -2,7 +2,8 @@ import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
 // 테두리가 있는 카드. 위는 이미지(배지가 올라감), 아래는 글 영역으로 나뉜다.
-export const card = style({
+// 링크가 아닌 카드는 마우스를 올리거나 눌러도 변하지 않는다.
+export const cardStatic = style({
   display: 'flex',
   flexDirection: 'column',
   height: '100%',
@@ -10,12 +11,18 @@ export const card = style({
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.sm,
   overflow: 'hidden',
-  transition: 'transform 0.1s ease, box-shadow 0.15s ease',
-  selectors: {
-    '&:hover': { boxShadow: '0 6px 20px rgba(26, 29, 35, 0.08)' },
-    '&:active': { transform: 'scale(0.985)' },
-  },
 });
+
+export const card = style([
+  cardStatic,
+  {
+    transition: 'transform 0.1s ease, box-shadow 0.15s ease',
+    selectors: {
+      '&:hover': { boxShadow: '0 6px 20px rgba(26, 29, 35, 0.08)' },
+      '&:active': { transform: 'scale(0.985)' },
+    },
+  },
+]);
 
 export const media = style({
   position: 'relative',

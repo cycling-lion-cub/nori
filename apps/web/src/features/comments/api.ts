@@ -1,47 +1,101 @@
-import { ClientError } from 'graphql-request';
+import type {
+  CommentData,
+  CommentPage,
+  CommentWithTarget,
+  MyCommentPage,
+} from '@/interfaces/comment';
 import { graphqlClient } from '@/lib/graphql';
+import type { Lang } from '@/lib/i18n/core';
+import { toLanguage } from '@/lib/i18n/language';
 import { viewerHeaders } from '@/lib/viewer';
+import { toComment, toCommentWithTarget } from './mapper';
 import {
   CommentsDocument,
   CreateCommentDocument,
   DeleteCommentDocument,
+  MyCommentDocument,
+  MyCommentsDocument,
   RecentCommentsDocument,
   UpdateCommentDocument,
 } from './queries';
+import type { CommentInput } from './rules';
 
-export const COMMENT_PAGE_SIZE = 6;
-
-export async function fetchComments(contentId: number, offset = 0) {
-  const data = await graphqlClient.request(
+// 다른 사람의 댓글(10개씩). 로그인했으면 본인 댓글은 빠진다.
+export async function fetchComments(
+  itemId: number,
+  lang: Lang,
+  after: string | null = null,
+): Promise<CommentPage> {
+  const { comments } = await graphqlClient.request(
     CommentsDocument,
-    { contentId, limit: COMMENT_PAGE_SIZE, offset },
+    { itemId, after, language: toLanguage(lang) },
     await viewerHeaders(),
   );
-  return data.comments;
+  return {
+    comments: comments.comments.map(toComment),
+    nextCursor: comments.nextCursor,
+  };
+}
+
+// 로그인한 회원이 이곳에 남긴 댓글. 없으면 null이다.
+export async function fetchMyComment(
+  itemId: number,
+  lang: Lang,
+): Promise<CommentData | null> {
+  const { myComment } = await graphqlClient.request(
+    MyCommentDocument,
+    { itemId, language: toLanguage(lang) },
+    await viewerHeaders(),
+  );
+  return myComment && toComment(myComment);
+}
+
+// 로그인한 회원이 쓴 모든 댓글(10개씩)
+export async function fetchMyComments(
+  lang: Lang,
+  after: string | null = null,
+): Promise<MyCommentPage> {
+  const { myComments } = await graphqlClient.request(
+    MyCommentsDocument,
+    { after, language: toLanguage(lang) },
+    await viewerHeaders(),
+  );
+  return {
+    comments: myComments.comments.map(toCommentWithTarget),
+    nextCursor: myComments.nextCursor,
+    totalCount: myComments.totalCount,
+  };
 }
 
 // 메인의 리뷰 목록. 누구에게나 같은 공개 정보라 로그인 정보를 보내지 않는다.
-export async function fetchRecentComments() {
-  const data = await graphqlClient.request(RecentCommentsDocument, {});
-  return data.recentComments;
+export async function fetchRecentComments(
+  lang: Lang,
+): Promise<CommentWithTarget[]> {
+  const { recentComments } = await graphqlClient.request(
+    RecentCommentsDocument,
+    { language: toLanguage(lang) },
+  );
+  return recentComments.map(toCommentWithTarget);
 }
 
-export async function createComment(contentId: number, body: string) {
-  const data = await graphqlClient.request(
+export async function createComment(
+  itemId: number,
+  input: CommentInput,
+  lang: Lang,
+) {
+  await graphqlClient.request(
     CreateCommentDocument,
-    { contentId, body },
+    { itemId, ...input, language: toLanguage(lang) },
     await viewerHeaders(),
   );
-  return data.createComment;
 }
 
-export async function updateComment(id: number, body: string) {
-  const data = await graphqlClient.request(
+export async function updateComment(id: number, input: CommentInput) {
+  await graphqlClient.request(
     UpdateCommentDocument,
-    { id, body },
+    { id, ...input },
     await viewerHeaders(),
   );
-  return data.updateComment;
 }
 
 export async function deleteComment(id: number) {
@@ -50,12 +104,4 @@ export async function deleteComment(id: number) {
     { id },
     await viewerHeaders(),
   );
-}
-
-// API가 돌려준 오류 메시지를 사용자에게 보여 줄 문장으로 바꾼다.
-export function errorMessage(error: unknown): string {
-  if (error instanceof ClientError) {
-    return error.response.errors?.[0]?.message ?? '문제가 발생했습니다.';
-  }
-  return '문제가 발생했습니다. 다시 시도해 주세요.';
 }

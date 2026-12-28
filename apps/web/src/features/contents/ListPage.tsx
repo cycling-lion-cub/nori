@@ -1,7 +1,7 @@
 import { CATEGORY_NOUN } from '@/lib/content-path';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import type { ContentCategory, EventStatus } from '@/gql/graphql';
+import type { ContentCategory, EventStatus } from '@/interfaces/content';
 import { ResetIcon, SearchIcon } from '@/components/icons';
 import { getT } from '@/lib/i18n/server';
 import { fetchContents, fetchRegionCounts } from './api';
@@ -11,6 +11,7 @@ import { MobileFilters } from './MobileFilters';
 import { ExpandableOptions } from './ExpandableOptions';
 import { FilterLayout } from './FilterLayout';
 import * as filterStyles from './FilterLayout.css';
+import { toPeriod, toSearch } from './filters';
 import { REGION_OPTIONS } from './format';
 import { kstToday, quickPeriods } from './quick-periods';
 import * as styles from './ListPage.css';
@@ -43,10 +44,6 @@ type Filters = {
 
 // 지역은 처음에 8개만 보여 주고 나머지는 "Show more"로 펼친다.
 const REGION_VISIBLE = 8;
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const toDate = (v: string | undefined) =>
-  v && DATE_RE.test(v) ? v : undefined;
 
 function hrefWith(basePath: string, f: Filters) {
   const params = new URLSearchParams();
@@ -89,27 +86,37 @@ async function ListContent({ category, basePath, searchParams }: Props) {
   const raw = await searchParams;
   const isEvent = category === 'EVENT';
   const filters: Filters = {
-    q: first(raw.q)?.trim().slice(0, 100) || undefined,
+    q: toSearch(first(raw.q)),
     status: isEvent ? toStatus(first(raw.status)) : undefined,
     regions: REGION_OPTIONS.filter((r) =>
       [raw.region ?? []].flat().includes(r.key),
     ).map((r) => r.key),
-    from: isEvent ? toDate(first(raw.from)) : undefined,
-    to: isEvent ? toDate(first(raw.to)) : undefined,
+    ...(isEvent
+      ? toPeriod(first(raw.from), first(raw.to))
+      : { from: undefined, to: undefined }),
   };
   const { q, status, regions, from, to } = filters;
   // 초기화할 조건이 하나라도 있는지(검색어, 상태, 지역, 기간)
   const hasActiveFilters = Boolean(
     q || status || regions.length > 0 || from || to,
   );
-  const regionKos = REGION_OPTIONS.filter((r) => regions.includes(r.key)).map(
-    (r) => r.ko,
+  const regionCodes = REGION_OPTIONS.filter((r) => regions.includes(r.key)).map(
+    (r) => r.code,
   );
+  const { lang } = t;
 
   // 조회에 실패하면 예외를 그대로 던져 오류 화면(app/error.tsx, 다시 시도 버튼)이 뜨게 한다.
   const [page, regionCounts] = await Promise.all([
-    fetchContents({ category, q, status, regions: regionKos, from, to }),
-    fetchRegionCounts({ category, q, status, from, to }),
+    fetchContents({
+      category,
+      lang,
+      q,
+      status,
+      regions: regionCodes,
+      from,
+      to,
+    }),
+    fetchRegionCounts({ category, lang, q, status, from, to }),
   ]);
 
   // 지역은 여러 개를 고를 수 있어 누르면 켜고 끈다.
@@ -128,7 +135,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
       >
         {t(r.label)}{' '}
         <span className={filterStyles.optionCount}>
-          {(regionCounts.get(r.ko) ?? 0).toLocaleString('en-US')}
+          {(regionCounts.get(r.code) ?? 0).toLocaleString('en-US')}
         </span>
       </Link>
     </li>
@@ -195,7 +202,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
             regionOptions={REGION_OPTIONS.map((r) => ({
               value: r.key,
               label: t(r.label),
-              count: regionCounts.get(r.ko) ?? 0,
+              count: regionCounts.get(r.code) ?? 0,
             }))}
             showPeriod={isEvent}
           />
@@ -340,13 +347,13 @@ async function ListContent({ category, basePath, searchParams }: Props) {
         }
       >
         <ContentList
-          key={`${q ?? ''}|${status ?? ''}|${regions.join(',')}|${from ?? ''}|${to ?? ''}`}
+          key={`${lang}|${q ?? ''}|${status ?? ''}|${regions.join(',')}|${from ?? ''}|${to ?? ''}`}
           initialItems={page.items}
           initialHasMore={page.hasMore}
           category={category}
           q={q}
           status={status}
-          regions={regionKos}
+          regions={regionCodes}
           from={from}
           to={to}
         />

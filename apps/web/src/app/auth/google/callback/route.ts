@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { toErrorCode } from '@/lib/api-error';
 import {
-  DEV_LOGOUT_COOKIE,
   OAUTH_COOKIE,
   OAUTH_COOKIE_PATH,
-  TOKEN_COOKIE,
-  tokenCookieOptions,
+  SESSION_COOKIE,
+  type SessionCookie,
 } from '@/lib/auth-cookie';
 import { loginPageUrl, safeReturnTo } from '@/lib/return-to';
-import { loginWithGoogle } from '@/features/auth/api';
+import { loginWithGoogleCode } from '@/features/auth/api';
 
 function readOauthCookie(
   raw: string | undefined,
@@ -24,7 +24,8 @@ function readOauthCookie(
   }
 }
 
-// Google이 돌려보낸 곳. state를 확인하고, API에서 코드를 토큰으로 바꿔 쿠키에 저장한 뒤 원래 화면으로 돌려보낸다.
+// Google이 돌려보낸 곳. state를 확인하고 API에 코드를 보내 로그인한 뒤,
+// API가 준 세션 쿠키를 브라우저에 옮겨 심고 원래 화면으로 돌려보낸다.
 export async function GET(request: NextRequest) {
   const origin = process.env.APP_ORIGIN ?? request.nextUrl.origin;
   const params = request.nextUrl.searchParams;
@@ -48,15 +49,22 @@ export async function GET(request: NextRequest) {
     return done(loginPageUrl(returnTo, 'failed'));
   }
 
-  let token: string;
+  let session: SessionCookie;
   try {
-    token = await loginWithGoogle(code, `${origin}/auth/google/callback`);
-  } catch {
-    return done(loginPageUrl(returnTo, 'failed'));
+    session = await loginWithGoogleCode(code, `${origin}/auth/google/callback`);
+  } catch (error) {
+    const status =
+      toErrorCode(error) === 'SERVICE_UNAVAILABLE' ? 'unavailable' : 'failed';
+    return done(loginPageUrl(returnTo, status));
   }
 
   const response = done(returnTo);
-  response.cookies.set(TOKEN_COOKIE, token, tokenCookieOptions);
-  response.cookies.delete(DEV_LOGOUT_COOKIE);
+  response.cookies.set(SESSION_COOKIE, session.token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: session.secure || process.env.NODE_ENV === 'production',
+    path: '/',
+    ...(session.expires && { expires: session.expires }),
+  });
   return response;
 }

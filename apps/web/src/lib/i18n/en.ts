@@ -70,12 +70,9 @@ export const EN: Record<string, string> = {
   'Google로 계속하기': 'Continue with Google',
   '로그인 없이 둘러보기': 'Continue without logging in',
   '놀이에 오신 것을 환영합니다': 'Welcome to Nori',
-  '로그인하고 장소와 행사에 대한': 'Log in to share tips and questions',
-  '팁과 질문을 나눠 보세요.': 'on places and events.',
-  '계정을 삭제하지 못했습니다. 다시 시도해 주세요.':
-    'Could not delete your account. Please try again.',
-  '댓글에는 Google 이름과 프로필 사진이 함께 표시됩니다.':
-    'Your Google name and profile photo will be shown with your comments.',
+  '로그인하고 다녀온 축제와 여행지의':
+    'Log in to rate and review the festivals',
+  '별점과 후기를 남겨 보세요.': 'and places you have visited.',
   '아직 댓글이 없습니다.': 'No comments yet.',
   '이 댓글을 삭제할까요?': 'Delete this comment?',
   '댓글 옵션': 'Comment options',
@@ -87,14 +84,9 @@ export const EN: Record<string, string> = {
   '내 댓글 수정': 'Edit your comment',
   '(수정됨)': '(edited)',
   '더 보기': 'Show more',
-  '팁을 나누거나 질문해 보세요…': 'Share a tip or ask a question…',
-  '댓글을 남기려면 로그인하세요': 'Log in to leave a comment',
   '댓글 작성': 'Write a comment',
   '댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
-    'Could not load your comments. Please try again in a moment.',
-  '잘못된 요청입니다.': 'Invalid request.',
-  '댓글을 쓰려면 로그인해 주세요.': 'Please log in to comment.',
-  '문제가 발생했습니다.': 'Something went wrong.',
+    'Could not load the comments. Please try again in a moment.',
   '문제가 발생했습니다. 다시 시도해 주세요.':
     'Something went wrong. Please try again.',
   '검색 결과가 없습니다.': 'No results found.',
@@ -111,10 +103,6 @@ export const EN: Record<string, string> = {
   '쉬는 날': 'Closed',
   홈페이지: 'Website',
   소개: 'About',
-  '이용 시간, 요금, 쉬는 날은 원본이 제공한 내용 그대로입니다.':
-    'Hours, admission and closing days are shown as provided by the source, in Korean.',
-  '한국어를 자동 번역한 것이라 오류가 있을 수 있습니다.':
-    'Translated automatically from Korean and may contain errors.',
   '원문 보기(한국어)': 'View original (Korean)',
   '진행 중·예정': 'Current & upcoming',
   '진행 중': 'Ongoing',
@@ -371,12 +359,6 @@ export const EN: Record<string, string> = {
   '다음 리뷰': 'Next reviews',
   '이전 달': 'Previous month',
   '다음 달': 'Next month',
-  '이 행사는 더 이상 제공되지 않습니다': 'This event is no longer available',
-  '이 장소는 더 이상 제공되지 않습니다': 'This place is no longer available',
-  '원본에서 이 행사 정보를 더 이상 제공하지 않아 보여 드릴 수 없습니다.':
-    'The source no longer provides this event, so we cannot show it anymore.',
-  '원본에서 이 장소 정보를 더 이상 제공하지 않아 보여 드릴 수 없습니다.':
-    'The source no longer provides this place, so we cannot show it anymore.',
   '“{q}” 결과 {n}건': 'Results for “{q}”: {n}',
   '결과 {n}건': 'Results: {n}',
   '댓글 ({n})': 'Comments ({n})',
@@ -544,17 +526,7 @@ export const EN: Record<string, string> = {
   'Tax Free 표시가 있는 가게에서 여권을 보여 주면 부가세를 돌려받을 수 있습니다.':
     'Show your passport at shops with a Tax Free sign to get the VAT back.',
   '로그인이 필요합니다.': 'Please log in.',
-  '콘텐츠를 찾을 수 없습니다.': 'We could not find this content.',
-  '댓글을 찾을 수 없습니다.': 'We could not find this comment.',
-  '이 댓글을 수정할 권한이 없습니다.':
-    'You do not have permission to edit this comment.',
-  '이 댓글을 삭제할 권한이 없습니다.':
-    'You do not have permission to delete this comment.',
   '댓글 내용을 입력해 주세요.': 'Please write a comment.',
-  '댓글은 500자 이하로 입력해 주세요.': 'Comments can be up to 500 characters.',
-  '행사 기간에만 도장을 받을 수 있습니다.':
-    'Stamps are only available during the event.',
-  '위치를 확인할 수 없습니다.': 'Could not find your location.',
   서울: 'Seoul',
   부산: 'Busan',
   대구: 'Daegu',
@@ -622,4 +594,41 @@ export const EN: Record<string, string> = {
   레포츠: 'Sports',
   '주변 장소 종류': 'Types of nearby places',
   '저장했습니다.': 'Saved.',
+  // API 연결(에러 코드별 안내, 댓글, 주변 장소)
+  '이용 시간이나 요금 같은 방문 정보는 달라질 수 있으니 방문 전에 확인해 주세요.':
+    'Visitor information such as hours and admission may change. Please check before you go.',
+  '한국어를 자동 번역한 설명에는 오류가 있을 수 있습니다.':
+    'Descriptions translated automatically from Korean may contain errors.',
+  '음식#one': 'Restaurant',
+  '쇼핑#one': 'Shopping',
+  '숙박#one': 'Stay',
+  '관광지#one': 'Attraction',
+  '문화#one': 'Culture',
+  '레포츠#one': 'Sports',
+  '내 댓글#one': 'You',
+  '다녀온 느낌이나 도움이 될 이야기를 남겨 주세요.':
+    'Share how it was and anything that could help other visitors.',
+  '저장하는 중…': 'Saving…',
+  '축제가 시작하면 댓글을 쓸 수 있습니다.':
+    'You can leave a comment once the festival starts.',
+  '다녀오셨나요? 로그인하고 별점과 후기를 남겨 보세요.':
+    'Have you been here? Log in to leave a rating and a review.',
+  '서울 여행지': 'Places in Seoul',
+  '지역이나 축제 이름으로 물어보세요. 예: "부산 축제", "서울 여행지", "교통카드"':
+    'Ask with a region or a festival name, e.g. “Busan festivals”, “places in Seoul”, “transit card”.',
+  '맛집 정보는 아직 없어요.': 'We don’t have restaurant information yet.',
+  '입력한 내용을 다시 확인해 주세요.': 'Please check what you entered.',
+  '권한이 없습니다.': 'You do not have permission to do this.',
+  '찾을 수 없습니다. 이미 사라졌을 수 있습니다.':
+    'We could not find this. It may have been removed.',
+  '이미 처리된 요청입니다.': 'This has already been done.',
+  '외부 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.':
+    'We could not reach an outside service. Please try again in a moment.',
+  '지금은 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.':
+    'This is not available right now. Please try again in a moment.',
+  '로그인이 풀렸습니다. 다시 로그인해 주세요.':
+    'You have been logged out. Please log in again.',
+  '이미 삭제된 댓글입니다.': 'This comment has already been deleted.',
+  '이미 이곳에 댓글을 남겨서 새 댓글은 등록하지 않았습니다. 남긴 댓글을 수정해 주세요.':
+    'You already left a comment here, so the new one was not posted. Please edit your comment instead.',
 };

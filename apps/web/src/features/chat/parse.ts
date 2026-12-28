@@ -1,5 +1,5 @@
 // AI 없이 질문을 해석한다: 정해 둔 단어로 가이드 답변 또는 검색 조건(분류·지역·기간·검색어)을 고른다.
-import type { ContentCategory } from '@/gql/graphql';
+import type { ContentCategory } from '@/interfaces/content';
 import { REGION_OPTIONS } from '@/features/contents/format';
 import { quickPeriods } from '@/features/contents/quick-periods';
 

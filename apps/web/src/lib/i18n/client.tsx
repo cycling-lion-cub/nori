@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { createT, type Lang } from './core';
 
-const LangContext = createContext<Lang>('ko');
+const LangContext = createContext<Lang>('en');
 
 export function LangProvider({
   lang,

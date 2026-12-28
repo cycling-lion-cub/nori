@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
+import { FEATURES } from '@/constants/features';
 import { logout } from '@/features/auth/actions';
 import { useFavorites } from '@/features/contents/favorites';
 import { useT } from '@/lib/i18n/client';
@@ -42,15 +43,17 @@ export function SidebarMenu({
         >
           <span>{t('내 일정')}</span>
         </Link>
-        <Link
-          href="/mypage?tab=stamps"
-          scroll={false}
-          className={styles.sideRow}
-          aria-current={tab === 'stamps' ? 'page' : undefined}
-        >
-          <span>{t('내 도장')}</span>
-          <strong>{stampCount}</strong>
-        </Link>
+        {FEATURES.stamps && (
+          <Link
+            href="/mypage?tab=stamps"
+            scroll={false}
+            className={styles.sideRow}
+            aria-current={tab === 'stamps' ? 'page' : undefined}
+          >
+            <span>{t('내 도장')}</span>
+            <strong>{stampCount}</strong>
+          </Link>
+        )}
         <Link href="/mypage#saved" className={styles.sideRow}>
           <span>{t('저장한 곳')}</span>
           <strong>{saved}</strong>

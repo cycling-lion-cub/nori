@@ -1,12 +1,12 @@
 import { CATEGORY_NOUN, contentPath, LIST_PATH } from '@/lib/content-path';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
-import type { ContentCategory } from '@/gql/graphql';
+import { Fragment, Suspense } from 'react';
+import { RatingSummary } from '@/components/Rating';
+import { FEATURES } from '@/constants/features';
+import type { ContentCategory } from '@/interfaces/content';
 import { CommentSection } from '@/features/comments/CommentSection';
-import { buttonPrimary } from '@/components/ui.css';
 import { getT } from '@/lib/i18n/server';
-import { fetchContent, fetchContentImages, fetchContentRemoved } from './api';
+import { fetchContentDetail } from './api';
 import {
   STATUS_LABEL,
   formatDateRange,
@@ -51,65 +51,22 @@ function websiteLabel(url: string): string {
   }
 }
 
-// TourAPI에서 사라져 비공개가 된 콘텐츠. 댓글도 보여 주지 않는다.
-async function RemovedNotice({ category }: { category: ContentCategory }) {
-  const t = await getT();
-  const isEvent = category === 'EVENT';
-  return (
-    <div className={styles.removed}>
-      <h1 className={styles.removedTitle}>
-        {t(
-          isEvent
-            ? '이 행사는 더 이상 제공되지 않습니다'
-            : '이 장소는 더 이상 제공되지 않습니다',
-        )}
-      </h1>
-      <p className={styles.removedText}>
-        {t(
-          isEvent
-            ? '원본에서 이 행사 정보를 더 이상 제공하지 않아 보여 드릴 수 없습니다.'
-            : '원본에서 이 장소 정보를 더 이상 제공하지 않아 보여 드릴 수 없습니다.',
-        )}
-      </p>
-      <Link href={LIST_PATH[category]} className={buttonPrimary}>
-        {t(`${CATEGORY_NOUN[category]} 둘러보기`)}
-      </Link>
-    </div>
-  );
-}
-
 async function DetailContent({ category, params }: Props) {
   const t = await getT();
   const { id: rawId } = await params;
   if (!/^\d{1,9}$/.test(rawId)) notFound();
 
   // 조회에 실패하면 예외를 그대로 던져 오류 화면(app/error.tsx, 다시 시도 버튼)이 뜨게 한다.
-  const [content, extraImages] = await Promise.all([
-    fetchContent(Number(rawId)),
-    fetchContentImages(Number(rawId)),
-  ]);
-  // 없는 ID, 비공개 콘텐츠, 다른 카테고리의 ID는 모두 404로 처리한다.
-  if (!content && (await fetchContentRemoved(Number(rawId), category))) {
-    return <RemovedNotice category={category} />;
-  }
+  const content = await fetchContentDetail(Number(rawId), t.lang);
+  // 없는 ID, 비공개 콘텐츠, 고른 언어로 볼 수 없는 콘텐츠, 다른 카테고리의 ID는 모두 404로 처리한다.
   if (!content || content.category !== category) notFound();
 
   const title = pickText(content.titleEn, content.titleKo, t.lang) ?? '';
   // 영어 화면에서는 현지에서 찾기 쉽게 국문 이름을 함께 보여 준다.
   const subtitle = t.lang === 'en' && content.titleEn ? content.titleKo : null;
-  const overview = pickText(content.overviewEn, content.overviewKo, t.lang);
-  const address = pickText(content.addressEn, content.addressKo, t.lang);
+  const { overview, overviewOriginal, address, visitInfo } = content;
   const region = pickRegionShort(content.regionEn, content.regionKo, t.lang);
   const dates = formatDateRange(content.startDate, content.endDate);
-  const hasSourceText = Boolean(
-    content.useTimeKo || content.useFeeKo || content.restDateKo,
-  );
-  const mainImages =
-    extraImages.length > 0
-      ? extraImages
-      : content.imageUrl
-        ? [{ url: content.imageUrl, kogl: null }]
-        : [];
 
   return (
     <>
@@ -123,7 +80,7 @@ async function DetailContent({ category, params }: Props) {
                 : t(`${CATEGORY_NOUN[category]} 목록으로`)
             }
           />
-          <ImageGallery images={mainImages} title={title} />
+          <ImageGallery images={content.photos} title={title} />
         </div>
 
         <div className={styles.side}>
@@ -142,10 +99,14 @@ async function DetailContent({ category, params }: Props) {
             </div>
             <h1 className={styles.title}>{title}</h1>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            <RatingSummary
+              average={content.averageRating}
+              count={content.commentCount}
+            />
           </div>
 
           <dl
-            className={`${styles.info} ${hasSourceText ? '' : styles.infoNoNote}`}
+            className={`${styles.info} ${visitInfo.length > 0 ? '' : styles.infoNoNote}`}
           >
             {dates && (
               <>
@@ -165,24 +126,12 @@ async function DetailContent({ category, params }: Props) {
                 <dd className={styles.value}>{address}</dd>
               </>
             )}
-            {content.useTimeKo && (
-              <>
-                <dt className={styles.label}>{t('이용 시간')}</dt>
-                <dd className={styles.valueText}>{content.useTimeKo}</dd>
-              </>
-            )}
-            {content.useFeeKo && (
-              <>
-                <dt className={styles.label}>{t('요금')}</dt>
-                <dd className={styles.valueText}>{content.useFeeKo}</dd>
-              </>
-            )}
-            {content.restDateKo && (
-              <>
-                <dt className={styles.label}>{t('쉬는 날')}</dt>
-                <dd className={styles.valueText}>{content.restDateKo}</dd>
-              </>
-            )}
+            {visitInfo.map(({ label, text }) => (
+              <Fragment key={label}>
+                <dt className={styles.label}>{label}</dt>
+                <dd className={styles.valueText}>{text}</dd>
+              </Fragment>
+            ))}
             {content.homepage && (
               <>
                 <dt className={styles.label}>{t('홈페이지')}</dt>
@@ -200,35 +149,41 @@ async function DetailContent({ category, params }: Props) {
             )}
           </dl>
 
-          {hasSourceText && (
+          {visitInfo.length > 0 && (
             <p className={styles.note}>
-              {t('이용 시간, 요금, 쉬는 날은 원본이 제공한 내용 그대로입니다.')}
+              {t(
+                '이용 시간이나 요금 같은 방문 정보는 달라질 수 있으니 방문 전에 확인해 주세요.',
+              )}
             </p>
           )}
-          <Suspense fallback={null}>
-            <StampSlot
-              contentId={content.id}
-              category={content.category}
-              status={content.status ?? null}
-            />
-          </Suspense>
+          {FEATURES.stamps && (
+            <Suspense fallback={null}>
+              <StampSlot
+                contentId={content.id}
+                category={content.category}
+                status={content.status}
+              />
+            </Suspense>
+          )}
 
           {overview && (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{t('소개')}</h2>
               <p className={styles.text}>{overview}</p>
-              {/* 영문 설명은 모두 자동(AI) 번역이라 안내하고, 국문 원문을 펼쳐 볼 수 있게 한다. */}
-              {t.lang === 'en' && content.overviewEn && content.overviewKo && (
+              {/* 영문 설명에는 자동 번역한 것이 섞여 있어 안내하고, 국문 원문을 펼쳐 볼 수 있게 한다. */}
+              {overviewOriginal && (
                 <>
                   <p className={styles.translationNote}>
-                    {t('한국어를 자동 번역한 것이라 오류가 있을 수 있습니다.')}
+                    {t(
+                      '한국어를 자동 번역한 설명에는 오류가 있을 수 있습니다.',
+                    )}
                   </p>
                   <details className={styles.original}>
                     <summary className={styles.originalSummary}>
                       {t('원문 보기(한국어)')}
                     </summary>
                     <p className={`${styles.text} ${styles.originalText}`}>
-                      {content.overviewKo}
+                      {overviewOriginal}
                     </p>
                   </details>
                 </>
@@ -267,7 +222,11 @@ async function DetailContent({ category, params }: Props) {
             <p className={styles.missing}>{t('댓글을 불러오는 중…')}</p>
           }
         >
-          <CommentSection contentId={content.id} />
+          <CommentSection
+            contentId={content.id}
+            total={content.commentCount}
+            isUpcoming={content.status === 'UPCOMING'}
+          />
         </Suspense>
       </div>
     </>

@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
-import { fetchOngoingEventSpots } from '@/features/contents/api';
-import { pickText } from '@/features/contents/format';
+import { fetchOngoingFestivalSpots } from '@/features/contents/api';
 import { toMapPoint } from '@/lib/korea-map';
 import { getT } from '@/lib/i18n/server';
 import { RegionExplorer } from './RegionExplorer';
@@ -26,19 +25,11 @@ export async function RecommendedRegions() {
 // 축제 위치를 못 가져와도 지도와 버튼은 그대로 쓸 수 있게 한다.
 async function RegionsWithFestivals() {
   const t = await getT();
-  const spots = await fetchOngoingEventSpots().catch(() => null);
+  const spots = await fetchOngoingFestivalSpots(t.lang).catch(() => null);
   const festivals =
-    spots?.flatMap(({ id, titleEn, titleKo, regionKo, latitude, longitude }) =>
-      typeof latitude === 'number' && typeof longitude === 'number'
-        ? [
-            {
-              id,
-              title: pickText(titleEn ?? null, titleKo, t.lang) ?? '',
-              regionKo: regionKo ?? '',
-              ...toMapPoint(latitude, longitude),
-            },
-          ]
-        : [],
-    ) ?? null;
+    spots?.map(({ latitude, longitude, ...spot }) => ({
+      ...spot,
+      ...toMapPoint(latitude, longitude),
+    })) ?? null;
   return <RegionExplorer festivals={festivals} />;
 }

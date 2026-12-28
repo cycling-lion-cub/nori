@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { STAMP_LOCATION_CHECK } from '@/features/stamps/config';
+import { FEATURES } from '@/constants/features';
 import * as styles from './page.css';
 
 export const metadata: Metadata = {
@@ -12,39 +13,42 @@ export default function PrivacyPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Privacy Policy</h1>
-      <p className={styles.updated}>Last updated: December 23, 2026</p>
+      <p className={styles.updated}>Last updated: December 28, 2026</p>
 
       <p>
         Nori is a guide to festivals, events and places in Korea. You can browse
         everything without an account. You only need to sign in with Google if
-        you want to write comments.
+        you want to rate places and write comments.
       </p>
 
       <h2 className={styles.heading}>What we collect</h2>
       <p>When you sign in with Google, we store only:</p>
       <ul className={styles.list}>
         <li>your Google account ID,</li>
-        <li>your email address,</li>
-        <li>your display name, and</li>
-        <li>the URL of your profile photo.</li>
+        <li>your email address, and</li>
+        <li>your display name.</li>
       </ul>
       <p>
         We never see your Google password. We do not collect any other personal
         information, and visitors who do not sign in are not identified.
       </p>
 
-      <h2 className={styles.heading}>Visit stamps</h2>
-      <p>
-        {STAMP_LOCATION_CHECK &&
-          'If you press the stamp button on a place, your browser asks for your current location. We use it once to check that you are within 500 m of the place. We do not store or log your coordinates. '}
-        If you collect a stamp, we keep only which place it is for and when you
-        got it. Stamps are deleted together with your account.
-      </p>
+      {FEATURES.stamps && (
+        <>
+          <h2 className={styles.heading}>Visit stamps</h2>
+          <p>
+            {STAMP_LOCATION_CHECK &&
+              'If you press the stamp button on a place, your browser asks for your current location. We use it once to check that you are within 500 m of the place. We do not store or log your coordinates. '}
+            If you collect a stamp, we keep only which place it is for and when
+            you got it. Stamps are deleted together with your account.
+          </p>
+        </>
+      )}
 
       <h2 className={styles.heading}>What other people can see</h2>
       <p>
-        Your display name is shown next to the comments you write. Your email
-        address is never shown to other people.
+        Your display name is shown next to the ratings and comments you write.
+        Your email address is never shown to other people.
       </p>
 
       <h2 className={styles.heading}>How we use it</h2>
@@ -57,8 +61,8 @@ export default function PrivacyPage() {
       <h2 className={styles.heading}>Cookies</h2>
       <p>
         After you sign in we keep a sign-in cookie in your browser. It is not
-        readable by scripts on the page. It lasts 30 days and is renewed each
-        time you use the site. Signing out removes it.
+        readable by scripts on the page. It lasts up to 7 days. Signing out
+        removes it.
       </p>
 
       <h2 className={styles.heading}>Deleting your data</h2>

@@ -3,14 +3,6 @@ import { vars } from '@/styles/tokens.css';
 
 export const wrap = style({ position: 'relative' });
 
-export const avatar = style({
-  width: 28,
-  height: 28,
-  borderRadius: '50%',
-  objectFit: 'cover',
-  background: vars.color.surfaceMuted,
-});
-
 export const avatarFallback = style({
   display: 'inline-flex',
   alignItems: 'center',

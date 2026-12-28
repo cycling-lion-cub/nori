@@ -4,24 +4,27 @@ export const MeDocument = graphql(`
   query Me {
     me {
       id
-      displayName
-      pictureUrl
-      isAdmin
-      renewedToken
+      name
     }
   }
 `);
 
-export const LoginWithGoogleDocument = graphql(`
-  mutation LoginWithGoogle($code: String!, $redirectUri: String!) {
-    loginWithGoogle(code: $code, redirectUri: $redirectUri) {
-      token
+export const LoginWithGoogleCodeDocument = graphql(`
+  mutation LoginWithGoogleCode($code: String!, $redirectUri: String!) {
+    loginWithGoogleCode(code: $code, redirectUri: $redirectUri) {
+      id
     }
   }
 `);
 
-export const DeleteAccountDocument = graphql(`
-  mutation DeleteAccount {
-    deleteAccount
+export const LogoutDocument = graphql(`
+  mutation Logout {
+    logout
+  }
+`);
+
+export const DeleteMyAccountDocument = graphql(`
+  mutation DeleteMyAccount {
+    deleteMyAccount
   }
 `);

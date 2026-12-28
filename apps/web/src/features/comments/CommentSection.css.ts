@@ -11,42 +11,35 @@ export const title = style({
   marginBottom: vars.space.md,
 });
 
-export const form = style({
+// 목록 아래의 쓰는 칸(또는 쓸 수 없는 까닭)
+export const form = style({ marginTop: 80 });
+
+export const fields = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: vars.space.sm,
-  marginTop: 80,
-});
-
-export const textarea = style({
-  width: '100%',
-  minHeight: 96,
-  padding: vars.space.md,
-  borderRadius: vars.radius.md,
-  border: '1px solid transparent',
-  background: '#f4f5f7',
-  fontSize: 16,
-  lineHeight: 1.6,
-  fontFamily: 'inherit',
-  color: 'inherit',
-  resize: 'vertical',
-  selectors: {
-    '&::placeholder': { color: vars.color.textMuted },
-    // 입력 중(포커스)에는 검정 테두리. 수정 입력칸도 같은 스타일을 쓴다.
-    '&:focus': { borderColor: '#000000', outline: 'none' },
-    '&:read-only': { cursor: 'pointer' },
-    '&:disabled': { opacity: 0.7 },
-  },
-});
-
-export const formFooter = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
   gap: vars.space.md,
 });
 
-export const hint = style({ fontSize: 14, color: vars.color.textMuted });
+export const formButtons = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: vars.space.sm,
+});
+
+export const notice = style({
+  padding: vars.space.lg,
+  borderRadius: vars.radius.md,
+  background: '#f4f5f7',
+  lineHeight: 1.6,
+  textAlign: 'center',
+});
+
+export const inlineLink = style({
+  color: vars.color.text,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+});
 
 // Post·Save 버튼: 검정 바탕에 흰 글씨(비활성일 때는 공통 버튼처럼 흐려진다)
 export const submit = style([
@@ -94,21 +87,12 @@ export const head = style({
   minHeight: 28,
 });
 
-// 프로필 사진 + 이름
+// 이름 첫 글자 + 이름
 export const authorRow = style({
   display: 'flex',
   alignItems: 'center',
   gap: vars.space.sm,
   minWidth: 0,
-});
-
-export const avatar = style({
-  flexShrink: 0,
-  width: 28,
-  height: 28,
-  borderRadius: '50%',
-  objectFit: 'cover',
-  background: vars.color.surfaceMuted,
 });
 
 export const avatarFallback = style({
@@ -134,9 +118,21 @@ export const author = style({
   whiteSpace: 'nowrap',
 });
 
+// 이름 옆의 "내 댓글"
+export const mine = style({
+  flexShrink: 0,
+  padding: '2px 8px',
+  borderRadius: vars.radius.sm,
+  background: vars.color.surfaceMuted,
+  fontSize: 13,
+  fontWeight: 600,
+});
+
+export const rating = style({ marginTop: 12 });
+
 export const body = style({
   flex: 1,
-  marginTop: vars.space.md,
+  marginTop: vars.space.sm,
   minHeight: 48,
   lineHeight: 1.65,
   whiteSpace: 'pre-wrap',
@@ -151,7 +147,7 @@ export const foot = style({
   fontVariantNumeric: 'tabular-nums',
 });
 
-// 본인·관리자 댓글에만 보이는 … 메뉴(삭제)
+// 본인 댓글에만 보이는 … 메뉴(수정·삭제)
 export const menu = style({ position: 'relative', flexShrink: 0 });
 
 export const menuButton = style({
@@ -202,28 +198,6 @@ export const deleteButton = style({
 
 // 메뉴의 "Edit" 항목(삭제와 같은 모양, 글자색만 기본색)
 export const editButton = style([deleteButton, { color: vars.color.text }]);
-
-// 댓글 제자리 수정: 본문 자리에 입력창이 나타나고 아래에 글자 수·Cancel·Save가 있다.
-export const editBox = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.space.sm,
-  marginTop: vars.space.md,
-});
-
-export const editTextarea = style([textarea, { minHeight: 80 }]);
-
-export const editActions = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: vars.space.md,
-});
-
-export const editButtons = style({
-  display: 'flex',
-  gap: vars.space.sm,
-});
 
 export const cancel = buttonSecondary;
 

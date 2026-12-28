@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ContentRow, type ContentCardData } from '@/components/ContentRow';
+import { ContentRow } from '@/components/ContentRow';
 import {
   STATUS_LABEL,
   formatDateRangeShort,
@@ -8,12 +8,13 @@ import {
 } from '@/features/contents/format';
 import { listSummary } from '@/features/contents/list-summaries';
 import { SaveHeart } from '@/features/contents/SaveHeart';
+import type { ContentSummary } from '@/interfaces/content';
 import type { Lang } from '@/lib/i18n/core';
 import { CATEGORY_NOUN, contentPath } from '@/lib/content-path';
 import { getT } from '@/lib/i18n/server';
 import * as styles from './BestPanel.css';
 
-const titleOf = (item: ContentCardData, lang: Lang) =>
+const titleOf = (item: ContentSummary, lang: Lang) =>
   pickText(item.titleEn, item.titleKo, lang) ?? '';
 
 // 왼쪽 절반은 큰 사진 하나, 오른쪽 절반은 목록 화면과 같은 행(ContentRow) 3개.
@@ -22,12 +23,12 @@ export async function BestPanel({
   featured,
   items,
 }: {
-  featured: ContentCardData;
-  items: ContentCardData[];
+  featured: ContentSummary;
+  items: ContentSummary[];
 }) {
   const t = await getT();
   const region = pickRegionShort(featured.regionEn, featured.regionKo, t.lang);
-  const summary = listSummary(featured.id, featured.category, region, t.lang);
+  const summary = listSummary(featured, region, t.lang);
   const dates = formatDateRangeShort(featured.startDate, featured.endDate);
   const label = featured.status
     ? t(STATUS_LABEL[featured.status])

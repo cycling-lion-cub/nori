@@ -1,4 +1,4 @@
-import type { ContentCategory } from '@/gql/graphql';
+import type { ContentCategory } from '@/interfaces/content';
 
 // 분류별 목록 주소. 상세는 `<목록>/<id>`.
 export const LIST_PATH: Record<ContentCategory, string> = {

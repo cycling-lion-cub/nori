@@ -1,147 +1,202 @@
 import { graphql } from '@/gql';
 
-export const ContentsDocument = graphql(`
-  query Contents(
-    $category: ContentCategory!
-    $q: String
-    $status: EventStatus
+// 목록과 카드에 필요한 값. 사진 목록(photos)은 아이템마다 DB를 따로 읽어서 넣지 않는다.
+export const ItemSummaryFragment = graphql(`
+  fragment ItemSummary on Item {
+    id
+    type
+    name
+    nameKo
+    region
+    regionCode
+    description
+    imageUrl
+    startDate
+    endDate
+    status
+  }
+`);
+
+export const FestivalsDocument = graphql(`
+  query Festivals(
+    $language: Language!
+    $search: String
+    $status: FestivalStatus
     $regions: [String!]
     $from: String
     $to: String
-    $limit: Int
-    $offset: Int
+    $page: Int!
+    $pageSize: Int!
   ) {
-    contents(
-      category: $category
-      q: $q
+    festivals(
+      language: $language
+      search: $search
       status: $status
       regions: $regions
       from: $from
       to: $to
-      limit: $limit
-      offset: $offset
+      page: $page
+      pageSize: $pageSize
     ) {
       totalCount
-      hasMore
+      page
+      totalPages
       items {
-        id
-        category
-        titleKo
-        titleEn
-        regionKo
-        regionEn
-        addressKo
-        addressEn
-        imageUrl
-        startDate
-        endDate
-        status
+        ...ItemSummary
       }
     }
   }
 `);
 
-export const ContentDocument = graphql(`
-  query Content($id: Int!) {
-    content(id: $id) {
-      id
-      category
-      titleKo
-      titleEn
-      overviewKo
-      overviewEn
-      addressKo
-      addressEn
-      homepage
-      useTimeKo
-      useFeeKo
-      restDateKo
-      regionKo
-      regionEn
-      imageUrl
+export const AttractionsDocument = graphql(`
+  query Attractions(
+    $language: Language!
+    $search: String
+    $regions: [String!]
+    $page: Int!
+    $pageSize: Int!
+  ) {
+    attractions(
+      language: $language
+      search: $search
+      regions: $regions
+      page: $page
+      pageSize: $pageSize
+    ) {
+      totalCount
+      page
+      totalPages
+      items {
+        ...ItemSummary
+      }
+    }
+  }
+`);
+
+export const ItemDocument = graphql(`
+  query Item($id: Int!, $language: Language!) {
+    item(id: $id, language: $language) {
+      ...ItemSummary
+    }
+  }
+`);
+
+// 상세 화면. 영어 화면에서는 국문 원문도 함께 받는다.
+export const ItemDetailDocument = graphql(`
+  query ItemDetail($id: Int!, $language: Language!, $withOriginal: Boolean!) {
+    item(id: $id, language: $language) {
+      ...ItemSummary
+      address
+      homepageUrl
       latitude
       longitude
-      startDate
-      endDate
-      status
+      averageRating
+      commentCount
+      visitInfo {
+        label
+        text
+      }
+      photos {
+        url
+        copyright
+      }
     }
-  }
-`);
-
-// 상세 화면의 이미지 목록(대표 이미지가 맨 앞)
-export const ContentImagesDocument = graphql(`
-  query ContentImages($id: Int!) {
-    contentImages(id: $id) {
-      url
-      kogl
+    original: item(id: $id, language: KO) @include(if: $withOriginal) {
+      description
     }
-  }
-`);
-
-// 사라진(비공개) 콘텐츠인지: 상세에서 404와 "더 이상 제공되지 않음" 안내를 가른다.
-export const ContentRemovedDocument = graphql(`
-  query ContentRemoved($id: Int!, $category: ContentCategory!) {
-    contentRemoved(id: $id, category: $category)
   }
 `);
 
 // 지역 필터 옆에 보여 줄 지역별 개수(지역 조건만 뺀 나머지 조건 기준)
-export const RegionCountsDocument = graphql(`
-  query RegionCounts(
-    $category: ContentCategory!
-    $q: String
-    $status: EventStatus
+export const FestivalRegionCountsDocument = graphql(`
+  query FestivalRegionCounts(
+    $language: Language!
+    $search: String
+    $status: FestivalStatus
     $from: String
     $to: String
   ) {
-    contentRegionCounts(
-      category: $category
-      q: $q
+    festivalRegionCounts(
+      language: $language
+      search: $search
       status: $status
       from: $from
       to: $to
     ) {
-      region
+      code
       count
     }
   }
 `);
 
-// 상세의 "주변 갈 만한 곳": 가까운 여행지와 거리
-export const NearbyContentsDocument = graphql(`
-  query NearbyContents($id: Int!) {
-    nearbyContents(id: $id, limit: 12) {
-      distanceKm
-      content {
+export const AttractionRegionCountsDocument = graphql(`
+  query AttractionRegionCounts($language: Language!, $search: String) {
+    attractionRegionCounts(language: $language, search: $search) {
+      code
+      count
+    }
+  }
+`);
+
+// 상세의 "주변 갈 만한 곳": 가까운 장소와 거리
+export const NearbyPlacesDocument = graphql(`
+  query NearbyPlaces($itemId: Int!, $language: Language!) {
+    nearbyPlaces(itemId: $itemId, language: $language) {
+      places {
         id
-        category
-        titleKo
-        titleEn
-        regionKo
-        regionEn
-        addressKo
-        addressEn
+        type
+        name
+        nameKo
         imageUrl
-        startDate
-        endDate
-        status
+        distance
       }
     }
   }
 `);
 
 // 메인의 지역 지도에 찍을 진행 중인 행사의 위치
-export const OngoingEventSpotsDocument = graphql(`
-  query OngoingEventSpots($limit: Int, $offset: Int) {
-    contents(category: EVENT, status: ONGOING, limit: $limit, offset: $offset) {
-      hasMore
+export const OngoingFestivalSpotsDocument = graphql(`
+  query OngoingFestivalSpots(
+    $language: Language!
+    $page: Int!
+    $pageSize: Int!
+  ) {
+    festivals(
+      language: $language
+      status: ONGOING
+      page: $page
+      pageSize: $pageSize
+    ) {
+      totalPages
       items {
         id
-        titleKo
-        titleEn
-        regionKo
+        name
+        regionCode
         latitude
         longitude
+      }
+    }
+  }
+`);
+
+// sitemap에 담을 상세 주소
+export const FestivalIdsDocument = graphql(`
+  query FestivalIds($language: Language!, $page: Int!, $pageSize: Int!) {
+    festivals(language: $language, page: $page, pageSize: $pageSize) {
+      totalPages
+      items {
+        id
+      }
+    }
+  }
+`);
+
+export const AttractionIdsDocument = graphql(`
+  query AttractionIds($language: Language!, $page: Int!, $pageSize: Int!) {
+    attractions(language: $language, page: $page, pageSize: $pageSize) {
+      totalPages
+      items {
+        id
       }
     }
   }

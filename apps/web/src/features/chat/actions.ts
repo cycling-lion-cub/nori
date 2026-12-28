@@ -1,6 +1,7 @@
 'use server';
 
-import type { ContentCategory } from '@/gql/graphql';
+import { FEATURES } from '@/constants/features';
+import type { ContentCategory } from '@/interfaces/content';
 import { fetchContents } from '@/features/contents/api';
 import {
   formatDateRange,
@@ -10,7 +11,7 @@ import {
 import { kstToday } from '@/features/contents/quick-periods';
 import { GUIDE_TOPICS } from '@/features/guide/topics';
 import { CATEGORY_NOUN, contentPath, LIST_PATH } from '@/lib/content-path';
-import type { T } from '@/lib/i18n/core';
+import type { Lang, T } from '@/lib/i18n/core';
 import { getT } from '@/lib/i18n/server';
 import { parseQuestion, type ChatQuery } from './parse';
 
@@ -28,17 +29,19 @@ export type ChatAnswer = {
 };
 
 const COUNT = 3;
-const HELP =
-  '지역이나 축제 이름으로 물어보세요. 예: "부산 축제", "서울 맛집", "교통카드"';
+const HELP = FEATURES.food
+  ? '지역이나 축제 이름으로 물어보세요. 예: "부산 축제", "서울 맛집", "교통카드"'
+  : '지역이나 축제 이름으로 물어보세요. 예: "부산 축제", "서울 여행지", "교통카드"';
 
 type Search = Extract<ChatQuery, { kind: 'search' }>;
 
-async function search(query: Search, category: ContentCategory) {
+async function search(query: Search, category: ContentCategory, lang: Lang) {
   const isEvent = category === 'EVENT';
   return fetchContents({
     category,
+    lang,
     q: query.q ?? undefined,
-    regions: query.region ? [query.region.ko] : undefined,
+    regions: query.region ? [query.region.code] : undefined,
     from: isEvent ? query.period?.from : undefined,
     to: isEvent ? query.period?.to : undefined,
   });
@@ -57,11 +60,14 @@ function listHref(query: Search, category: ContentCategory, q: string | null) {
 }
 
 async function answerSearch(query: Search, t: T): Promise<ChatAnswer> {
-  // 분류를 말하지 않았으면: 검색어가 있으면 세 분류를 차례로, 없으면 축제.
+  if (query.category === 'FOOD' && !FEATURES.food) {
+    return { text: `${t('맛집 정보는 아직 없어요.')} ${t(HELP)}` };
+  }
+  // 분류를 말하지 않았으면: 검색어가 있으면 모든 분류를 차례로, 없으면 축제.
   const categories: ContentCategory[] = query.category
     ? [query.category]
     : query.q
-      ? ['EVENT', 'PLACE', 'FOOD']
+      ? ['EVENT', 'PLACE', ...(FEATURES.food ? (['FOOD'] as const) : [])]
       : ['EVENT'];
 
   // 검색어로 못 찾았는데 지역·분류를 말했으면, 검색어를 빼고 다시 찾는다.
@@ -72,7 +78,7 @@ async function answerSearch(query: Search, t: T): Promise<ChatAnswer> {
 
   for (const attempt of attempts) {
     for (const category of categories) {
-      const page = await search(attempt, category);
+      const page = await search(attempt, category, t.lang);
       if (page.totalCount === 0) continue;
 
       const scope = [
@@ -100,7 +106,7 @@ async function answerSearch(query: Search, t: T): Promise<ChatAnswer> {
             formatDateRange(item.startDate, item.endDate) ??
             pickRegionShort(item.regionEn, item.regionKo, t.lang) ??
             '',
-          imageUrl: item.imageUrl ?? null,
+          imageUrl: item.imageUrl,
         })),
         more: {
           href: listHref(attempt, category, attempt.q),
