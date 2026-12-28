@@ -22,6 +22,7 @@ export async function MyPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const t = await getT();
+  // 회원 조회에 실패하면 예외를 그대로 던져 오류 화면(다시 시도 버튼)이 뜨게 한다. 로그인 화면으로 보내지 않는다.
   const me = await fetchMe();
   if (!me) redirect('/login?returnTo=%2Fmypage');
 
@@ -41,7 +42,7 @@ export async function MyPage({
     rawTab === 'schedule' || (rawTab === 'stamps' && FEATURES.stamps)
       ? rawTab
       : 'activity';
-  const commentCount = comments?.totalCount ?? 0;
+  const commentCount = comments?.totalCount ?? null;
   const recommended = festivals?.items ?? [];
 
   return (

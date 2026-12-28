@@ -2,7 +2,7 @@
 
 import { fetchContent } from '@/features/contents/api';
 import type { ContentSummary } from '@/interfaces/content';
-import { getLang } from '@/lib/i18n/server';
+import { isLang, type Lang } from '@/lib/i18n/core';
 
 const MAX_SAVED = 24;
 
@@ -10,8 +10,9 @@ const MAX_SAVED = 24;
 // 사라졌거나 고른 언어로 볼 수 없는 콘텐츠는 빠진다. 하나도 못 불러왔으면 실패로 알린다.
 export async function fetchSavedContents(
   ids: number[],
+  lang: Lang,
 ): Promise<ContentSummary[]> {
-  const lang = await getLang();
+  if (!isLang(lang)) throw new Error('Invalid language');
   const valid = ids
     .filter((id) => Number.isInteger(id) && id > 0 && id <= 2_147_483_647)
     .slice(-MAX_SAVED)

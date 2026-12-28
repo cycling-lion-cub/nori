@@ -11,8 +11,7 @@ import {
 import { kstToday } from '@/features/contents/quick-periods';
 import { GUIDE_TOPICS } from '@/features/guide/topics';
 import { CATEGORY_NOUN, contentPath, LIST_PATH } from '@/lib/content-path';
-import type { Lang, T } from '@/lib/i18n/core';
-import { getT } from '@/lib/i18n/server';
+import { createT, isLang, type Lang, type T } from '@/lib/i18n/core';
 import { parseQuestion, type ChatQuery } from './parse';
 
 export type ChatItem = {
@@ -119,8 +118,9 @@ async function answerSearch(query: Search, t: T): Promise<ChatAnswer> {
 }
 
 // Server Action은 누구나 호출할 수 있으므로 길이를 제한한다(parseQuestion에서 100자).
-export async function askChat(input: string): Promise<ChatAnswer> {
-  const t = await getT();
+export async function askChat(input: string, lang: Lang): Promise<ChatAnswer> {
+  if (!isLang(lang)) throw new Error('Invalid language');
+  const t = createT(lang);
   const query = parseQuestion(String(input), kstToday());
 
   if (query.kind === 'guide') {

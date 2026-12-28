@@ -3,7 +3,7 @@
 import type { CommentPage, MyCommentPage } from '@/interfaces/comment';
 import type { Result } from '@/interfaces/result';
 import { toErrorCode } from '@/lib/api-error';
-import { getLang } from '@/lib/i18n/server';
+import { isLang, type Lang } from '@/lib/i18n/core';
 import {
   createComment,
   deleteComment,
@@ -44,29 +44,32 @@ async function run<T>(task: () => Promise<T>): Promise<Result<T>> {
 }
 
 // Server Action은 누구나 호출할 수 있으므로 입력값을 다시 검증한다.
-// 권한(로그인·작성자)은 API가 최종 판단한다.
+// 권한(로그인·작성자)은 API가 최종 판단한다. 언어는 쿠키가 아니라 화면이 보여 주던 것을 받는다.
 export async function loadMoreComments(
   itemId: number,
   after: string,
+  lang: Lang,
 ): Promise<Result<CommentPage>> {
-  if (!isId(itemId) || !isCursor(after)) return INVALID;
-  return run(async () => fetchComments(itemId, await getLang(), after));
+  if (!isId(itemId) || !isCursor(after) || !isLang(lang)) return INVALID;
+  return run(() => fetchComments(itemId, lang, after));
 }
 
 export async function loadMoreMyComments(
   after: string,
+  lang: Lang,
 ): Promise<Result<MyCommentPage>> {
-  if (!isCursor(after)) return INVALID;
-  return run(async () => fetchMyComments(await getLang(), after));
+  if (!isCursor(after) || !isLang(lang)) return INVALID;
+  return run(() => fetchMyComments(lang, after));
 }
 
 export async function submitComment(
   itemId: number,
   input: CommentInput,
+  lang: Lang,
 ): Promise<Result<void>> {
   const cleaned = toInput(input);
-  if (!isId(itemId) || !cleaned) return INVALID;
-  return run(async () => createComment(itemId, cleaned, await getLang()));
+  if (!isId(itemId) || !cleaned || !isLang(lang)) return INVALID;
+  return run(() => createComment(itemId, cleaned, lang));
 }
 
 export async function editComment(

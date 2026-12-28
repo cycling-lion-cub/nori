@@ -24,17 +24,31 @@ const CATEGORY_BY_TYPE: Record<ItemType, ContentCategory> = {
 export const toCategory = (type: ItemType) => CATEGORY_BY_TYPE[type];
 
 const EXCERPT_LENGTH = 160;
+// 이보다 짧아지는 곳에서는 자르지 않는다.
+const MIN_EXCERPT_LENGTH = 60;
 
-// 짧은 소개: 줄바꿈을 공백으로 바꾸고 160자 안에서 문장 끝이나 단어 끝에서 자른다.
+// 짧은 소개: 줄바꿈을 공백으로 바꾸고 160자 안의 마지막 문장 끝에서 자른다. 문장 끝이 없으면 단어 끝에서 자른다.
 // 목록의 한 줄 소개와, 검색 결과·공유 미리보기의 설명에 쓴다.
 export function toExcerpt(text: string | null | undefined): string | null {
   const flat = text?.replace(/\s+/g, ' ').trim();
   if (!flat) return null;
   if (flat.length <= EXCERPT_LENGTH) return flat;
-  const cut = flat.slice(0, EXCERPT_LENGTH);
-  const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf(' '));
-  return `${cut.slice(0, stop > 60 ? stop : EXCERPT_LENGTH).replace(/[,.;:]$/, '')}…`;
+  // 160번째 글자에서 딱 끝나는지 보려고 다음 글자까지 본다.
+  const head = flat.slice(0, EXCERPT_LENGTH + 1);
+  const sentence =
+    Math.max(...['. ', '! ', '? '].map((end) => head.lastIndexOf(end))) + 1;
+  const stop =
+    [sentence, head.lastIndexOf(' ')].find((at) => at > MIN_EXCERPT_LENGTH) ??
+    EXCERPT_LENGTH;
+  return `${head.slice(0, stop).replace(/[,.;:]$/, '')}…`;
 }
+
+// TourAPI 사진은 http 주소로 온다. https 화면에서 막히지 않게 같은 서버의 https 주소로 바꾼다.
+export const toImageUrl = (url: string) =>
+  url.replace(
+    /^http:\/\/tong\.visitkorea\.or\.kr\//i,
+    'https://tong.visitkorea.or.kr/',
+  );
 
 // TourAPI의 저작권 값('Type1' 등)에서 공공누리 유형 번호를 꺼낸다. 모르는 값이면 null이다.
 export function toKogl(copyright: string | null): number | null {
@@ -56,7 +70,7 @@ export function toContentSummary(
     regionKo: region?.ko ?? (lang === 'ko' ? item.region : null),
     regionEn: lang === 'en' ? item.region : null,
     summary: toExcerpt(item.description),
-    imageUrl: item.imageUrl,
+    imageUrl: item.imageUrl && toImageUrl(item.imageUrl),
     startDate: item.startDate,
     endDate: item.endDate,
     status: item.status,
@@ -103,7 +117,7 @@ export function toContentDetail(
     latitude: item.latitude,
     longitude: item.longitude,
     photos: item.photos.map(({ url, copyright }) => ({
-      url,
+      url: toImageUrl(url),
       kogl: toKogl(copyright),
     })),
     averageRating: item.averageRating,
@@ -124,7 +138,7 @@ export function toNearbyContent(
       regionKo: null,
       regionEn: null,
       summary: null,
-      imageUrl: place.imageUrl,
+      imageUrl: place.imageUrl && toImageUrl(place.imageUrl),
       startDate: null,
       endDate: null,
       status: null,

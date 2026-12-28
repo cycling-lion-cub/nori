@@ -6,7 +6,7 @@ import type { CommentData } from '@/interfaces/comment';
 import { errorMessage, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import { CommentCard } from './CommentCard';
-import { CommentForm } from './CommentForm';
+import { CommentForm, type SaveFailure } from './CommentForm';
 import type { CommentDraft, CommentInput } from './rules';
 import * as styles from './CommentSection.css';
 
@@ -15,10 +15,14 @@ type Props = {
   // 저장하지 못하고 남은 글. 있으면 수정할 때 이 글부터 보여 준다.
   draft: CommentDraft | null;
   pending: boolean;
-  failure: ErrorCode | null;
+  failure: SaveFailure | null;
+  removeFailure: ErrorCode | null;
   editing: boolean;
   onEdit: (editing: boolean) => void;
   onSave: (input: CommentInput) => void;
+  onLoggedOut: (draft: CommentDraft) => void;
+  // 지울지 묻는 창을 열 때
+  onAskDelete: () => void;
   onDelete: () => void;
 };
 
@@ -28,9 +32,12 @@ export function MyComment({
   draft,
   pending,
   failure,
+  removeFailure,
   editing,
   onEdit,
   onSave,
+  onLoggedOut,
+  onAskDelete,
   onDelete,
 }: Props) {
   const t = useT();
@@ -46,6 +53,7 @@ export function MyComment({
           pending={pending}
           failure={failure}
           onSubmit={onSave}
+          onLoggedOut={onLoggedOut}
           onCancel={() => onEdit(false)}
         />
       </li>
@@ -79,6 +87,7 @@ export function MyComment({
                 className={styles.deleteButton}
                 onClick={() => {
                   menuRef.current?.removeAttribute('open');
+                  onAskDelete();
                   setAsking(true);
                 }}
               >
@@ -94,7 +103,7 @@ export function MyComment({
         confirmLabel={pending ? t('삭제하는 중…') : t('삭제')}
         tone="danger"
         pending={pending}
-        error={failure && t(errorMessage(failure, 'comment'))}
+        error={removeFailure && t(errorMessage(removeFailure, 'changeComment'))}
         onConfirm={onDelete}
         onClose={() => setAsking(false)}
       >

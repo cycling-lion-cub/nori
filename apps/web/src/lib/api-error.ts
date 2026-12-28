@@ -41,19 +41,24 @@ const MESSAGES: Record<ErrorCode, string> = {
 
 // 같은 코드라도 하던 일에 따라 다르게 말해야 하는 것
 const MESSAGES_BY_TASK = {
-  comment: {
+  createComment: {
     UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
-    NOT_FOUND: '이미 삭제된 댓글입니다.',
+    // 그사이 장소가 숨겨졌거나 이 언어로 볼 수 없게 됐다.
+    NOT_FOUND: '지금은 이곳에 댓글을 남길 수 없습니다.',
     CONFLICT:
       '이미 이곳에 댓글을 남겨서 새 댓글은 등록하지 않았습니다. 남긴 댓글을 수정해 주세요.',
   },
+  // 수정과 삭제
+  changeComment: {
+    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    NOT_FOUND: '이미 삭제된 댓글입니다.',
+  },
 } satisfies Record<string, Partial<Record<ErrorCode, string>>>;
 
+export type ErrorTask = keyof typeof MESSAGES_BY_TASK;
+
 // 에러 코드를 화면 문구(t에 넘길 한국어)로 바꾼다. API의 message는 보여 주지 않는다.
-export function errorMessage(
-  code: ErrorCode,
-  task?: keyof typeof MESSAGES_BY_TASK,
-): string {
+export function errorMessage(code: ErrorCode, task?: ErrorTask): string {
   const byTask: Partial<Record<ErrorCode, string>> = task
     ? MESSAGES_BY_TASK[task]
     : {};

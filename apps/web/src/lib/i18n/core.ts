@@ -3,6 +3,8 @@ import { EN } from './en';
 // 화면 언어. 헤더의 KR/EN으로 고르고 쿠키에 기억한다. 기본은 영어.
 export type Lang = 'ko' | 'en';
 export const LANG_COOKIE = 'nori_lang';
+export const isLang = (value: unknown): value is Lang =>
+  value === 'ko' || value === 'en';
 export const toLang = (value: string | undefined): Lang =>
   value === 'ko' ? 'ko' : 'en';
 

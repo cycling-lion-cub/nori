@@ -628,6 +628,8 @@ export const EN: Record<string, string> = {
     'This is not available right now. Please try again in a moment.',
   '로그인이 풀렸습니다. 다시 로그인해 주세요.':
     'You have been logged out. Please log in again.',
+  '지금은 이곳에 댓글을 남길 수 없습니다.':
+    'You can’t leave a comment here right now.',
   '이미 삭제된 댓글입니다.': 'This comment has already been deleted.',
   '이미 이곳에 댓글을 남겨서 새 댓글은 등록하지 않았습니다. 남긴 댓글을 수정해 주세요.':
     'You already left a comment here, so the new one was not posted. Please edit your comment instead.',

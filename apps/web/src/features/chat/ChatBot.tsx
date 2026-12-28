@@ -41,7 +41,10 @@ export function ChatBot() {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([GREETING]);
+  const [log, setLog] = useState({ lang: t.lang, messages: [GREETING] });
+  // 언어를 바꾸면 앞 언어로 나눈 대화를 비운다.
+  if (log.lang !== t.lang) setLog({ lang: t.lang, messages: [GREETING] });
+  const { messages } = log;
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
@@ -82,16 +85,23 @@ export function ChatBot() {
     if (!value || pending) return;
     setText('');
     setPending(true);
-    setMessages((list) => [...list, { from: 'me', text: value }]);
+    // 답을 기다리는 동안 언어를 바꿨으면 앞 언어의 답은 버린다.
+    const add = (message: Message) =>
+      setLog((prev) =>
+        prev.lang === t.lang
+          ? { ...prev, messages: [...prev.messages, message] }
+          : prev,
+      );
+    add({ from: 'me', text: value });
     let answer: ChatAnswer;
     try {
-      answer = await askChat(value);
+      answer = await askChat(value, t.lang);
     } catch {
       answer = {
         text: t('지금은 찾을 수 없어요. 잠시 후 다시 물어봐 주세요.'),
       };
     }
-    setMessages((list) => [...list, { from: 'bot', ...answer }]);
+    add({ from: 'bot', ...answer });
     setPending(false);
   };
 

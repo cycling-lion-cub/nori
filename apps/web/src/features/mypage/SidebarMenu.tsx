@@ -15,7 +15,8 @@ export function SidebarMenu({
   stampCount,
   tab,
 }: {
-  commentCount: number;
+  // 불러오지 못했으면 null
+  commentCount: number | null;
   stampCount: number;
   tab: 'activity' | 'schedule' | 'stamps';
 }) {
@@ -60,7 +61,7 @@ export function SidebarMenu({
         </Link>
         <Link href="/mypage#comments" className={styles.sideRow}>
           <span>{t('내 댓글')}</span>
-          <strong>{commentCount}</strong>
+          <strong>{commentCount ?? '–'}</strong>
         </Link>
       </nav>
       <div className={styles.sideCard}>

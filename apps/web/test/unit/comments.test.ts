@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseStoredDraft } from '@/features/comments/draft-storage';
 import { toCommentWithTarget } from '@/features/comments/mapper';
 import {
   cleanContent,
@@ -49,5 +50,35 @@ it('댓글이 달린 곳을 화면의 분류로 바꾼다', () => {
   ).toMatchObject({
     rating: 4,
     target: { id: 9, category: 'PLACE', title: 'Palace' },
+  });
+});
+
+describe('로그인이 풀려 남겨 둔 글', () => {
+  const stored = {
+    viewerId: 3,
+    editing: true,
+    draft: { rating: 4, content: '좋아요' },
+  };
+
+  it('같은 회원의 글을 되살린다', () => {
+    expect(parseStoredDraft(JSON.stringify(stored), 3)).toEqual(stored);
+  });
+
+  it('다른 회원의 글과 모양이 다른 값은 버린다', () => {
+    expect(parseStoredDraft(JSON.stringify(stored), 4)).toBeNull();
+    for (const raw of [null, '', '{', 'null', '1', '{"viewerId":3}']) {
+      expect(parseStoredDraft(raw, 3)).toBeNull();
+    }
+  });
+
+  it('별점이 잘못됐으면 글만 되살린다', () => {
+    const raw = JSON.stringify({
+      ...stored,
+      draft: { rating: 9, content: 'a' },
+    });
+    expect(parseStoredDraft(raw, 3)?.draft).toEqual({
+      rating: null,
+      content: 'a',
+    });
   });
 });
