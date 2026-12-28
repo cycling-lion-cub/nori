@@ -1,5 +1,6 @@
 import { print } from 'graphql';
 import { cache } from 'react';
+import { toErrorCode } from '@/lib/api-error';
 import { parseSessionCookie } from '@/lib/auth-cookie';
 import { graphqlClient } from '@/lib/graphql';
 import { viewerHeaders } from '@/lib/viewer';
@@ -13,6 +14,7 @@ import {
 export type Viewer = { id: number; displayName: string };
 
 // 지금 로그인한 회원(없거나 세션이 끝났으면 null). 한 요청 안에서는 한 번만 묻는다.
+// 조회에 실패하면 비회원으로 보지 않고 예외를 던진다. 어떻게 보여 줄지는 부르는 쪽이 정한다.
 // 비로그인 방문자는 API를 부르지 않는다.
 export const fetchMe = cache(async (): Promise<Viewer | null> => {
   const headers = await viewerHeaders();
@@ -20,8 +22,9 @@ export const fetchMe = cache(async (): Promise<Viewer | null> => {
   try {
     const { me } = await graphqlClient.request(MeDocument, undefined, headers);
     return me && { id: me.id, displayName: me.name };
-  } catch {
-    return null;
+  } catch (error) {
+    console.error(`회원 조회 실패: ${toErrorCode(error)}`);
+    throw error;
   }
 });
 

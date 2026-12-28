@@ -11,7 +11,12 @@ import { fetchSavedContents } from './actions';
 import * as styles from './MyPage.css';
 
 // 맨 위의 활동 요약(숫자)과 저장한 곳 목록. 저장 정보가 브라우저에 있어 클라이언트에서 그린다.
-export function SavedSection({ commentCount }: { commentCount: number }) {
+export function SavedSection({
+  commentCount,
+}: {
+  // 불러오지 못했으면 null
+  commentCount: number | null;
+}) {
   const t = useT();
   const ids = useFavorites();
   const [items, setItems] = useState<ContentSummary[] | null>(null);
@@ -19,7 +24,7 @@ export function SavedSection({ commentCount }: { commentCount: number }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetchSavedContents(ids)
+    fetchSavedContents(ids, t.lang)
       .then((result) => {
         if (cancelled) return;
         setItems(result);
@@ -31,7 +36,7 @@ export function SavedSection({ commentCount }: { commentCount: number }) {
     return () => {
       cancelled = true;
     };
-  }, [ids]);
+  }, [ids, t.lang]);
 
   const count = (match: (item: ContentSummary) => boolean) =>
     items ? items.filter(match).length : '–';
@@ -46,7 +51,7 @@ export function SavedSection({ commentCount }: { commentCount: number }) {
           },
         ]
       : []),
-    { label: t('댓글'), value: commentCount },
+    { label: t('댓글'), value: commentCount ?? '–' },
   ];
 
   return (

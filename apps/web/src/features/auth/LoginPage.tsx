@@ -23,8 +23,8 @@ export async function LoginPage({
   const returnTo = safeReturnTo(first(params.returnTo));
   const result = first(params.login);
 
-  // 이미 로그인한 사람은 원래 화면으로 보낸다.
-  if (await fetchMe()) redirect(returnTo);
+  // 이미 로그인한 사람은 원래 화면으로 보낸다. 확인하지 못했으면 로그인 화면을 그대로 보여 준다.
+  if (await fetchMe().catch(() => null)) redirect(returnTo);
 
   return (
     <main className={styles.page}>

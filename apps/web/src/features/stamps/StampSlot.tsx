@@ -18,7 +18,9 @@ type Props = {
 // 상세의 도장 칸: 비로그인 → 로그인 안내, 받은 곳 → 받은 날, 행사 기간 밖 → 안내, 그 밖 → 버튼.
 export async function StampSlot({ contentId, category, status }: Props) {
   const t = await getT();
-  const me = await fetchMe();
+  const me = await fetchMe().catch(() => undefined);
+  // 회원인지 확인하지 못했으면 아무것도 보여 주지 않는다.
+  if (me === undefined) return null;
   if (!me) {
     const returnTo = encodeURIComponent(contentPath(category, contentId));
     return (

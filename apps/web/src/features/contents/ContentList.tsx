@@ -52,6 +52,7 @@ export function ContentList({
       try {
         const next = await loadMoreContents({
           category,
+          lang: t.lang,
           q,
           status,
           regions,

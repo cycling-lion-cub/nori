@@ -51,7 +51,7 @@ export function Schedule() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchSavedContents(ids)
+    fetchSavedContents(ids, t.lang)
       .then((items) => {
         if (cancelled) return;
         setEvents(toEvents(items, t.lang));

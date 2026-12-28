@@ -1,10 +1,16 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { TextArea } from '@/components/Field';
 import { RatingInput } from '@/components/Rating';
 import { LoginLink } from '@/features/auth/LoginLink';
-import { errorMessage, type ErrorCode } from '@/lib/api-error';
+import { errorMessage, type ErrorCode, type ErrorTask } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import {
   MAX_COMMENT_LENGTH,
@@ -14,13 +20,18 @@ import {
 } from './rules';
 import * as styles from './CommentSection.css';
 
+// 저장에 실패한 까닭과 그때 하던 일(새로 쓰기, 고치기)
+export type SaveFailure = { code: ErrorCode; task: ErrorTask };
+
 type Props = {
   initial: CommentDraft;
   submitLabel: string;
   pending: boolean;
-  // 저장에 실패한 까닭. 쓰던 글은 그대로 둔다.
-  failure: ErrorCode | null;
+  // 저장에 실패했을 때. 쓰던 글은 그대로 둔다.
+  failure: SaveFailure | null;
   onSubmit: (input: CommentInput) => void;
+  // 로그인이 풀렸을 때 쓰던 글을 알린다. 로그인 화면에 다녀와도 이어 쓸 수 있게 부모가 남겨 둔다.
+  onLoggedOut: (draft: CommentDraft) => void;
   // 있으면 취소 버튼을 보여 준다(수정할 때).
   onCancel?: () => void;
 };
@@ -33,6 +44,7 @@ export function CommentForm({
   pending,
   failure,
   onSubmit,
+  onLoggedOut,
   onCancel,
 }: Props) {
   const t = useT();
@@ -42,6 +54,13 @@ export function CommentForm({
   const ratingRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const errors = submitted ? validateComment({ rating, content }) : {};
+
+  const loggedOut = failure?.code === 'UNAUTHENTICATED';
+  const keepDraft = useEffectEvent(onLoggedOut);
+  // 실패한 뒤에 더 고친 글도 남도록 바뀔 때마다 알린다.
+  useEffect(() => {
+    if (loggedOut) keepDraft({ rating, content });
+  }, [loggedOut, rating, content]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -83,8 +102,8 @@ export function CommentForm({
       />
       {failure && (
         <p className={styles.error} role="alert">
-          {t(errorMessage(failure, 'comment'))}{' '}
-          {failure === 'UNAUTHENTICATED' && (
+          {t(errorMessage(failure.code, failure.task))}{' '}
+          {loggedOut && (
             <LoginLink className={styles.inlineLink}>{t('로그인')}</LoginLink>
           )}
         </p>
