@@ -70,6 +70,7 @@ erDiagram
 | `address`, `description` | 가능  | 번역한 주소와 설명                         |
 | `visitInfo`              | 가능  | 번역한 방문 정보. 항목 이름은 원문과 같다. |
 | `sourceHash`             | 불가  | 번역할 때 쓴 한글 원문의 지문              |
+| `createdAt`, `updatedAt` | 불가  | 저장한 때, 마지막으로 고친 때              |
 
 아이템은 상세 정보를 받은 뒤 한 번에 번역한다. 그래서 줄이 있으면 영어로 보여줄 준비가 끝난 것이다.
 
@@ -106,11 +107,11 @@ erDiagram
 
 | 테이블        | 칸                                                                | 규칙                                                                                    |
 | ------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `User`        | `googleSub`(고유), `name`, `email`                                | 회원은 `googleSub`로 구분한다. 이메일은 바뀔 수 있어 고유로 하지 않는다.                |
-| `Session`     | `tokenHash`(고유), `userId`, `expiresAt`                          | 토큰의 해시만 저장한다. 로그인한 때부터 7일 동안 쓴다.                                  |
+| `User`        | `googleSub`(고유), `name`, `email`, `createdAt`, `updatedAt`      | 회원은 `googleSub`로 구분한다. 이메일은 바뀔 수 있어 고유로 하지 않는다.                |
+| `Session`     | `tokenHash`(고유), `userId`, `expiresAt`, `createdAt`             | 토큰은 원본 대신 해시로 저장한다. 로그인한 때부터 7일 동안 쓴다.                        |
 | `Comment`     | `userId`, `placeId`, `rating`, `content`, `createdAt`, `editedAt` | 회원과 아이템마다 하나다. 별점은 1~5를 DB에서 막는다. `editedAt`이 비면 고친 적이 없다. |
-| `ItemLike`    | `userId`, `placeId`                                               | 조합마다 하나다. 취소하면 줄을 지운다.                                                  |
-| `CommentLike` | `userId`, `commentId`                                             | 조합마다 하나다. 취소하면 줄을 지운다.                                                  |
+| `ItemLike`    | `userId`, `placeId`, `createdAt`                                  | 조합마다 하나다. 취소하면 줄을 지운다. `createdAt`(누른 때)으로 좋아요 목록을 정렬한다. |
+| `CommentLike` | `userId`, `commentId`, `createdAt`                                | 조합마다 하나다. 취소하면 줄을 지운다.                                                  |
 
 - 평균 별점, 댓글 수, 좋아요 수는 저장하지 않고 조회할 때 센다.
 - `placeId`가 아이템인지는 DB가 막지 않는다. API가 확인한다.

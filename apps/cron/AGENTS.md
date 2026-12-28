@@ -24,7 +24,7 @@
 
 ## 구조
 
-`scripts/`(시작점) → `sync/`(고르고 저장) → `tour-api/`, `translation/`(외부 호출). 외부 호출 폴더에서는 DB를 쓰지 않는다. `sample/`은 `scripts/seed-sample.ts`만 쓴다.
+`scripts/`(시작점) → `sync/`(고르고 저장) → `tour-api/`, `translation/`(외부 호출). 외부 호출 폴더에서는 DB를 쓰지 않는다. `sample/`의 `SampleSeedService`는 `sync/sync.module.ts`에 등록하고, 실행은 `scripts/seed-sample.ts`가 한다.
 
 명령을 더하면 `src/scripts/`, 이 폴더와 루트의 `package.json`, `turbo.json`에 함께 더한다.
 

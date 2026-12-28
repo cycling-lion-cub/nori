@@ -85,7 +85,7 @@ docker compose up -d server web      # 이미지를 빌드하고 API와 웹을 �
 
 - HTTPS. `production`에서는 로그인 쿠키에 `Secure`가 붙는다.
 - 브라우저가 API를 직접 부르게 되면 `CORS_ORIGINS`에 실제 웹 주소를 넣는다. `production`에서는 목록에 없는 주소를 막는다.
-- 인가 코드 로그인을 쓰면 `CORS_ORIGINS`에 웹 주소가 꼭 있어야 한다([AUTH](../04_development/AUTH.md#redirecturi-허용-규칙)).
+- 인가 코드 로그인을 쓰면 `CORS_ORIGINS`에 웹 주소가 꼭 있어야 한다. 코드의 기본값은 비어 있고, 없으면 로그인이 모두 거절된다([AUTH](../04_development/AUTH.md#redirecturi-허용-규칙)).
 - 상태 확인 주소로 `GET /api/health`를 쓴다.
 - 로컬용이 아닌 DB 비밀번호와, 바깥에서 DB에 접속할 수 없는 설정
 - 수집을 하루에 한 번만 시작하는 예약과 실패 알림
