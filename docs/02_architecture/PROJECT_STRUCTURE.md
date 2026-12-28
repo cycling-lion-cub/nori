@@ -105,11 +105,11 @@ docs/                         번호 폴더 문서
 
 손으로 고치지 않는다. 목록과 충돌을 푸는 방법은 [CONTRIBUTING](../08_collaboration/CONTRIBUTING.md#충돌-방지)에 있다.
 
-| 파일                              | 다시 만드는 명령                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `packages/graphql/schema.graphql` | `pnpm schema:generate`. 개발 서버(`NODE_ENV=development`)가 켜질 때도 갱신된다. |
-| `contract.json`, `contract.d.ts`  | `pnpm --filter @nori/database contract:emit`                                    |
-| `apps/web/src/gql/`               | `pnpm --filter @nori/web codegen`. API가 켜져 있어야 한다.                      |
+| 파일                              | 다시 만드는 명령                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| `packages/graphql/schema.graphql` | `pnpm schema:generate`. 개발 서버(`NODE_ENV=development`)가 켜질 때도 갱신된다.      |
+| `contract.json`, `contract.d.ts`  | `pnpm --filter @nori/database contract:emit`                                         |
+| `apps/web/src/gql/`               | `pnpm --filter @nori/web codegen`. 위 스키마 파일을 읽으므로 API를 켜지 않아도 된다. |
 
 ## 관련 문서와 출처
 

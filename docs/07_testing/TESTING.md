@@ -58,18 +58,18 @@ pnpm test                        # server와 cron의 모든 테스트
 
 `.github/workflows/ci.yml`이 PR과 `main`에 올릴 때 차례로 실행한다. 하나라도 실패하면 멈춘다.
 
-| 순서 | 명령                                                                                         | 확인하는 것                        |
-| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1    | `pnpm install --frozen-lockfile`                                                             | lockfile이 `package.json`과 맞는지 |
-| 2    | `pnpm format:check`                                                                          | 포맷. 문서도 포함한다.             |
-| 3    | `pnpm lint`                                                                                  | 린트 오류. 경고는 통과한다.        |
-| 4    | `pnpm check-types`                                                                           | 타입                               |
-| 5    | `pnpm db:test:prepare`                                                                       | 빈 DB에 마이그레이션이 적용되는지  |
-| 6    | `pnpm test`                                                                                  | `server`, `cron`의 테스트          |
-| 7    | `pnpm schema:generate`, `pnpm --filter @nori/database contract:emit`, `git diff --exit-code` | 커밋한 생성 파일이 최신인지        |
-| 8    | `pnpm build`                                                                                 | 전체 빌드                          |
+| 순서 | 명령                                                                                                                            | 확인하는 것                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1    | `pnpm install --frozen-lockfile`                                                                                                | lockfile이 `package.json`과 맞는지 |
+| 2    | `pnpm format:check`                                                                                                             | 포맷. 문서도 포함한다.             |
+| 3    | `pnpm lint`                                                                                                                     | 린트 오류. 경고는 통과한다.        |
+| 4    | `pnpm check-types`                                                                                                              | 타입                               |
+| 5    | `pnpm db:test:prepare`                                                                                                          | 빈 DB에 마이그레이션이 적용되는지  |
+| 6    | `pnpm test`                                                                                                                     | `server`, `cron`, `web`의 테스트   |
+| 7    | `pnpm schema:generate`, `pnpm --filter @nori/database contract:emit`, `pnpm --filter @nori/web codegen`, `git diff --exit-code` | 커밋한 생성 파일이 최신인지        |
+| 8    | `pnpm build`                                                                                                                    | 전체 빌드                          |
 
-CI가 보지 않는 것: 웹의 생성 타입(`apps/web/src/gql`), Docker 이미지 빌드, 화면, 문서의 링크, 브랜치와 커밋 이름.
+CI가 보지 않는 것: Docker 이미지 빌드, 화면, 문서의 링크, 브랜치와 커밋 이름.
 
 ## 검증한 것과 못 한 것
 

@@ -72,7 +72,7 @@ PR을 올리면 `.github/workflows/ci.yml`이 포맷, 린트, 타입, 테스트,
 
 - 실패하면 병합하지 않는다. GitHub에서 병합을 막는 설정은 저장소를 만든 뒤에 정한다.
 - 브랜치 이름, 커밋 형식, PR 본문은 검사하지 않는다. 사람이 확인한다.
-- 커밋한 `schema.graphql`과 Prisma 생성 파일이 원본과 다르면 실패한다. 웹의 `apps/web/src/gql/`은 검사하지 않으므로 직접 확인한다.
+- 커밋한 `schema.graphql`, Prisma 생성 파일, 웹의 `apps/web/src/gql/`이 원본과 다르면 실패한다.
 
 ## 충돌 방지
 
