@@ -4,7 +4,7 @@
 - 담당 역할: 백엔드(하경), 웹 연결(경래)
 - 최종 갱신: 2026-12-28
 - 합의 상태: 제안(D-011, D-012). 언어와 댓글 규칙은 검토 중(D-005~D-007)
-- 구현 상태: 진행 중(서버는 구현. 웹이 쓰지 않는 것은 `sort`, 여행지의 `category`, `itemFilters`, `login`, 근처 장소의 `type`, `health`)
+- 구현 상태: 진행 중(서버는 구현. 웹이 쓰지 않는 것은 [아래](#웹이-쓰지-않는-것)에 있음)
 - 검증 상태: 부분 검증(서버의 자동 테스트와, 샘플 데이터로 웹에서 부른 결과)
 
 ## 범위
@@ -70,7 +70,7 @@
 - 좌표가 없거나 한국 밖이면 `latitude`와 `longitude`가 `null`이다.
 - 댓글이 없으면 `averageRating`은 `null`이다. 반올림하지 않은 값이므로 웹에서 자릿수를 맞춘다.
 - `visitInfo`는 값이 있는 항목만 정해진 순서로 준다. 제목도 서버가 붙인다.
-- `nearbyPlaces`는 5km 안의 가까운 순 12곳이다. `types`는 고른 `type`과 상관없이 주변에 있는 종류를 모두 담으므로 탭을 만드는 데 쓴다. 아이템에 좌표가 없으면 둘 다 빈 목록이다.
+- `nearbyPlaces`는 5km 안의 가까운 순 12곳이다. `types`는 고른 `type`과 상관없이 주변에 있는 종류를 모두 담는다. 종류를 고르는 탭을 만들 때 쓸 수 있고, 지금 웹에는 그 탭이 없다. 아이템에 좌표가 없으면 둘 다 빈 목록이다.
 
 ### 좋아요
 
@@ -145,6 +145,14 @@ query ItemComments($itemId: Int!, $after: String, $language: Language) {
 ## 상태 확인
 
 `GET /api/health`가 유일한 REST 주소다. 컨테이너와 로드밸런서가 쓴다. DB를 조회할 수 있으면 200과 `{"status":"ok"}`, 아니면 503과 `{"status":"error"}`다. GraphQL의 `health`는 DB를 확인하지 않는다.
+
+## 웹이 쓰지 않는 것
+
+서버에는 있지만 지금 웹이 요청하지 않는다.
+
+- 쿼리와 뮤테이션: `itemFilters`, `health`, `login`
+- 인자: 목록의 `sort`와 하나짜리 `region`(웹은 `regions`를 쓴다), 여행지의 `category`, `nearbyPlaces`의 `type`, `recentComments`의 `limit`
+- 필드: `Item`의 `category`와 `images`(웹은 `photos`를 쓴다), `NearbyPlaces`의 `types`, 댓글의 `updatedAt`
 
 ## 검증 기준
 

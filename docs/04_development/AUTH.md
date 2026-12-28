@@ -54,7 +54,7 @@
 
 ## 환경 변수
 
-이름과 기본값의 정본은 [ENVIRONMENT](../06_infrastructure/ENVIRONMENT.md)다. 셋 다 없어도 서버는 켜진다. `GOOGLE_CLIENT_SECRET`은 `server`에만 둔다. `GOOGLE_CLIENT_ID`는 웹에도 따로 넣는다.
+이름과 기본값의 정본은 [ENVIRONMENT](../06_infrastructure/ENVIRONMENT.md)다. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CORS_ORIGINS`가 모두 없어도 서버는 켜진다. `GOOGLE_CLIENT_SECRET`은 `server`에만 둔다. `GOOGLE_CLIENT_ID`는 웹에도 따로 넣는다.
 
 ## 에러
 
