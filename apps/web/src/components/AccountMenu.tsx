@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, useTransition } from 'react';
-import { logout } from '@/features/auth/actions';
+import { useEffect, useRef, useState } from 'react';
 import { LoginLink } from '@/features/auth/LoginLink';
 import { firstLetter } from '@/features/auth/rules';
+import { useLogout } from '@/features/auth/use-logout';
 import { useT } from '@/lib/i18n/client';
 import { buttonSecondary } from './ui.css';
 import { UserIcon } from './icons';
@@ -17,7 +17,6 @@ export type AccountMe = { displayName: string };
 export function AccountMenu({ me }: { me: AccountMe | null }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // 바깥을 누르거나 Esc를 누르면 닫는다.
@@ -41,11 +40,7 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
     setOpen(false);
   };
 
-  const onLogout = () =>
-    startTransition(async () => {
-      await logout();
-      close();
-    });
+  const { logout, pending } = useLogout(close);
 
   if (!me) {
     return (
@@ -88,7 +83,7 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
                 <button
                   type="button"
                   className={buttonSecondary}
-                  onClick={onLogout}
+                  onClick={logout}
                   disabled={pending}
                 >
                   {t('로그아웃')}
