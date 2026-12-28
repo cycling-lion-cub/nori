@@ -1,10 +1,11 @@
 import type { ContentSummary } from '@/interfaces/content';
 import { createT, type Lang } from '@/lib/i18n/core';
 
-// 목록 카드의 한 줄 소개(영어는 lib/i18n/en.ts). 원본 설명이 길고 없는 행사도 있어 현재 목록(진행 중·예정) 행사에 맞춰 직접 썼다.
-// 번호는 옛 DB의 것이라 지금 API의 ID(TourAPI 콘텐츠 ID)와 맞지 않는다. 번호를 옮기면 다시 쓰인다.
-// 여기에 없는 행사·여행지는 설명의 앞부분을, 설명도 없으면 "An event(place) in 지역" 형태를 보여 준다.
-const SUMMARIES: Record<number, string> = {
+// 변환표(경래 DB id → TourAPI contentid)가 오면 다시 연결한다.
+// 아래 번호는 경래 DB의 것이라 지금 API의 ID(TourAPI contentid)와 다르다. 그대로 찾으면 엉뚱한 행사의
+// 소개가 나올 수 있어 listSummary에서 쓰지 않는다.
+// 원본 설명이 길고 없는 행사도 있어 직접 쓴 목록 카드의 한 줄 소개(영어는 lib/i18n/en.ts).
+export const EVENT_SUMMARIES: Record<number, string> = {
   16138: '색으로 가득한 생생한 라이브 페인팅 공연.',
   15582: '광안리 해변의 드론·레이저 라이트 쇼.',
   15607: '인사동에서 열리는 국악 공연.',
@@ -68,19 +69,14 @@ const SUMMARIES: Record<number, string> = {
   16361: '애니메이션·게임·웹툰 콘텐츠 박람회.',
 };
 
+// 목록 카드의 한 줄 소개. 설명의 앞부분을, 설명이 없으면 "An event(place) in 지역" 형태를 보여 준다.
 export function listSummary(
-  {
-    id,
-    category,
-    summary,
-  }: Pick<ContentSummary, 'id' | 'category' | 'summary'>,
+  { category, summary }: Pick<ContentSummary, 'category' | 'summary'>,
   // 화면 언어로 고른 지역 이름
   region: string | null,
   lang: Lang,
 ): string | null {
   const t = createT(lang);
-  const written = category === 'EVENT' ? SUMMARIES[id] : undefined;
-  if (written) return t(written);
   if (summary) return summary;
   if (!region) return null;
   if (category === 'FOOD') return t('{region}의 맛집.', { region });
