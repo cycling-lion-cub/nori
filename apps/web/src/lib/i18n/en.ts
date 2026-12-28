@@ -17,6 +17,8 @@ export const EN: Record<string, string> = {
   계정: 'Account',
   마이페이지: 'My page',
   로그아웃: 'Log out',
+  '로그아웃하지 못했습니다. 다시 시도해 주세요.':
+    'Couldn’t log out. Please try again.',
   '이미지 없음': 'No image',
   '자세히 보기': 'View details',
   '문제가 발생했습니다': 'Something went wrong',

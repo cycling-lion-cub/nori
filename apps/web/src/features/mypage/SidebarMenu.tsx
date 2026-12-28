@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
 import { FEATURES } from '@/constants/features';
-import { logout } from '@/features/auth/actions';
+import { useLogout } from '@/features/auth/use-logout';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './MyPage.css';
 
@@ -23,7 +22,7 @@ export function SidebarMenu({
 }) {
   const t = useT();
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { logout, pending } = useLogout(() => router.replace('/'));
 
   return (
     <>
@@ -69,12 +68,7 @@ export function SidebarMenu({
           type="button"
           className={styles.sideRow}
           disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              await logout();
-              router.replace('/');
-            })
-          }
+          onClick={logout}
         >
           {t('로그아웃')}
         </button>
