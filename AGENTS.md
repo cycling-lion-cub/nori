@@ -11,23 +11,25 @@ Nori는 외국인에게 한국의 축제와 여행지를 안내하는 웹 서비
 
 ## 먼저 읽을 문서
 
-| 문서                                                                   | 읽는 때                          |
-| ---------------------------------------------------------------------- | -------------------------------- |
-| [용어집](docs/01_planning/GLOSSARY.md)                                 | 항상. `Place`와 `Item`이 다르다. |
-| [결정 기록](docs/08_collaboration/DECISIONS.md)                        | 항상. 정한 것과 정하지 않은 것   |
-| [MVP](docs/01_planning/MVP.md)                                         | 할 일과 범위를 확인할 때         |
-| [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md)                 | 새 파일을 만들 때                |
-| [DB 계약](docs/03_data/DATABASE.md)                                    | 테이블을 쓰거나 바꿀 때          |
-| [수집](docs/03_data/INGESTION.md), [번역](docs/03_data/TRANSLATION.md) | `apps/cron`을 고칠 때            |
-| [DESIGN](DESIGN.md)                                                    | 화면을 고칠 때                   |
-| [테스트](docs/07_testing/TESTING.md)                                   | 테스트를 쓰거나 실행할 때        |
+| 문서                                                                                 | 읽는 때                          |
+| ------------------------------------------------------------------------------------ | -------------------------------- |
+| [용어집](docs/01_planning/GLOSSARY.md)                                               | 항상. `Place`와 `Item`이 다르다. |
+| [결정 기록](docs/08_collaboration/DECISIONS.md)                                      | 항상. 정한 것과 정하지 않은 것   |
+| [MVP](docs/01_planning/MVP.md)                                                       | 할 일과 범위를 확인할 때         |
+| [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md)                               | 새 파일을 만들 때                |
+| [DB 계약](docs/03_data/DATABASE.md)                                                  | 테이블을 쓰거나 바꿀 때          |
+| [API 계약](docs/04_development/API_CONTRACT.md)                                      | API를 바꾸거나 웹에서 부를 때    |
+| [서버 작성법](docs/04_development/BACKEND.md), [로그인](docs/04_development/AUTH.md) | `apps/server`를 고칠 때          |
+| [수집](docs/03_data/INGESTION.md), [번역](docs/03_data/TRANSLATION.md)               | `apps/cron`을 고칠 때            |
+| [DESIGN](DESIGN.md)                                                                  | 화면을 고칠 때                   |
+| [테스트](docs/07_testing/TESTING.md)                                                 | 테스트를 쓰거나 실행할 때        |
 
 나머지는 [문서 목차](docs/README.md)에서 찾는다. 필요한 문서만 읽는다.
 
 폴더에 `AGENTS.md`가 있으면 그 폴더에서 일하기 전에 읽는다.
 
-- [apps/cron](apps/cron/AGENTS.md), [packages/database](packages/database/AGENTS.md)
-- `apps/web/AGENTS.md`(작성 예정), `apps/server/AGENTS.md`(작성 예정)
+- [apps/server](apps/server/AGENTS.md), [apps/cron](apps/cron/AGENTS.md), [packages/database](packages/database/AGENTS.md)
+- `apps/web/AGENTS.md`(작성 예정)
 
 ## 영역별 기준
 
@@ -52,7 +54,7 @@ apps/web ────▶ packages/graphql (개발용)
 - 앱끼리는 import하지 않는다. 패키지는 앱을 import하지 않는다.
 - 웹은 GraphQL로만 데이터를 받는다. DB와 TourAPI에 직접 접속하지 않는다.
 - TourAPI와 Gemini는 `apps/cron`만 부른다. `tour-api/`와 `translation/` 밖에서는 부르지 않는다.
-- API는 GraphQL로 만든다. 데이터를 주는 REST 주소를 더하지 않는다.
+- API는 GraphQL로 만든다. 데이터를 주는 REST 주소를 더하지 않는다. REST는 상태 확인(`GET /api/health`)뿐이다.
 
 새 코드를 둘 자리는 [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md#새-코드를-두는-곳)에서 확인한다.
 
@@ -110,7 +112,7 @@ pnpm build
 - `.env`의 내용을 출력하지 않는다. 새 변수는 `.env.example`에 이름만 더한다.
 - 생성 파일을 손으로 고치지 않는다. 목록은 [폴더 구조](docs/02_architecture/PROJECT_STRUCTURE.md#생성-파일)에 있다.
 - `main`에 있는 마이그레이션을 고치지 않는다.
-- 데이터가 든 DB를 지우고 새로 만들지 않는다.
+- 데이터가 든 DB를 지우고 새로 만들지 않는다. 화면에 데이터가 필요하면 `pnpm db:seed`를 쓴다.
 - 테스트에서 실제 TourAPI, Gemini, Google을 부르지 않는다.
 - **코드 이동, 버전 올리기, 기능 변경을 한 PR에 섞지 않는다.** 깨졌을 때 원인을 찾을 수 없다.
 - `prisma`와 `@prisma/orm-*`의 버전을 맞추려고 하나만 올리지 않는다([ADR 0002](docs/08_collaboration/adr/0002_PRISMA_RC_VERSION_PIN.md)).

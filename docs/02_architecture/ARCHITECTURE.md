@@ -61,11 +61,11 @@ flowchart LR
 
 장소와 관계없는 날씨만 Next.js 서버가 Open-Meteo에서 바로 받는다.
 
-**지금은 이어지지 않았다.** `web`은 경래의 API를, `server`는 하경의 API를 기준으로 만들어 쿼리와 필드가 다르다. 맞춘 계약은 `docs/04_development/API_CONTRACT.md`(작성 예정)에 적는다.
+**지금은 이어지지 않았다.** `web`은 경래의 API를, `server`는 하경의 API를 기준으로 만들어 쿼리와 필드가 다르다. 웹에 필요한 언어, 지역별 개수, 최근 댓글 등은 `server`에 더했고 `web`을 맞추는 일이 남았다. 서버의 약속은 [API_CONTRACT](../04_development/API_CONTRACT.md)에 있다.
 
 ### 로그인
 
-Google로 신원을 확인하고 7일짜리 DB 세션으로 로그인을 유지하기로 제안했다([ADR 0003](../08_collaboration/adr/0003_SESSION_LOGIN.md)). `server`는 이 방식이고 `web`은 아직 원 레포의 토큰 방식이다. 자세한 흐름은 `docs/04_development/AUTH.md`(작성 예정)에서 다룬다.
+Google로 신원을 확인하고 7일짜리 DB 세션으로 로그인을 유지하기로 제안했다([ADR 0003](../08_collaboration/adr/0003_SESSION_LOGIN.md)). `server`는 이 방식이고 `web`은 아직 원 레포의 토큰 방식이다. 서버 쪽 규칙은 [AUTH](../04_development/AUTH.md)에 있다.
 
 ## 구조를 이렇게 정한 이유
 
@@ -87,7 +87,7 @@ Google로 신원을 확인하고 7일짜리 DB 세션으로 로그인을 유지�
 
 ## 남은 작업 및 제약
 
-- 웹과 API의 계약을 맞춘다.
+- `web`을 `server`의 계약에 맞춘다.
 - `cron`을 매일 실행할 방법을 정한다.
 - 웹이 `packages/graphql`의 스키마 파일을 읽게 한다. 지금 `apps/web/codegen.ts`는 켜져 있는 API에 묻는다.
 

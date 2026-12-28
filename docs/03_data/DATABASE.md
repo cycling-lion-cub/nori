@@ -10,7 +10,7 @@
 ## 범위
 
 - 다루는 것: `server`와 `cron`이 함께 쓰는 PostgreSQL의 테이블
-- 다루지 않는 것: 언제 채우는지는 [INGESTION](INGESTION.md)과 [TRANSLATION](TRANSLATION.md), API의 필드는 `docs/04_development/API_CONTRACT.md`(작성 예정)
+- 다루지 않는 것: 언제 채우는지는 [INGESTION](INGESTION.md)과 [TRANSLATION](TRANSLATION.md), API의 필드는 [API_CONTRACT](../04_development/API_CONTRACT.md)
 
 정본 파일은 `packages/database/src/prisma/contract.prisma`다. 칸의 자료형과 기본값이 이 문서와 다르면 파일이 맞다.
 
@@ -36,7 +36,7 @@ erDiagram
 
 ### `Place`
 
-장소 한 곳이 한 줄이다. `id`는 TourAPI 콘텐츠 ID를 그대로 쓴다.
+장소 한 곳이 한 줄이다. `id`는 TourAPI 콘텐츠 ID를 그대로 쓴다. 990000001~999999999는 [샘플 데이터](INGESTION.md#샘플-데이터)의 번호다.
 
 | 칸                                    | 빈 값 | 내용                                                                                                       |
 | ------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
