@@ -44,8 +44,15 @@ export async function GET(request: NextRequest) {
   // 사용자가 동의 화면에서 취소한 경우는 오류 표시 없이 돌려보낸다.
   if (params.get('error')) return done(returnTo);
 
+  // 까닭만 남긴다. 인가 코드와 state 값은 남기지 않는다.
   const code = params.get('code');
   if (!stored || !code || params.get('state') !== stored.state) {
+    const reason = !stored
+      ? '저장된 state 없음'
+      : !code
+        ? '인가 코드 없음'
+        : 'state 불일치';
+    console.error(`Google 로그인 실패: ${reason}`);
     return done(loginPageUrl(returnTo, 'failed'));
   }
 

@@ -9,6 +9,7 @@ export function GET(request: NextRequest) {
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
+    console.error('Google 로그인 실패: GOOGLE_CLIENT_ID 없음');
     return NextResponse.redirect(
       new URL(loginPageUrl(returnTo, 'unavailable'), origin),
     );

@@ -141,9 +141,10 @@ async function ListContent({ category, basePath, searchParams }: Props) {
     </li>
   ));
 
+  const total = page.totalCount.toLocaleString('en-US');
   const summaryText = q
-    ? t('“{q}” 결과 {n}건', { q, n: page.totalCount })
-    : t('결과 {n}건', { n: page.totalCount });
+    ? t('“{q}” 결과 {n}건', { q, n: total })
+    : t('결과 {n}건', { n: total });
 
   return (
     <>

@@ -38,7 +38,6 @@ type Documents = {
     "\n  query OngoingFestivalSpots(\n    $language: Language!\n    $page: Int!\n    $pageSize: Int!\n  ) {\n    festivals(\n      language: $language\n      status: ONGOING\n      page: $page\n      pageSize: $pageSize\n    ) {\n      totalPages\n      items {\n        id\n        name\n        regionCode\n        latitude\n        longitude\n      }\n    }\n  }\n": typeof types.OngoingFestivalSpotsDocument,
     "\n  query FestivalIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    festivals(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n": typeof types.FestivalIdsDocument,
     "\n  query AttractionIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    attractions(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n": typeof types.AttractionIdsDocument,
-    "\n  query Health {\n    health\n  }\n": typeof types.HealthDocument,
 };
 const documents: Documents = {
     "\n  query Me {\n    me {\n      id\n      name\n    }\n  }\n": types.MeDocument,
@@ -65,7 +64,6 @@ const documents: Documents = {
     "\n  query OngoingFestivalSpots(\n    $language: Language!\n    $page: Int!\n    $pageSize: Int!\n  ) {\n    festivals(\n      language: $language\n      status: ONGOING\n      page: $page\n      pageSize: $pageSize\n    ) {\n      totalPages\n      items {\n        id\n        name\n        regionCode\n        latitude\n        longitude\n      }\n    }\n  }\n": types.OngoingFestivalSpotsDocument,
     "\n  query FestivalIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    festivals(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n": types.FestivalIdsDocument,
     "\n  query AttractionIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    attractions(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n": types.AttractionIdsDocument,
-    "\n  query Health {\n    health\n  }\n": types.HealthDocument,
 };
 
 /**
@@ -178,10 +176,6 @@ export function graphql(source: "\n  query FestivalIds($language: Language!, $pa
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query AttractionIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    attractions(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  query AttractionIds($language: Language!, $page: Int!, $pageSize: Int!) {\n    attractions(language: $language, page: $page, pageSize: $pageSize) {\n      totalPages\n      items {\n        id\n      }\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Health {\n    health\n  }\n"): (typeof documents)["\n  query Health {\n    health\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
