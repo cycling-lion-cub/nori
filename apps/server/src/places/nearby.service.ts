@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { db } from '#prisma/db.js';
+import { koreanDate } from '../common/korean-date.js';
+import { Language } from '../common/language.js';
 import { ItemsService } from './items.service.js';
 import { type NearbyPlaces, NearbyPlaceType } from './nearby.model.js';
+import { TRANSLATION_LANGUAGE } from './visible-item.js';
 
-const LANGUAGE = 'en';
 const RADIUS_METERS = 5000;
 const MAX_PLACES = 12;
 const EARTH_RADIUS_METERS = 6_371_000;
@@ -20,13 +22,19 @@ export class NearbyService {
   async listNearbyPlaces(
     itemId: number,
     type?: NearbyPlaceType | null,
+    language?: Language | null,
   ): Promise<NearbyPlaces> {
-    const { latitude, longitude } = await this.itemsService.getItem(itemId);
+    const { latitude, longitude } = await this.itemsService.getItem(
+      itemId,
+      koreanDate(),
+      undefined,
+      language,
+    );
     if (latitude === null || longitude === null) {
       return { types: [], places: [] };
     }
 
-    const rows = await findClosestByType(itemId, latitude, longitude);
+    const rows = await findClosestByType(itemId, latitude, longitude, language);
     const places = type ? rows.filter((row) => row.type === type) : rows;
     return {
       types: Object.values(NearbyPlaceType).filter((nearbyType) =>
@@ -43,7 +51,9 @@ async function findClosestByType(
   itemId: number,
   latitude: number,
   longitude: number,
+  language?: Language | null,
 ) {
+  const isKorean = language === Language.KO;
   // 거리를 모두 계산하지 않게 인덱스가 있는 위도와 경도로 먼저 좁힌다.
   const latitudeRange = RADIUS_METERS / METERS_PER_DEGREE;
   const longitudeRange = latitudeRange / Math.cos((latitude * Math.PI) / 180);
@@ -51,10 +61,12 @@ async function findClosestByType(
   const rows = await db.query(
     db.raw.sql`
       WITH nearby AS (
-        SELECT p.*, t."name", d.distance
+        SELECT p.*, d.distance,
+          CASE WHEN ${isKorean}::boolean THEN p."nameKo" ELSE t."name" END
+            AS "name"
         FROM "Place" p
-        JOIN "PlaceTranslation" t
-          ON t."placeId" = p."id" AND t."language" = ${LANGUAGE}
+        LEFT JOIN "PlaceTranslation" t
+          ON t."placeId" = p."id" AND t."language" = ${TRANSLATION_LANGUAGE}
         CROSS JOIN LATERAL (
           SELECT 2 * ${EARTH_RADIUS_METERS}::float8 * asin(sqrt(
             sin(radians(p."latitude" - ${latitude}::float8) / 2) ^ 2
@@ -68,6 +80,7 @@ async function findClosestByType(
             AND ${longitude + longitudeRange}::float8
           AND p."type" NOT IN ('FESTIVAL', 'TRAVEL_COURSE')
           AND NOT p."isHidden"
+          AND (${isKorean}::boolean OR t."id" IS NOT NULL)
           AND p."id" <> ${itemId}
           AND d.distance <= ${RADIUS_METERS}::float8
       ), ranked AS (

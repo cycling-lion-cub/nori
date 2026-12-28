@@ -2,10 +2,12 @@ import { Inject, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { corsOrigins } from '#config';
 import { LoginGuard, LoginUser } from '#guards';
 import { parseArgs } from '../common/parse-args.js';
 import { User } from '../users/user.model.js';
 import { UsersService } from '../users/users.service.js';
+import { GoogleCodeService } from './google-code.service.js';
 import { GoogleTokenService } from './google-token.service.js';
 import {
   clearSessionCookie,
@@ -15,8 +17,19 @@ import {
 import { SessionService } from './session.service.js';
 
 const MAX_NAME_LENGTH = 30;
+const GOOGLE_CALLBACK_PATH = '/auth/google/callback';
 
 const loginArgsSchema = z.object({ idToken: z.string().min(1) });
+
+const loginWithGoogleCodeArgsSchema = z.object({
+  code: z.string().min(1),
+  // 우리 웹의 주소로 받은 코드만 쓴다.
+  redirectUri: z
+    .string()
+    .refine((uri) =>
+      corsOrigins.some((origin) => uri === `${origin}${GOOGLE_CALLBACK_PATH}`),
+    ),
+});
 
 const updateMyNameArgsSchema = z.object({
   name: z
@@ -33,6 +46,8 @@ export class AuthResolver {
   constructor(
     @Inject(GoogleTokenService)
     private readonly googleToken: GoogleTokenService,
+    @Inject(GoogleCodeService)
+    private readonly googleCode: GoogleCodeService,
     @Inject(UsersService) private readonly usersService: UsersService,
     @Inject(SessionService) private readonly sessionService: SessionService,
   ) {}
@@ -52,10 +67,29 @@ export class AuthResolver {
     @Context('res') res: Response,
   ): Promise<User> {
     const args = parseArgs(loginArgsSchema, { idToken });
-    const profile = await this.googleToken.verify(args.idToken);
-    const user = await this.usersService.saveGoogleUser(profile);
-    setSessionCookie(res, await this.sessionService.create(user.id));
-    return user;
+    return this.startSession(args.idToken, res);
+  }
+
+  @Mutation(() => User, {
+    description:
+      'Google 동의 화면에서 받은 인가 코드로 로그인한다. 결과는 login과 같다.',
+  })
+  async loginWithGoogleCode(
+    @Args('code', { type: () => String, description: 'Google 인가 코드' })
+    code: string,
+    @Args('redirectUri', {
+      type: () => String,
+      description: `동의 화면에 보낸 redirect_uri. CORS_ORIGINS에 있는 출처 뒤에 ${GOOGLE_CALLBACK_PATH}를 붙인 주소`,
+    })
+    redirectUri: string,
+    @Context('res') res: Response,
+  ): Promise<User> {
+    const args = parseArgs(loginWithGoogleCodeArgsSchema, {
+      code,
+      redirectUri,
+    });
+    const idToken = await this.googleCode.exchange(args.code, args.redirectUri);
+    return this.startSession(idToken, res);
   }
 
   @Mutation(() => Boolean, {
@@ -97,5 +131,12 @@ export class AuthResolver {
     await this.usersService.delete(user.id);
     clearSessionCookie(res);
     return true;
+  }
+
+  private async startSession(idToken: string, res: Response): Promise<User> {
+    const profile = await this.googleToken.verify(idToken);
+    const user = await this.usersService.saveGoogleUser(profile);
+    setSessionCookie(res, await this.sessionService.create(user.id));
+    return user;
   }
 }

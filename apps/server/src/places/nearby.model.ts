@@ -26,7 +26,7 @@ export class NearbyPlace {
   @Field(() => NearbyPlaceType)
   type: NearbyPlaceType;
 
-  @Field(() => String, { description: '영어 이름' })
+  @Field(() => String, { description: '고른 언어의 이름' })
   name: string;
 
   @Field(() => String, { description: '한글 이름' })

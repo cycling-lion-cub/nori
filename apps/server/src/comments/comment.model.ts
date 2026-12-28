@@ -1,5 +1,6 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Likes } from '../common/likes.model.js';
+import { ItemType } from '../places/item.model.js';
 
 @ObjectType()
 export class Comment extends Likes {
@@ -41,4 +42,40 @@ export class CommentPage {
     description: '다음 댓글을 받을 때 after로 보낼 값. 더 없으면 null',
   })
   nextCursor: string | null;
+}
+
+@ObjectType({ description: '댓글을 쓴 아이템. 상세로 가는 링크에 쓴다.' })
+export class CommentItem {
+  @Field(() => Int)
+  id: number;
+
+  @Field(() => ItemType)
+  type: ItemType;
+
+  @Field(() => String, { description: '고른 언어의 이름' })
+  name: string;
+
+  @Field(() => String, { description: '한글 이름' })
+  nameKo: string;
+}
+
+@ObjectType()
+export class CommentWithItem extends Comment {
+  @Field(() => CommentItem)
+  item: CommentItem;
+}
+
+@ObjectType()
+export class MyCommentPage {
+  @Field(() => [CommentWithItem], { description: '최신순' })
+  comments: CommentWithItem[];
+
+  @Field(() => String, {
+    nullable: true,
+    description: '다음 댓글을 받을 때 after로 보낼 값. 더 없으면 null',
+  })
+  nextCursor: string | null;
+
+  @Field(() => Int, { description: '전체 건수' })
+  totalCount: number;
 }

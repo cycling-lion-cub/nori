@@ -1,5 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { Args, Int, Query, Resolver } from '@nestjs/graphql';
+import { Language, LANGUAGE_OPTIONS } from '../common/language.js';
 import { NearbyPlaces, NearbyPlaceType } from './nearby.model.js';
 import { NearbyService } from './nearby.service.js';
 
@@ -18,7 +19,9 @@ export class NearbyResolver {
       description: '넣지 않으면 전체',
     })
     type?: NearbyPlaceType | null,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
   ): Promise<NearbyPlaces> {
-    return this.nearbyService.listNearbyPlaces(itemId, type);
+    return this.nearbyService.listNearbyPlaces(itemId, type, language);
   }
 }

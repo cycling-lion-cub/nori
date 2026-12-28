@@ -1,26 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { and, or } from '@nori/database';
 import { db } from '#prisma/db.js';
 import { AppError } from '#errors';
 import type { Likes } from '../common/likes.model.js';
 import { datesBetween, koreanDate } from '../common/korean-date.js';
+import { Language } from '../common/language.js';
 import type { FestivalCalendarArgs } from './calendar-args.js';
 import { koreanCoordinates } from './coordinates.js';
 import type { FestivalCalendar } from './festival-calendar.model.js';
 import { FestivalStatus, festivalStatus } from './festival-status.js';
-import { categoryLabel, regionLabel } from './item-labels.js';
-import { type Item, type ItemPage, ItemType } from './item.model.js';
+import { categoryLabel, itemFilters, regionLabel } from './item-labels.js';
 import {
+  type Item,
+  type ItemPage,
+  type ItemPhoto,
+  ItemType,
+} from './item.model.js';
+import {
+  type AttractionRegionCountsArgs,
   type AttractionsArgs,
   AttractionSort,
+  type FestivalRegionCountsArgs,
   type FestivalsArgs,
   FestivalSort,
   type LikedItemsArgs,
 } from './list-args.js';
 import type { PageArgs } from './page-args.js';
+import type { RegionCount } from './region-count.model.js';
+import { isVisible, TRANSLATION_LANGUAGE } from './visible-item.js';
 import { toVisitInfo } from './visit-info.js';
-
-const LANGUAGE = 'en';
 
 @Injectable()
 export class ItemsService {
@@ -30,30 +37,33 @@ export class ItemsService {
     today = koreanDate(),
     userId?: number,
   ): Promise<ItemPage> {
-    const { search, region, status, from, to, sort } = args;
-    let festivals = whereStatus(
-      visibleItems([ItemType.FESTIVAL], search),
-      status,
-      today,
-    );
-    if (region) festivals = festivals.where({ regionCode: region });
+    const { status, sort, language } = args;
+    const festivals = whereRegion(findFestivals(args, today), args);
     return findPage(
-      sortFestivals(wherePeriod(festivals, from, to), sort, status, today),
+      sortFestivals(festivals, sort, status, today, language),
       args,
       today,
       userId,
     );
   }
 
+  // 지역마다 센 수는 listFestivals에 그 지역을 넣은 건수와 같다.
+  countFestivalsByRegion(
+    args: FestivalRegionCountsArgs,
+    today = koreanDate(),
+  ): Promise<RegionCount[]> {
+    return countByRegion(findFestivals(args, today), args.language);
+  }
+
   // 날짜마다 센 수는 listFestivals에 from과 to를 그날로 넣은 건수와 같다.
   async getFestivalCalendar(
-    { month }: FestivalCalendarArgs,
+    { month, language }: FestivalCalendarArgs,
     today = koreanDate(),
   ): Promise<FestivalCalendar> {
     const firstDate = `${month}-01`;
     const from = firstDate < today ? today : firstDate;
     const to = lastDateOf(month);
-    const festivals = visibleItems([ItemType.FESTIVAL]);
+    const festivals = visibleItems([ItemType.FESTIVAL], language);
     const [rows, { ongoingCount }] = await Promise.all([
       wherePeriod(festivals, from, to).select('startDate', 'endDate').all(),
       whereStatus(festivals, FestivalStatus.ONGOING, today).aggregate(
@@ -78,18 +88,23 @@ export class ItemsService {
     today = koreanDate(),
     userId?: number,
   ): Promise<ItemPage> {
-    const { search, region, category, sort } = args;
-    let attractions = visibleItems([ItemType.ATTRACTION], search);
-    if (region) attractions = attractions.where({ regionCode: region });
-    if (category) attractions = attractions.where({ category1: category });
+    const { sort, language } = args;
+    const attractions = whereRegion(findAttractions(args), args);
     const sorted =
       sort === AttractionSort.NAME
-        ? sortByName(attractions)
+        ? sortByName(attractions, language)
         : attractions.orderBy([
             (place) => place.sourceModifiedAt.desc(),
             (place) => place.id.asc(),
           ]);
     return findPage(sorted, args, today, userId);
+  }
+
+  // 지역마다 센 수는 listAttractions에 그 지역을 넣은 건수와 같다.
+  countAttractionsByRegion(
+    args: AttractionRegionCountsArgs,
+  ): Promise<RegionCount[]> {
+    return countByRegion(findAttractions(args), args.language);
   }
 
   // 회원이 좋아요를 누른 아이템. 끝난 축제도 넣는다.
@@ -98,7 +113,7 @@ export class ItemsService {
     args: LikedItemsArgs,
     today = koreanDate(),
   ): Promise<ItemPage> {
-    const liked = visibleItems([args.type]).where((place) =>
+    const liked = visibleItems([args.type], args.language).where((place) =>
       place.likes.some((like) => like.userId.eq(userId)),
     );
     return findPage(sortByLikedAt(liked, userId), args, today, userId);
@@ -109,13 +124,36 @@ export class ItemsService {
     id: number,
     today = koreanDate(),
     userId?: number,
+    language?: Language | null,
   ): Promise<Item> {
     const row = await selectItem(
-      visibleItems([ItemType.FESTIVAL, ItemType.ATTRACTION]).where({ id }),
+      visibleItems([ItemType.FESTIVAL, ItemType.ATTRACTION], language).where({
+        id,
+      }),
       userId,
     ).first();
     if (!row) throw new AppError('NOT_FOUND');
-    return toItem(row, today);
+    return toItem(row, today, language);
+  }
+
+  // 대표 사진을 맨 앞에 놓고 추가 사진을 순서대로 잇는다. 같은 사진은 한 번만 넣는다.
+  async listPhotos(itemId: number): Promise<ItemPhoto[]> {
+    const place = await db.orm.public.Place.where({ id: itemId })
+      .select('imageUrl', 'imageCopyright')
+      .include('images', (images) =>
+        images
+          .select('url', 'copyright')
+          .orderBy((image) => image.sortOrder.asc()),
+      )
+      .first();
+    if (!place) return [];
+    const { imageUrl, imageCopyright, images } = place;
+    const extra = images
+      .filter(({ url }) => url !== imageUrl)
+      .map(({ url, copyright }) => ({ url, copyright }));
+    return imageUrl
+      ? [{ url: imageUrl, copyright: imageCopyright }, ...extra]
+      : extra;
   }
 
   // 시작하지 않은 축제에도 누를 수 있다.
@@ -123,9 +161,10 @@ export class ItemsService {
     userId: number,
     itemId: number,
     liked: boolean,
+    language?: Language | null,
   ): Promise<Likes> {
     // 아이템이 없으면 getItem이 NOT_FOUND를 던진다.
-    await this.getItem(itemId);
+    await this.getItem(itemId, koreanDate(), userId, language);
     const like = { userId, placeId: itemId };
     if (liked) {
       // 이미 눌렀으면 처음 누른 때를 그대로 둔다.
@@ -140,6 +179,7 @@ export class ItemsService {
       itemId,
       koreanDate(),
       userId,
+      language,
     );
     return { likeCount, isLiked };
   }
@@ -150,32 +190,61 @@ type ItemRow = NonNullable<
   Awaited<ReturnType<ReturnType<typeof selectItem>['first']>>
 >;
 
-// 영어 번역이 있으면 보여줄 준비가 끝난 아이템이다.
 // 검색어가 있으면 띄어쓰기로 나눈 모든 단어가 이름이나 주소에 들어 있는 것만 남긴다.
-function visibleItems(types: ItemType[], search?: string | null) {
+function visibleItems(
+  types: ItemType[],
+  language?: Language | null,
+  search?: string | null,
+) {
   const patterns = (search?.split(/\s+/) ?? [])
     .filter(Boolean)
     .map(containsPattern);
-  return (
-    db.orm.public.Place.where({ isHidden: false })
-      .where((place) => place.type.in(types))
-      // 단어마다 번역을 따로 찾으면 단어가 많을 때 느려서 한 번에 확인한다.
-      .where((place) =>
-        place.translations.some((translation) =>
-          and(
-            translation.language.eq(LANGUAGE),
-            ...patterns.map((pattern) =>
-              or(
-                place.nameKo.ilike(pattern),
-                place.addressKo.ilike(pattern),
-                translation.name.ilike(pattern),
-                translation.address.ilike(pattern),
-              ),
-            ),
-          ),
-        ),
-      )
+  return db.orm.public.Place.where((place) => place.type.in(types)).where(
+    (place) => isVisible(place, language, patterns),
   );
+}
+
+// 목록과 지역별 개수가 함께 쓰는, 지역을 뺀 축제의 조건
+function findFestivals(args: FestivalRegionCountsArgs, today: string): Places {
+  const { search, status, from, to, language } = args;
+  const festivals = visibleItems([ItemType.FESTIVAL], language, search);
+  return wherePeriod(whereStatus(festivals, status, today), from, to);
+}
+
+// 목록과 지역별 개수가 함께 쓰는, 지역을 뺀 관광지의 조건
+function findAttractions(args: AttractionRegionCountsArgs): Places {
+  const { search, category, language } = args;
+  const attractions = visibleItems([ItemType.ATTRACTION], language, search);
+  return category ? attractions.where({ category1: category }) : attractions;
+}
+
+function whereRegion(
+  places: Places,
+  { region, regions }: Pick<FestivalsArgs, 'region' | 'regions'>,
+): Places {
+  let result = places;
+  if (region) result = result.where({ regionCode: region });
+  if (regions?.length) {
+    result = result.where((place) => place.regionCode.in(regions));
+  }
+  return result;
+}
+
+// 필터에서 고를 시·도를 모두 같은 순서로 돌려준다.
+async function countByRegion(
+  places: Places,
+  language?: Language | null,
+): Promise<RegionCount[]> {
+  const rows = await places
+    .groupBy('regionCode')
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
+  const counts = new Map(
+    rows.map(({ regionCode, count }) => [regionCode, count]),
+  );
+  return itemFilters(language).regions.map((region) => ({
+    ...region,
+    count: counts.get(region.code) ?? 0,
+  }));
 }
 
 // LIKE에서 특별한 뜻이 있는 기호를 글자 그대로 찾게 한다.
@@ -227,8 +296,9 @@ function sortFestivals(
   sort: FestivalSort | null | undefined,
   status: FestivalStatus | null | undefined,
   today: string,
+  language?: Language | null,
 ) {
-  if (sort === FestivalSort.NAME) return sortByName(festivals);
+  if (sort === FestivalSort.NAME) return sortByName(festivals, language);
   // 종료된 축제는 최근에 끝난 것부터 보여준다.
   if (status === FestivalStatus.ENDED) {
     return festivals.orderBy([
@@ -257,10 +327,16 @@ function sortFestivals(
 }
 
 // Prisma는 여러 줄이 연결된 표의 칸으로 정렬하지 못해 영어 이름을 SQL로 읽는다.
-function sortByName(places: Places) {
+function sortByName(places: Places, language?: Language | null) {
+  if (language === Language.KO) {
+    return places.orderBy([
+      (place) => place.nameKo.asc(),
+      (place) => place.id.asc(),
+    ]);
+  }
   return places.orderBy([
     (place, { fns }) =>
-      fns.raw`(SELECT t."name" FROM "PlaceTranslation" t WHERE t."placeId" = ${place.id} AND t."language" = ${LANGUAGE})`
+      fns.raw`(SELECT t."name" FROM "PlaceTranslation" t WHERE t."placeId" = ${place.id} AND t."language" = ${TRANSLATION_LANGUAGE})`
         .returns('pg/text@1')
         .asc(),
     (place) => place.id.asc(),
@@ -284,6 +360,9 @@ function selectItem(places: Places, userId?: number) {
       'id',
       'type',
       'nameKo',
+      'addressKo',
+      'descriptionKo',
+      'visitInfoKo',
       'latitude',
       'longitude',
       'regionCode',
@@ -295,7 +374,7 @@ function selectItem(places: Places, userId?: number) {
     )
     .include('translations', (translations) =>
       translations
-        .where({ language: LANGUAGE })
+        .where({ language: TRANSLATION_LANGUAGE })
         .select('name', 'address', 'description', 'visitInfo'),
     )
     .include('images', (images) =>
@@ -318,7 +397,7 @@ function selectItem(places: Places, userId?: number) {
 
 async function findPage(
   places: Places,
-  { page, pageSize }: PageArgs,
+  { page, pageSize, language }: PageArgs,
   today: string,
   userId?: number,
 ): Promise<ItemPage> {
@@ -330,19 +409,32 @@ async function findPage(
     places.aggregate((aggregate) => ({ totalCount: aggregate.count() })),
   ]);
   return {
-    items: rows.map((row) => toItem(row, today)),
+    items: rows.map((row) => toItem(row, today, language)),
     page,
     totalPages: Math.ceil(totalCount / pageSize),
     totalCount,
   };
 }
 
-function toItem(row: ItemRow, today: string): Item {
+// 한국어는 원문을, 영어는 번역을 돌려준다.
+function textOf(row: ItemRow, language?: Language | null) {
+  if (language === Language.KO) {
+    return {
+      name: row.nameKo,
+      address: row.addressKo,
+      description: row.descriptionKo,
+      visitInfo: row.visitInfoKo,
+    };
+  }
+  // 번역이 있는 것은 visibleItems에서 확인했고, 언어마다 한 줄만 있다.
+  return row.translations[0];
+}
+
+function toItem(row: ItemRow, today: string, language?: Language | null): Item {
   const { id, nameKo, imageUrl, startDate, endDate, homepageUrl } = row;
   const type =
     row.type === 'FESTIVAL' ? ItemType.FESTIVAL : ItemType.ATTRACTION;
-  // 번역이 있는 것은 visibleItems에서 확인했고, 언어마다 한 줄만 있다.
-  const [{ name, address, description, visitInfo }] = row.translations;
+  const { name, address, description, visitInfo } = textOf(row, language);
   const coordinates = koreanCoordinates(row.latitude, row.longitude);
   return {
     id,
@@ -350,7 +442,7 @@ function toItem(row: ItemRow, today: string): Item {
     name,
     nameKo,
     address,
-    region: regionLabel(row.regionCode),
+    region: regionLabel(row.regionCode, language),
     latitude: coordinates?.latitude ?? null,
     longitude: coordinates?.longitude ?? null,
     imageUrl,
@@ -361,12 +453,15 @@ function toItem(row: ItemRow, today: string): Item {
     status:
       startDate && endDate ? festivalStatus(startDate, endDate, today) : null,
     category:
-      type === ItemType.ATTRACTION ? categoryLabel(row.category1) : null,
+      type === ItemType.ATTRACTION
+        ? categoryLabel(row.category1, language)
+        : null,
     description,
     // 번역할 때 항목 이름과 글로만 저장한다.
     visitInfo: toVisitInfo(
       type,
       visitInfo as Record<string, string | null> | null,
+      language,
     ),
     homepageUrl,
     averageRating: row.comments.averageRating,

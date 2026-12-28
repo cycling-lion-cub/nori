@@ -18,11 +18,24 @@ registerEnumType(FestivalStatus, { name: 'FestivalStatus' });
 
 @ObjectType()
 export class VisitInfoEntry {
-  @Field(() => String, { description: '항목의 영어 이름' })
+  @Field(() => String, { description: '고른 언어로 쓴 항목의 이름' })
   label: string;
 
-  @Field(() => String, { description: '영어 내용' })
+  @Field(() => String, { description: '고른 언어로 쓴 내용' })
   text: string;
+}
+
+@ObjectType()
+export class ItemPhoto {
+  @Field(() => String, { description: '사진의 주소' })
+  url: string;
+
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'TourAPI가 준 공공누리 유형 그대로의 값. 예: Type1, Type3. 모르면 null',
+  })
+  copyright: string | null;
 }
 
 @ObjectType()
@@ -33,16 +46,19 @@ export class Item extends Likes {
   @Field(() => ItemType)
   type: ItemType;
 
-  @Field(() => String, { description: '영어 이름' })
+  @Field(() => String, { description: '고른 언어의 이름' })
   name: string;
 
   @Field(() => String, { description: '한글 이름' })
   nameKo: string;
 
-  @Field(() => String, { nullable: true, description: '영어 주소' })
+  @Field(() => String, { nullable: true, description: '고른 언어의 주소' })
   address: string | null;
 
-  @Field(() => String, { nullable: true, description: '시·도의 영어 이름' })
+  @Field(() => String, {
+    nullable: true,
+    description: '고른 언어로 쓴 시·도의 이름',
+  })
   region: string | null;
 
   @Field(() => Float, {
@@ -80,11 +96,14 @@ export class Item extends Likes {
 
   @Field(() => String, {
     nullable: true,
-    description: '관광지만. 분류의 영어 이름',
+    description: '관광지만. 고른 언어로 쓴 분류의 이름',
   })
   category: string | null;
 
-  @Field(() => String, { nullable: true, description: '영어 설명' })
+  @Field(() => String, {
+    nullable: true,
+    description: '고른 언어의 설명. 아직 받지 못했으면 null',
+  })
   description: string | null;
 
   @Field(() => [VisitInfoEntry], {
@@ -125,7 +144,7 @@ export class FilterOption {
   @Field(() => String, { description: '조건으로 보낼 코드' })
   code: string;
 
-  @Field(() => String, { description: '화면에 보여줄 영어 이름' })
+  @Field(() => String, { description: '화면에 보여줄 이름' })
   name: string;
 }
 

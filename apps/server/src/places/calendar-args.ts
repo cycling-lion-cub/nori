@@ -1,9 +1,10 @@
 import { ArgsType, Field } from '@nestjs/graphql';
 import { z } from 'zod';
+import { Language, LanguageArgs } from '../common/language.js';
 import { parseArgs } from '../common/parse-args.js';
 
 @ArgsType()
-export class FestivalCalendarArgs {
+export class FestivalCalendarArgs extends LanguageArgs {
   @Field(() => String, {
     description: 'YYYY-MM. 한국 날짜로 이번 달부터 12개월 뒤까지',
   })
@@ -24,6 +25,7 @@ export function parseFestivalCalendarArgs(
       .refine((value) => value >= firstMonth && value <= lastMonth, {
         message: '이번 달부터 12개월 뒤까지만 볼 수 있습니다.',
       }),
+    language: z.enum(Language).nullish(),
   });
   return parseArgs(schema, args);
 }

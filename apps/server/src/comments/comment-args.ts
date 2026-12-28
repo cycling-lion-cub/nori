@@ -1,8 +1,15 @@
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { z } from 'zod';
+import {
+  Language,
+  LANGUAGE_OPTIONS,
+  LanguageArgs,
+} from '../common/language.js';
 import { parseArgs } from '../common/parse-args.js';
 
 const MAX_CONTENT_LENGTH = 1000;
+const DEFAULT_RECENT_COMMENTS = 8;
+const MAX_RECENT_COMMENTS = 12;
 // DB의 정수 칸이 담을 수 있는 가장 큰 수
 const MAX_ID = 2_147_483_647;
 
@@ -24,6 +31,18 @@ class CommentValues {
 export class CreateCommentArgs extends CommentValues {
   @Field(() => Int)
   itemId: number;
+
+  @Field(() => Language, LANGUAGE_OPTIONS)
+  language?: Language | null;
+}
+
+@ArgsType()
+export class RecentCommentsArgs extends LanguageArgs {
+  @Field(() => Int, {
+    defaultValue: DEFAULT_RECENT_COMMENTS,
+    description: `1부터 ${MAX_RECENT_COMMENTS}까지`,
+  })
+  limit: number;
 }
 
 @ArgsType()
@@ -45,6 +64,12 @@ const commentValuesSchema = z.object({
 
 const createCommentArgsSchema = commentValuesSchema.extend({
   itemId: z.number().int(),
+  language: z.enum(Language).nullish(),
+});
+
+const recentCommentsArgsSchema = z.object({
+  limit: z.number().int().min(1).max(MAX_RECENT_COMMENTS),
+  language: z.enum(Language).nullish(),
 });
 
 const updateCommentArgsSchema = commentValuesSchema.extend({
@@ -72,6 +97,12 @@ export function parseAfter(
   after: string | null | undefined,
 ): CommentCursor | null | undefined {
   return parseArgs(commentsArgsSchema, { after }).after;
+}
+
+export function parseRecentCommentsArgs(
+  args: RecentCommentsArgs,
+): RecentCommentsArgs {
+  return parseArgs(recentCommentsArgsSchema, args);
 }
 
 export function parseCreateCommentArgs(
