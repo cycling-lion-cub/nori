@@ -16,6 +16,8 @@
     "format:check": "prettier --check .",
     "db:migrate": "pnpm --filter @nori/database db:migrate",
     "db:test:prepare": "pnpm --filter @nori/database db:test:prepare",
+    "db:seed": "turbo run db:seed",
+    "db:seed:clear": "turbo run db:seed:clear",
     "schema:generate": "turbo run schema:generate",
     "sync:places": "turbo run sync:places",
     "sync:details": "turbo run sync:details",

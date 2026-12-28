@@ -25,6 +25,8 @@
     "sync:daily": "pnpm run build && node --env-file-if-exists=../../.env dist/scripts/sync-daily.js",
     "translate:items": "pnpm run build && node --env-file-if-exists=../../.env dist/scripts/translate-items.js",
     "translate:trial": "pnpm run build && node --env-file-if-exists=../../.env dist/scripts/translate-trial.js",
+    "db:seed": "pnpm run build && node --env-file-if-exists=../../.env dist/scripts/seed-sample.js",
+    "db:seed:clear": "pnpm run build && node --env-file-if-exists=../../.env dist/scripts/seed-sample.js clear",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run test/unit",

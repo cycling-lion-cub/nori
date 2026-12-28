@@ -41,6 +41,16 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "db:seed": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:seed:clear": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
     "sync:places": {
       "dependsOn": ["^build"],
       "cache": false,
