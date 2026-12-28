@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { FEATURES } from '@/constants/features';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './Footer.css';
 
@@ -22,9 +23,11 @@ export function Footer() {
           <Link href="/places" className={styles.link}>
             {t('여행')}
           </Link>
-          <Link href="/food" className={styles.link}>
-            {t('맛집')}
-          </Link>
+          {FEATURES.food && (
+            <Link href="/food" className={styles.link}>
+              {t('맛집')}
+            </Link>
+          )}
           <Link href="/guide" className={styles.link}>
             {t('여행 가이드')}
           </Link>

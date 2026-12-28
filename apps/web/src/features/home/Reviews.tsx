@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { fetchRecentComments } from '@/features/comments/api';
 import { CommentAvatar } from '@/features/comments/CommentAvatar';
-import { pickText } from '@/features/contents/format';
-import type { ContentCategory } from '@/gql/graphql';
 import { contentPath } from '@/lib/content-path';
 import { getT } from '@/lib/i18n/server';
 import { ReviewCarousel } from './ReviewCarousel';
@@ -21,7 +19,7 @@ export function Reviews() {
 // 불러오지 못했거나 댓글이 없으면 섹션을 통째로 숨긴다.
 async function ReviewList() {
   const t = await getT();
-  const reviews = await fetchRecentComments().catch(() => []);
+  const reviews = await fetchRecentComments(t.lang).catch(() => []);
   if (reviews.length === 0) return null;
   return (
     <section className={styles.section} aria-labelledby="reviews">
@@ -32,30 +30,18 @@ async function ReviewList() {
         {t('축제와 여행지에 달린 최근 댓글을 모았어요.')}
       </p>
       <ReviewCarousel>
-        {reviews.map((review) => (
+        {reviews.map(({ id, authorName, content, target }) => (
           <Link
-            key={review.id}
-            href={contentPath(
-              review.contentCategory as ContentCategory,
-              review.contentId,
-            )}
+            key={id}
+            href={contentPath(target.category, target.id)}
             className={styles.card}
           >
             <span className={styles.avatar}>
-              <CommentAvatar
-                name={review.author.displayName}
-                pictureUrl={review.author.pictureUrl ?? null}
-              />
+              <CommentAvatar name={authorName} />
             </span>
-            <span className={styles.body}>{review.body}</span>
-            <span className={styles.content}>
-              {pickText(
-                review.contentTitleEn ?? null,
-                review.contentTitleKo,
-                t.lang,
-              )}
-            </span>
-            <span className={styles.author}>{review.author.displayName}</span>
+            <span className={styles.body}>{content}</span>
+            <span className={styles.content}>{target.title}</span>
+            <span className={styles.author}>{authorName}</span>
           </Link>
         ))}
       </ReviewCarousel>

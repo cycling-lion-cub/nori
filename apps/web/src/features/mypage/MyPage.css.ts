@@ -130,11 +130,16 @@ export const cardTitle = style({
 
 export const stats = style({
   display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))',
   rowGap: vars.space.md,
   margin: 0,
   '@media': {
-    '(min-width: 600px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
+    // 칸 수는 켜 둔 기능에 따라 달라진다.
+    '(min-width: 600px)': {
+      gridTemplateColumns: 'none',
+      gridAutoFlow: 'column',
+      gridAutoColumns: 'minmax(0, 1fr)',
+    },
   },
 });
 
@@ -186,6 +191,9 @@ export const outlineButton = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
+  cursor: 'pointer',
+  background: 'transparent',
+  fontFamily: 'inherit',
   minHeight: vars.size.chip,
   minWidth: 180,
   padding: `0 ${vars.space.lg}`,

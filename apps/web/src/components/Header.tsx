@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { FEATURES } from '@/constants/features';
 import { useT } from '@/lib/i18n/client';
 import { AccountMenu, type AccountMe } from './AccountMenu';
 import { LangSwitch } from './LangSwitch';
@@ -21,7 +22,15 @@ const TABS: {
     match: (p) => p.startsWith('/events'),
   },
   { label: '여행', href: '/places', match: (p) => p.startsWith('/places') },
-  { label: '맛집', href: '/food', match: (p) => p.startsWith('/food') },
+  ...(FEATURES.food
+    ? [
+        {
+          label: '맛집',
+          href: '/food',
+          match: (p: string) => p.startsWith('/food'),
+        },
+      ]
+    : []),
   {
     label: '여행 가이드',
     href: '/guide',

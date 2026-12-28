@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { errorMessage } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import { collectStamp } from './actions';
 import { STAMP_LOCATION_CHECK } from './config';
@@ -20,7 +21,7 @@ export function StampButton({ contentId }: { contentId: number }) {
     startTransition(async () => {
       const result = await collectStamp(contentId, here);
       if (result.ok) router.refresh();
-      else setError(result.error);
+      else setError(errorMessage(result.code));
     });
 
   const collect = () => {

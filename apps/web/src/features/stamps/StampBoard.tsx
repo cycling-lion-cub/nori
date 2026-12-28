@@ -63,11 +63,7 @@ export async function StampBoard() {
         ) : (
           <ul className={styles.list}>
             {stamps.map((stamp) => {
-              const title = pickText(
-                stamp.titleEn ?? null,
-                stamp.titleKo,
-                t.lang,
-              );
+              const title = pickText(stamp.titleEn, stamp.titleKo, t.lang);
               const region = pickRegionShort(null, stamp.regionKo, t.lang);
               const body = (
                 <>

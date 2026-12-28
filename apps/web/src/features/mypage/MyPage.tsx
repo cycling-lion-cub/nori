@@ -1,15 +1,14 @@
-import { contentPath } from '@/lib/content-path';
-import type { ContentCategory } from '@/gql/graphql';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ContentCard } from '@/components/ContentCard';
+import { FEATURES } from '@/constants/features';
 import { fetchMe } from '@/features/auth/api';
+import { fetchMyComments } from '@/features/comments/api';
 import { fetchContents } from '@/features/contents/api';
-import { pickText } from '@/features/contents/format';
 import { fetchMyStamps } from '@/features/stamps/api';
 import { StampBoard } from '@/features/stamps/StampBoard';
 import { getT } from '@/lib/i18n/server';
-import { fetchMyComments } from './api';
+import { MyCommentList } from './MyCommentList';
 import { SavedSection } from './SavedSection';
 import { Schedule } from './Schedule';
 import { SidebarMenu } from './SidebarMenu';
@@ -27,34 +26,31 @@ export async function MyPage({
   if (!me) redirect('/login?returnTo=%2Fmypage');
 
   const [comments, festivals, stamps] = await Promise.all([
-    fetchMyComments().catch(() => null),
-    fetchContents({ category: 'EVENT', status: 'ONGOING' }).catch(() => null),
-    fetchMyStamps().catch(() => null),
+    fetchMyComments(t.lang).catch(() => null),
+    fetchContents({
+      category: 'EVENT',
+      status: 'ONGOING',
+      lang: t.lang,
+      pageSize: 4,
+    }).catch(() => null),
+    FEATURES.stamps ? fetchMyStamps().catch(() => null) : null,
   ]);
   // 왼쪽 메뉴의 "내 일정"(?tab=schedule), "내 도장"(?tab=stamps)이면 오른쪽에 그 화면만 보여 준다.
   const rawTab = (await searchParams).tab;
   const tab =
-    rawTab === 'schedule' || rawTab === 'stamps' ? rawTab : 'activity';
+    rawTab === 'schedule' || (rawTab === 'stamps' && FEATURES.stamps)
+      ? rawTab
+      : 'activity';
   const commentCount = comments?.totalCount ?? 0;
-  const recommended = festivals?.items.slice(0, 4) ?? [];
+  const recommended = festivals?.items ?? [];
 
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
         <div className={`${styles.sideCard} ${styles.profile}`}>
-          {me.pictureUrl ? (
-            // oxlint-disable-next-line nextjs/no-img-element -- 외부(Google) 프로필 사진이라 next/image를 쓰지 않는다.
-            <img
-              className={styles.avatar}
-              src={me.pictureUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span className={styles.avatar} aria-hidden="true">
-              {me.displayName.slice(0, 1).toUpperCase()}
-            </span>
-          )}
+          <span className={styles.avatar} aria-hidden="true">
+            {me.displayName.slice(0, 1).toUpperCase()}
+          </span>
           <p className={styles.name}>{me.displayName}</p>
           <p className={styles.sub}>{t('Google 계정으로 로그인')}</p>
         </div>
@@ -76,7 +72,8 @@ export async function MyPage({
           <StampBoard />
         ) : (
           <>
-            <SavedSection commentCount={commentCount} />
+            {/* key: 언어를 바꾸면 카드를 새로 받는다. */}
+            <SavedSection key={t.lang} commentCount={commentCount} />
 
             {recommended.length > 0 && (
               <section className={styles.card} aria-labelledby="recommended">
@@ -105,33 +102,12 @@ export async function MyPage({
                 <p className={styles.empty} role="alert">
                   {t('댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
                 </p>
-              ) : comments.items.length === 0 ? (
+              ) : comments.comments.length === 0 ? (
                 <p className={styles.empty}>
                   {t('아직 남긴 댓글이 없습니다.')}
                 </p>
               ) : (
-                <ul className={styles.commentList}>
-                  {comments.items.map((c) => (
-                    <li key={c.id}>
-                      <Link
-                        href={contentPath(
-                          c.contentCategory as ContentCategory,
-                          c.contentId,
-                        )}
-                        className={styles.commentRow}
-                      >
-                        <span className={styles.commentTitle}>
-                          {pickText(
-                            c.contentTitleEn ?? null,
-                            c.contentTitleKo,
-                            t.lang,
-                          )}
-                        </span>
-                        <span className={styles.commentBody}>{c.body}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <MyCommentList key={t.lang} firstPage={comments} />
               )}
             </section>
 

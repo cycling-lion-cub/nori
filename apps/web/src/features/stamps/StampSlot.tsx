@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ContentCategory, EventStatus } from '@/gql/graphql';
+import type { ContentCategory, EventStatus } from '@/interfaces/content';
 import { fetchMe } from '@/features/auth/api';
 import { contentPath } from '@/lib/content-path';
 import { getT } from '@/lib/i18n/server';

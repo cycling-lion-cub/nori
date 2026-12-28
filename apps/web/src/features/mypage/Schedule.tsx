@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { ContentCardData } from '@/components/ContentCard';
 import { useFavorites } from '@/features/contents/favorites';
+import type { ContentSummary } from '@/interfaces/content';
 import type { Lang } from '@/lib/i18n/core';
 import {
   formatDateRange,
@@ -24,13 +24,13 @@ import * as styles from './Schedule.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-function toEvents(items: ContentCardData[], lang: Lang): CalendarEvent[] {
+function toEvents(items: ContentSummary[], lang: Lang): CalendarEvent[] {
   return items.flatMap((i) =>
     i.category === 'EVENT' && i.startDate
       ? [
           {
             id: i.id,
-            title: pickText(i.titleEn ?? null, i.titleKo, lang) ?? '',
+            title: pickText(i.titleEn, i.titleKo, lang) ?? '',
             start: i.startDate,
             end: i.endDate ?? i.startDate,
           },
