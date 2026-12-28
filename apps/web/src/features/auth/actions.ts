@@ -1,10 +1,12 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { cookies } from 'next/headers';
 import type { Result } from '@/interfaces/result';
-import { toErrorCode } from '@/lib/api-error';
+import { INVALID, run } from '@/lib/action';
 import { SESSION_COOKIE } from '@/lib/auth-cookie';
-import { deleteAccount, endSession } from './api';
+import { deleteAccount, endSession, updateName } from './api';
+import { cleanName, validateName } from './rules';
 
 // 로그아웃: API의 세션을 끝내고 쿠키를 지운다. Server Action이 끝나면 현재 화면이 다시 그려진다.
 export async function logout() {
@@ -16,13 +18,17 @@ export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-// 탈퇴: API가 계정·개인정보·본인 댓글을 삭제한 뒤 쿠키를 지운다.
-export async function deleteMyAccount(): Promise<Result<null>> {
-  try {
-    await deleteAccount();
-  } catch (error) {
-    return { ok: false, code: toErrorCode(error) };
-  }
-  (await cookies()).delete(SESSION_COOKIE);
-  return { ok: true, data: null };
+// 이름 수정: 헤더와 내 댓글에도 새 이름이 보이게 화면을 다시 받는다. 누구의 이름인지는 API가 세션으로 정한다.
+export async function updateMyName(name: string): Promise<Result<void>> {
+  if (typeof name !== 'string' || validateName(name)) return INVALID;
+  const result = await run(() => updateName(cleanName(name)));
+  if (result.ok) refresh();
+  return result;
+}
+
+// 탈퇴: API가 회원과 그 회원의 세션·댓글·좋아요를 지운 뒤 쿠키를 지운다.
+export async function deleteMyAccount(): Promise<Result<void>> {
+  const result = await run(deleteAccount);
+  if (result.ok) (await cookies()).delete(SESSION_COOKIE);
+  return result;
 }

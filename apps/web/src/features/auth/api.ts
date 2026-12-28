@@ -9,6 +9,7 @@ import {
   LoginWithGoogleCodeDocument,
   LogoutDocument,
   MeDocument,
+  UpdateMyNameDocument,
 } from './queries';
 
 export type Viewer = { id: number; displayName: string };
@@ -41,6 +42,14 @@ export async function loginWithGoogleCode(code: string, redirectUri: string) {
 
 export async function endSession() {
   await graphqlClient.request(LogoutDocument, undefined, await viewerHeaders());
+}
+
+export async function updateName(name: string) {
+  await graphqlClient.request(
+    UpdateMyNameDocument,
+    { name },
+    await viewerHeaders(),
+  );
 }
 
 export async function deleteAccount() {

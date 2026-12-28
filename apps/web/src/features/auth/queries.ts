@@ -23,6 +23,14 @@ export const LogoutDocument = graphql(`
   }
 `);
 
+export const UpdateMyNameDocument = graphql(`
+  mutation UpdateMyName($name: String!) {
+    updateMyName(name: $name) {
+      id
+    }
+  }
+`);
+
 export const DeleteMyAccountDocument = graphql(`
   mutation DeleteMyAccount {
     deleteMyAccount

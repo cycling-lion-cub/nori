@@ -12,7 +12,7 @@ import * as styles from './AccountMenu.css';
 
 export type AccountMe = { displayName: string };
 
-// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03, 탈퇴 버튼은 2026-12-18에 화면에서 뺌).
+// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03). 탈퇴는 마이페이지에 있다.
 export function AccountMenu({ me }: { me: AccountMe | null }) {
   const t = useT();
   const [open, setOpen] = useState(false);
