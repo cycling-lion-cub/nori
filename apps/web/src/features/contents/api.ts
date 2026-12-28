@@ -10,6 +10,7 @@ import { toErrorCode } from '@/lib/api-error';
 import { graphqlClient } from '@/lib/graphql';
 import type { Lang } from '@/lib/i18n/core';
 import { toLanguage } from '@/lib/i18n/language';
+import { requestedAt } from '@/lib/requested-at';
 import { viewerHeaders } from '@/lib/viewer';
 import { regionByCode } from './format';
 import {
@@ -72,6 +73,7 @@ export async function fetchContents({
     page,
     pageSize,
   };
+  const at = await requestedAt();
   const headers = await viewerHeaders();
   if (category === 'EVENT') {
     const { festivals } = await graphqlClient.request(
@@ -84,7 +86,7 @@ export async function fetchContents({
       },
       headers,
     );
-    return toContentPage(festivals, lang);
+    return toContentPage(festivals, lang, at);
   }
   if (category === 'PLACE') {
     const { attractions } = await graphqlClient.request(
@@ -92,7 +94,7 @@ export async function fetchContents({
       variables,
       headers,
     );
-    return toContentPage(attractions, lang);
+    return toContentPage(attractions, lang, at);
   }
   throw foodIsNotReady();
 }
@@ -103,6 +105,7 @@ export async function fetchLikedContents(
   lang: Lang,
   page = 1,
 ): Promise<ContentPage> {
+  const at = await requestedAt();
   const { likedItems } = await graphqlClient.request(
     LikedItemsDocument,
     {
@@ -113,7 +116,7 @@ export async function fetchLikedContents(
     },
     await viewerHeaders(),
   );
-  return toContentPage(likedItems, lang);
+  return toContentPage(likedItems, lang, at);
 }
 
 // 없는 ID, 숨긴 콘텐츠, 고른 언어로 볼 수 없는 콘텐츠면 null이다. 그 밖의 실패는 그대로 던진다.
@@ -141,6 +144,7 @@ export async function fetchContentDetail(
   id: number,
   lang: Lang,
 ): Promise<ContentDetail | null> {
+  const at = await requestedAt();
   const headers = await viewerHeaders();
   const data = await orNull(
     graphqlClient.request(
@@ -149,7 +153,7 @@ export async function fetchContentDetail(
       headers,
     ),
   );
-  return data && toContentDetail(data, lang);
+  return data && toContentDetail(data, lang, at);
 }
 
 // 시·도 코드 → 개수

@@ -23,9 +23,11 @@ export const toComment = (comment: CommentFieldsFragment): CommentData => ({
 
 export const toLikableComment = (
   comment: CommentWithLikesFragment,
+  // 이 값을 받은 시각
+  at: number,
 ): LikableComment => ({
   ...toComment(comment),
-  likes: { isLiked: comment.isLiked, likeCount: comment.likeCount },
+  likes: { isLiked: comment.isLiked, likeCount: comment.likeCount, at },
 });
 
 export const toCommentWithTarget = (

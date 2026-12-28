@@ -15,7 +15,7 @@ export async function saveItemLike(
     { itemId, liked, language: toLanguage(lang) },
     await viewerHeaders(),
   );
-  return setItemLike;
+  return { ...setItemLike, at: Date.now() };
 }
 
 export async function saveCommentLike(
@@ -27,5 +27,5 @@ export async function saveCommentLike(
     { commentId, liked },
     await viewerHeaders(),
   );
-  return setCommentLike;
+  return { ...setCommentLike, at: Date.now() };
 }

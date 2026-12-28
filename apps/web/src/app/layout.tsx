@@ -5,7 +5,7 @@ import '@/styles/global.css';
 import { HeaderWithViewer } from '@/components/HeaderWithViewer';
 import { Footer } from '@/components/Footer';
 import { ToastProvider } from '@/components/Toast';
-import { fetchMe } from '@/features/auth/api';
+import { checkViewer } from '@/features/auth/api';
 import { ChatBot } from '@/features/chat/ChatBot';
 import { LikesProvider } from '@/features/likes/LikesProvider';
 import { LangProvider } from '@/lib/i18n/client';
@@ -33,14 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
 // 화면이 함께 쓰는 요청 시점 값(언어, 회원)을 넘긴다.
 async function RequestProviders({ children }: { children: ReactNode }) {
   const lang = await getLang();
-  // 회원은 기다리지 않는다. 조회에 실패하면 모르는 것(undefined)으로 둔다.
-  const viewer = fetchMe().then(
-    (me) => me?.id ?? null,
-    () => undefined,
-  );
   return (
     <LangProvider lang={lang}>
-      <LikesProvider viewer={viewer}>{children}</LikesProvider>
+      {/* 회원은 기다리지 않는다. */}
+      <LikesProvider viewer={checkViewer()}>{children}</LikesProvider>
     </LangProvider>
   );
 }

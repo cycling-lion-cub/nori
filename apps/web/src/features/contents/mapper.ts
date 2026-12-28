@@ -82,9 +82,11 @@ export function toContentSummary(
 export const toLikableContent = (
   item: ItemWithLikesFragment,
   lang: Lang,
+  // 이 값을 받은 시각
+  at: number,
 ): LikableContent => ({
   ...toContentSummary(item, lang),
-  likes: { isLiked: item.isLiked, likeCount: item.likeCount },
+  likes: { isLiked: item.isLiked, likeCount: item.likeCount, at },
 });
 
 export function toContentPage(
@@ -95,9 +97,10 @@ export function toContentPage(
     totalPages: number;
   },
   lang: Lang,
+  at: number,
 ): ContentPage {
   return {
-    items: page.items.map((item) => toLikableContent(item, lang)),
+    items: page.items.map((item) => toLikableContent(item, lang, at)),
     totalCount: page.totalCount,
     page: page.page,
     hasMore: page.page < page.totalPages,
@@ -116,9 +119,10 @@ export function appendItems<Item extends { id: number }>(
 export function toContentDetail(
   { item, original }: ItemDetailQuery,
   lang: Lang,
+  at: number,
 ): ContentDetail {
   return {
-    ...toLikableContent(item, lang),
+    ...toLikableContent(item, lang, at),
     overview: item.description?.trim() || null,
     overviewOriginal: original?.description?.trim() || null,
     address: item.address?.trim() || null,

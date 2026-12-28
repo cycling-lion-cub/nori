@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { toErrorCode } from '@/lib/api-error';
 import { parseSessionCookie } from '@/lib/auth-cookie';
 import { graphqlClient } from '@/lib/graphql';
+import { requestedAt } from '@/lib/requested-at';
 import { viewerHeaders } from '@/lib/viewer';
 import {
   DeleteMyAccountDocument,
@@ -28,6 +29,19 @@ export const fetchMe = cache(async (): Promise<Viewer | null> => {
     throw error;
   }
 });
+
+// 화면이 회원에 맞춰 쓰는 값. id는 비회원이면 null, at은 확인한 시각이다.
+export type ViewerCheck = { id: number | null; at: number };
+
+// 조회에 실패하면 모르는 것(undefined)으로 둔다.
+export async function checkViewer(): Promise<ViewerCheck | undefined> {
+  const at = await requestedAt();
+  try {
+    return { id: (await fetchMe())?.id ?? null, at };
+  } catch {
+    return undefined;
+  }
+}
 
 // Google 인가 코드로 로그인하고, API가 발급한 세션 쿠키를 돌려준다.
 export async function loginWithGoogleCode(code: string, redirectUri: string) {
