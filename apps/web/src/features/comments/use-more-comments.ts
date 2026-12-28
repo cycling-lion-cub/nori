@@ -1,7 +1,7 @@
 import { useState, useTransition } from 'react';
 import { appendItems } from '@/features/contents/mapper';
 import type { Result } from '@/interfaces/result';
-import type { ErrorCode } from '@/lib/api-error';
+import { noResponse, type ErrorCode } from '@/lib/api-error';
 
 type Page<Item> = { comments: Item[]; nextCursor: string | null };
 
@@ -31,7 +31,7 @@ export function useMoreComments<Item extends { id: number }>(
     if (!nextCursor || pending) return;
     setMore({ ...current, failure: null });
     startTransition(async () => {
-      const result = await load(nextCursor);
+      const result = await load(nextCursor).catch(noResponse);
       setMore(
         result.ok
           ? {

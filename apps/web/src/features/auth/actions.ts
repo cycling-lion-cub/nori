@@ -27,8 +27,11 @@ export async function updateMyName(name: string): Promise<Result<void>> {
 }
 
 // 탈퇴: API가 회원과 그 회원의 세션·댓글·좋아요를 지운 뒤 쿠키를 지운다.
+// 앞의 탈퇴가 끝났는데 응답만 받지 못했으면 UNAUTHENTICATED가 온다. 그때도 쓸 수 없는 쿠키를 지운다.
 export async function deleteMyAccount(): Promise<Result<void>> {
   const result = await run(deleteAccount);
-  if (result.ok) (await cookies()).delete(SESSION_COOKIE);
+  if (result.ok || result.code === 'UNAUTHENTICATED') {
+    (await cookies()).delete(SESSION_COOKIE);
+  }
   return result;
 }

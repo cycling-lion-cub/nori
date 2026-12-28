@@ -8,7 +8,7 @@ import { appendItems } from '@/features/contents/mapper';
 import { SaveHeart } from '@/features/contents/SaveHeart';
 import { itemLikeKey, useIsLiked } from '@/features/likes/LikesProvider';
 import type { ContentPage, LikableContent } from '@/interfaces/content';
-import { errorMessage, type ErrorCode } from '@/lib/api-error';
+import { errorMessage, noResponse, type ErrorCode } from '@/lib/api-error';
 import { LIST_PATH } from '@/lib/content-path';
 import { useT } from '@/lib/i18n/client';
 import { loadMoreSaved } from './actions';
@@ -76,7 +76,7 @@ export function SavedList({
         category,
         nextSavedPage(stillSaved, pageSize),
         t.lang,
-      ).catch(() => ({ ok: false, code: 'UNKNOWN' }) as const);
+      ).catch(noResponse);
       setMore(
         result.ok
           ? {

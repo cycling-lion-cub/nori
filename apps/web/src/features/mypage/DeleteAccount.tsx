@@ -5,7 +5,8 @@ import { useState, useTransition } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/Toast';
 import { deleteMyAccount } from '@/features/auth/actions';
-import { errorMessage, type ErrorCode } from '@/lib/api-error';
+import { clearAllDrafts } from '@/features/comments/draft-storage';
+import { errorMessage, noResponse, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './MyPage.css';
 
@@ -26,11 +27,18 @@ export function DeleteAccount() {
   const remove = () => {
     setFailure(null);
     startTransition(async () => {
-      const result = await deleteMyAccount().catch(
-        () => ({ ok: false, code: 'UNKNOWN' }) as const,
-      );
-      if (!result.ok) return setFailure(result.code);
+      const result = await deleteMyAccount().catch(noResponse);
+      // 로그인이 풀려 있으면 이 화면에 더 있을 수 없다. 앞의 탈퇴가 끝났는데 응답만 받지 못했을 수도 있다.
+      const isLoggedOut = !result.ok && result.code === 'UNAUTHENTICATED';
+      if (!result.ok && !isLoggedOut) return setFailure(result.code);
+      clearAllDrafts();
       router.replace('/');
+      if (!result.ok) {
+        toast(t(errorMessage(result.code, 'deleteAccount')), {
+          duration: NOTICE_DURATION,
+        });
+        return;
+      }
       toast(
         <>
           {t('탈퇴했습니다. Google 계정에는 Nori와의 연결이 남을 수 있습니다.')}{' '}

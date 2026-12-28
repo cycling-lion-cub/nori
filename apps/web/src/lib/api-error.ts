@@ -73,7 +73,8 @@ const MESSAGES_BY_TASK = {
     UNKNOWN: '이름을 저장하지 못했습니다. 다시 시도해 주세요.',
   },
   deleteAccount: {
-    UNAUTHENTICATED: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
+    // 앞의 탈퇴가 끝났는데 응답만 받지 못한 경우일 수 있다.
+    UNAUTHENTICATED: '이미 로그아웃되었거나 탈퇴가 끝났을 수 있습니다.',
     INTERNAL_SERVER_ERROR: '탈퇴하지 못했습니다. 다시 시도해 주세요.',
     UNKNOWN: '탈퇴하지 못했습니다. 다시 시도해 주세요.',
   },
@@ -88,3 +89,6 @@ export function errorMessage(code: ErrorCode, task?: ErrorTask): string {
     : {};
   return byTask[code] ?? MESSAGES[code];
 }
+
+// Server Action의 응답을 받지 못했을 때(네트워크 끊김 등)의 결과. action().catch(noResponse)
+export const noResponse = () => ({ ok: false, code: 'UNKNOWN' }) as const;

@@ -7,7 +7,7 @@ import { buttonInk, buttonPill, buttonSecondary } from '@/components/ui.css';
 import { updateMyName } from '@/features/auth/actions';
 import { LoginLink } from '@/features/auth/LoginLink';
 import { MAX_NAME_LENGTH, validateName } from '@/features/auth/rules';
-import { errorMessage, type ErrorCode } from '@/lib/api-error';
+import { errorMessage, noResponse, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import * as styles from './MyPage.css';
 
@@ -65,9 +65,7 @@ export function ProfileName({ name }: { name: string }) {
       return;
     }
     startTransition(async () => {
-      const result = await updateMyName(draft).catch(
-        () => ({ ok: false, code: 'UNKNOWN' }) as const,
-      );
+      const result = await updateMyName(draft).catch(noResponse);
       // 새 이름으로 다시 그린 화면과 함께 바꾼다.
       startTransition(() => {
         if (result.ok) {

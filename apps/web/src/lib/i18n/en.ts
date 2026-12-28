@@ -644,6 +644,10 @@ export const EN: Record<string, string> = {
   '축제의 하트를 누르면 일정이 여기에 표시됩니다.':
     'Tap the heart on a festival to see its dates here.',
   '팁을 나누거나 질문해 보세요…': 'Share a tip or ask a question…',
+  '이미 로그아웃되었거나 탈퇴가 끝났을 수 있습니다.':
+    'You may already be logged out, or your account may already be deleted.',
+  '최근에 저장한 축제 {n}개만 보여 드립니다.':
+    'Showing only your {n} most recently saved festivals.',
   '이름 수정': 'Edit name',
   '댓글에 이 이름이 보입니다.': 'This name is shown on your comments.',
   '이름은 1자부터 30자까지 쓸 수 있습니다.':
@@ -662,7 +666,7 @@ export const EN: Record<string, string> = {
     'See which festivals are on across Korea on any date.',
   '달력으로 보기': 'View as calendar',
   '목록으로 보기': 'View as list',
-  '오늘 진행 중인 축제': 'Festivals on today',
+  '오늘 진행 중인 축제': 'Happening today',
   '축제 {n}개': '{n} festivals',
   '축제 {n}개#one': '{n} festival',
   '숫자는 그날 열리는 축제의 수입니다. 축제가 많은 날일수록 진합니다.':

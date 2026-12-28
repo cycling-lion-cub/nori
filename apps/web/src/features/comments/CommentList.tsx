@@ -11,7 +11,7 @@ import {
 import { moreArrow } from '@/features/contents/FilterLayout.css';
 import type { CommentPage, LikableComment } from '@/interfaces/comment';
 import type { Result } from '@/interfaces/result';
-import { errorMessage, type ErrorCode } from '@/lib/api-error';
+import { errorMessage, noResponse, type ErrorCode } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/client';
 import {
   editComment,
@@ -95,7 +95,7 @@ export function CommentList({
   ) => {
     setFailure(null);
     startSaving(async () => {
-      const result = await send(input);
+      const result = await send(input).catch(noResponse);
       if (result.ok) {
         clearDraft(contentId);
         toast(t('저장했습니다.'));
@@ -116,7 +116,7 @@ export function CommentList({
   const remove = (id: number) => {
     setRemoveFailure(null);
     startSaving(async () => {
-      const result = await removeComment(id);
+      const result = await removeComment(id).catch(noResponse);
       // 다른 곳에서 이미 지웠으면 지운 것과 같다.
       if (!result.ok && result.code !== 'NOT_FOUND') {
         return setRemoveFailure(result.code);
