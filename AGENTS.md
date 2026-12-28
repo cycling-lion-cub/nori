@@ -29,8 +29,7 @@ Nori는 외국인에게 한국의 축제와 여행지를 안내하는 웹 서비
 
 폴더에 `AGENTS.md`가 있으면 그 폴더에서 일하기 전에 읽는다.
 
-- [apps/server](apps/server/AGENTS.md), [apps/cron](apps/cron/AGENTS.md), [packages/database](packages/database/AGENTS.md)
-- [apps/web](apps/web/AGENTS.md)에는 Next.js가 만든 안내만 있다. 웹의 작업 규칙은 작성 예정이고, 그때까지 [웹 작성법](docs/04_development/FRONTEND.md)을 따른다.
+- [apps/server](apps/server/AGENTS.md), [apps/cron](apps/cron/AGENTS.md), [packages/database](packages/database/AGENTS.md), [apps/web](apps/web/AGENTS.md)
 
 ## 영역별 기준
 
