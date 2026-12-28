@@ -1,10 +1,11 @@
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { z } from 'zod';
+import { Language, LanguageArgs } from '../common/language.js';
 
 const MAX_PAGE_SIZE = 24;
 
 @ArgsType()
-export class PageArgs {
+export class PageArgs extends LanguageArgs {
   @Field(() => Int, { defaultValue: 1, description: '1 이상' })
   page: number;
 
@@ -18,4 +19,5 @@ export class PageArgs {
 export const pageArgsSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(MAX_PAGE_SIZE),
+  language: z.enum(Language).nullish(),
 });

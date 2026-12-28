@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { db } from '#prisma/db.js';
 import { AppError, isForeignKeyViolation } from '#errors';
+import type { Language } from '../common/language.js';
 import type { Likes } from '../common/likes.model.js';
 import { FestivalStatus } from '../places/festival-status.js';
 import { ItemsService } from '../places/items.service.js';
@@ -26,8 +27,9 @@ export class CommentsService {
     itemId: number,
     after?: CommentCursor | null,
     userId?: number,
+    language?: Language | null,
   ): Promise<CommentPage> {
-    await this.itemsService.getItem(itemId);
+    await this.itemsService.getItem(itemId, koreanDate(), userId, language);
 
     let comments = selectComment(userId).where({ placeId: itemId });
     if (userId !== undefined) {
@@ -48,8 +50,12 @@ export class CommentsService {
     };
   }
 
-  async findMine(itemId: number, userId?: number): Promise<Comment | null> {
-    await this.itemsService.getItem(itemId);
+  async findMine(
+    itemId: number,
+    userId?: number,
+    language?: Language | null,
+  ): Promise<Comment | null> {
+    await this.itemsService.getItem(itemId, koreanDate(), userId, language);
     if (userId === undefined) return null;
     const row = await selectComment(userId)
       .where({ placeId: itemId, userId })
@@ -60,11 +66,16 @@ export class CommentsService {
   // 이미 쓴 아이템이면 DB의 고유 제약에 걸려 CONFLICT가 된다. 동시에 두 번 보내도 같다.
   async create(
     userId: number,
-    { itemId, rating, content }: CreateCommentArgs,
+    { itemId, rating, content, language }: CreateCommentArgs,
     today = koreanDate(),
   ): Promise<Comment> {
     // 아이템이 없으면 getItem이 NOT_FOUND를 던진다.
-    const { status } = await this.itemsService.getItem(itemId, today);
+    const { status } = await this.itemsService.getItem(
+      itemId,
+      today,
+      userId,
+      language,
+    );
     if (status === FestivalStatus.UPCOMING) {
       throw new AppError('BAD_USER_INPUT', {
         details: { itemId: ['아직 시작하지 않은 축제입니다.'] },

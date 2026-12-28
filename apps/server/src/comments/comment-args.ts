@@ -1,5 +1,6 @@
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { z } from 'zod';
+import { Language, LANGUAGE_OPTIONS } from '../common/language.js';
 import { parseArgs } from '../common/parse-args.js';
 
 const MAX_CONTENT_LENGTH = 1000;
@@ -24,6 +25,9 @@ class CommentValues {
 export class CreateCommentArgs extends CommentValues {
   @Field(() => Int)
   itemId: number;
+
+  @Field(() => Language, LANGUAGE_OPTIONS)
+  language?: Language | null;
 }
 
 @ArgsType()
@@ -45,6 +49,7 @@ const commentValuesSchema = z.object({
 
 const createCommentArgsSchema = commentValuesSchema.extend({
   itemId: z.number().int(),
+  language: z.enum(Language).nullish(),
 });
 
 const updateCommentArgsSchema = commentValuesSchema.extend({

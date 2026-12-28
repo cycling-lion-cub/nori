@@ -5,6 +5,7 @@ import { LoginGuard, LoginUser } from '#guards';
 import { SessionService } from '../auth/session.service.js';
 import { Likes } from '../common/likes.model.js';
 import { koreanDate } from '../common/korean-date.js';
+import { Language, LANGUAGE_OPTIONS } from '../common/language.js';
 import { User } from '../users/user.model.js';
 import {
   FestivalCalendarArgs,
@@ -83,19 +84,25 @@ export class ItemsResolver {
   }
 
   @Query(() => ItemFilters, { description: '목록의 조건에서 고를 항목' })
-  itemFilters(): ItemFilters {
-    return itemFilters();
+  itemFilters(
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
+  ): ItemFilters {
+    return itemFilters(language);
   }
 
   @Query(() => Item, { description: '축제나 관광지 하나' })
   async item(
     @Context('req') req: Request,
     @Args('id', { type: () => Int }) id: number,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
   ): Promise<Item> {
     return this.itemsService.getItem(
       id,
       koreanDate(),
       await this.sessionService.findUserId(req),
+      language,
     );
   }
 
@@ -109,7 +116,9 @@ export class ItemsResolver {
     @Args('itemId', { type: () => Int }) itemId: number,
     @Args('liked', { type: () => Boolean, description: '누른 뒤의 상태' })
     liked: boolean,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
   ): Promise<Likes> {
-    return this.itemsService.setLike(user.id, itemId, liked);
+    return this.itemsService.setLike(user.id, itemId, liked, language);
   }
 }

@@ -3,6 +3,7 @@ import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
 import { LoginGuard, LoginUser } from '#guards';
 import { SessionService } from '../auth/session.service.js';
+import { Language, LANGUAGE_OPTIONS } from '../common/language.js';
 import { Likes } from '../common/likes.model.js';
 import { User } from '../users/user.model.js';
 import {
@@ -32,12 +33,15 @@ export class CommentsResolver {
       description: '앞에서 받은 nextCursor. 넣지 않으면 처음부터',
     })
     after?: string | null,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
   ): Promise<CommentPage> {
     const cursor = parseAfter(after);
     return this.commentsService.list(
       itemId,
       cursor,
       await this.sessionService.findUserId(req),
+      language,
     );
   }
 
@@ -48,10 +52,13 @@ export class CommentsResolver {
   async myComment(
     @Context('req') req: Request,
     @Args('itemId', { type: () => Int }) itemId: number,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
   ): Promise<Comment | null> {
     return this.commentsService.findMine(
       itemId,
       await this.sessionService.findUserId(req),
+      language,
     );
   }
 
