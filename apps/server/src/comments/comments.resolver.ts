@@ -10,10 +10,17 @@ import {
   CreateCommentArgs,
   parseAfter,
   parseCreateCommentArgs,
+  parseRecentCommentsArgs,
   parseUpdateCommentArgs,
+  RecentCommentsArgs,
   UpdateCommentArgs,
 } from './comment-args.js';
-import { Comment, CommentPage } from './comment.model.js';
+import {
+  Comment,
+  CommentPage,
+  CommentWithItem,
+  MyCommentPage,
+} from './comment.model.js';
 import { CommentsService } from './comments.service.js';
 
 @Resolver(() => Comment)
@@ -59,6 +66,39 @@ export class CommentsResolver {
       itemId,
       await this.sessionService.findUserId(req),
       language,
+    );
+  }
+
+  @Query(() => MyCommentPage, {
+    description:
+      '로그인한 회원이 쓴 댓글. 10개씩 돌려준다. 고른 언어에서 볼 수 없는 아이템의 댓글은 뺀다.',
+  })
+  @UseGuards(LoginGuard)
+  myComments(
+    @LoginUser() user: User,
+    @Args('after', {
+      type: () => String,
+      nullable: true,
+      description: '앞에서 받은 nextCursor. 넣지 않으면 처음부터',
+    })
+    after?: string | null,
+    @Args('language', { type: () => Language, ...LANGUAGE_OPTIONS })
+    language?: Language | null,
+  ): Promise<MyCommentPage> {
+    return this.commentsService.listMine(user.id, parseAfter(after), language);
+  }
+
+  @Query(() => [CommentWithItem], {
+    description:
+      '메인에 보여줄 최근 댓글. 최신순이고, 너무 짧은 글과 같은 내용, 같은 아이템의 댓글은 뺀다.',
+  })
+  async recentComments(
+    @Context('req') req: Request,
+    @Args() args: RecentCommentsArgs,
+  ): Promise<CommentWithItem[]> {
+    return this.commentsService.listRecent(
+      parseRecentCommentsArgs(args),
+      await this.sessionService.findUserId(req),
     );
   }
 

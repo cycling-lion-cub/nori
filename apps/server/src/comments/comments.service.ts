@@ -1,20 +1,32 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { and } from '@nori/database';
 import { db } from '#prisma/db.js';
 import { AppError, isForeignKeyViolation } from '#errors';
-import type { Language } from '../common/language.js';
+import { Language } from '../common/language.js';
 import type { Likes } from '../common/likes.model.js';
 import { FestivalStatus } from '../places/festival-status.js';
+import { ItemType } from '../places/item.model.js';
 import { ItemsService } from '../places/items.service.js';
+import { isVisible, TRANSLATION_LANGUAGE } from '../places/visible-item.js';
 import { koreanDate } from '../common/korean-date.js';
 import {
   type CommentCursor,
   type CreateCommentArgs,
+  type RecentCommentsArgs,
   toCursor,
   type UpdateCommentArgs,
 } from './comment-args.js';
-import type { Comment, CommentPage } from './comment.model.js';
+import type {
+  Comment,
+  CommentPage,
+  CommentWithItem,
+  MyCommentPage,
+} from './comment.model.js';
+import { pickRecentComments } from './recent-comments.js';
 
 const PAGE_SIZE = 10;
+// 메인에 보여줄 댓글을 고를 때 살펴보는 최근 댓글의 수
+const RECENT_SCAN_SIZE = 100;
 
 @Injectable()
 export class CommentsService {
@@ -48,6 +60,46 @@ export class CommentsService {
       comments: page.map(toComment),
       nextCursor: rows.length > PAGE_SIZE ? toCursor(page.at(-1)!) : null,
     };
+  }
+
+  // 고른 언어에서 볼 수 있는 아이템에 쓴 댓글. 아이템의 이름과 링크를 함께 보여준다.
+  async listMine(
+    userId: number,
+    after?: CommentCursor | null,
+    language?: Language | null,
+  ): Promise<MyCommentPage> {
+    const mine = selectCommentWithItem(language, userId).where({ userId });
+    const sorted = mine.orderBy([
+      (comment) => comment.createdAt.desc(),
+      (comment) => comment.id.desc(),
+    ]);
+    const [rows, { totalCount }] = await Promise.all([
+      (after ? sorted.cursor(after) : sorted).limit(PAGE_SIZE + 1).all(),
+      mine.aggregate((aggregate) => ({ totalCount: aggregate.count() })),
+    ]);
+    const page = rows.slice(0, PAGE_SIZE);
+    return {
+      comments: page.map((row) => toCommentWithItem(row, language)),
+      nextCursor: rows.length > PAGE_SIZE ? toCursor(page.at(-1)!) : null,
+      totalCount,
+    };
+  }
+
+  async listRecent(
+    { limit, language }: RecentCommentsArgs,
+    userId?: number,
+  ): Promise<CommentWithItem[]> {
+    const rows = await selectCommentWithItem(language, userId)
+      .orderBy([
+        (comment) => comment.createdAt.desc(),
+        (comment) => comment.id.desc(),
+      ])
+      .limit(RECENT_SCAN_SIZE)
+      .all();
+    return pickRecentComments(
+      rows.map((row) => toCommentWithItem(row, language)),
+      limit,
+    );
   }
 
   async findMine(
@@ -161,6 +213,27 @@ function selectComment(userId?: number) {
     );
 }
 
+type CommentWithItemRow = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof selectCommentWithItem>['first']>>
+>;
+
+// 고른 언어에서 볼 수 있는 아이템의 댓글만 남긴다.
+function selectCommentWithItem(language?: Language | null, userId?: number) {
+  return selectComment(userId)
+    .include('place', (place) =>
+      place
+        .select('id', 'type', 'nameKo')
+        .include('translations', (translations) =>
+          translations.where({ language: TRANSLATION_LANGUAGE }).select('name'),
+        ),
+    )
+    .where((comment) =>
+      comment.place.some((place) =>
+        and(place.type.in(Object.values(ItemType)), isVisible(place, language)),
+      ),
+    );
+}
+
 async function checkAuthor(id: number, userId: number): Promise<void> {
   if ((await findAuthorId(id)) !== userId) throw new AppError('FORBIDDEN');
 }
@@ -182,5 +255,22 @@ function toComment({ user, likes, editedAt, ...row }: CommentRow): Comment {
     isEdited: editedAt !== null,
     likeCount: likes.likeCount,
     isLiked: likes.myLikeCount > 0,
+  };
+}
+
+function toCommentWithItem(
+  { place, ...row }: CommentWithItemRow,
+  language?: Language | null,
+): CommentWithItem {
+  // 댓글이 있는 장소는 지울 수 없어 항상 있고, 영어 번역은 isVisible에서 확인했다.
+  const { id, type, nameKo, translations } = place!;
+  return {
+    ...toComment(row),
+    item: {
+      id,
+      type: type === 'FESTIVAL' ? ItemType.FESTIVAL : ItemType.ATTRACTION,
+      name: language === Language.KO ? nameKo : translations[0].name,
+      nameKo,
+    },
   };
 }
