@@ -54,6 +54,14 @@ export function regionLabel(
   return REGION_LABELS.get(code ?? '')?.[language ?? Language.EN] ?? null;
 }
 
+// 이름마다 코드가 하나라, 어느 언어의 이름이든 코드로 되돌릴 수 있다.
+export function regionCodeOf(label: string | null): string | null {
+  const found = [...REGION_LABELS].find(
+    ([, { EN, KO }]) => label === EN || label === KO,
+  );
+  return found?.[0] ?? null;
+}
+
 export function categoryLabel(
   code: string | null,
   language?: Language | null,

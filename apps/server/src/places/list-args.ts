@@ -1,4 +1,4 @@
-import { ArgsType, Field, registerEnumType } from '@nestjs/graphql';
+import { ArgsType, Field, OmitType, registerEnumType } from '@nestjs/graphql';
 import { z } from 'zod';
 import { FestivalStatus } from './festival-status.js';
 import { categoryLabel, regionLabel } from './item-labels.js';
@@ -53,6 +53,13 @@ class ListArgs extends PageArgs {
     description: '시·도의 코드. itemFilters의 regions에 있는 값',
   })
   region?: string | null;
+
+  @Field(() => [String], {
+    nullable: true,
+    description:
+      '시·도의 코드 여러 개. 하나라도 맞으면 넣는다. 비어 있으면 고르지 않은 것으로 본다.',
+  })
+  regions?: string[] | null;
 }
 
 @ArgsType()
@@ -97,6 +104,21 @@ export class AttractionsArgs extends ListArgs {
   sort?: AttractionSort | null;
 }
 
+// 지역별 개수는 목록의 조건에서 지역만 뺀 것으로 센다.
+@ArgsType()
+export class FestivalRegionCountsArgs extends OmitType(
+  FestivalsArgs,
+  ['page', 'pageSize', 'region', 'regions', 'sort'] as const,
+  ArgsType,
+) {}
+
+@ArgsType()
+export class AttractionRegionCountsArgs extends OmitType(
+  AttractionsArgs,
+  ['page', 'pageSize', 'region', 'regions', 'sort'] as const,
+  ArgsType,
+) {}
+
 @ArgsType()
 export class LikedItemsArgs extends PageArgs {
   @Field(() => ItemType)
@@ -116,6 +138,7 @@ const listArgsSchema = pageArgsSchema.extend({
     .refine((search) => !search.includes('\0'))
     .nullish(),
   region: regionSchema.nullish(),
+  regions: z.array(regionSchema).nullish(),
 });
 
 const dateSchema = z.iso
@@ -141,10 +164,22 @@ const PERIOD_ERROR = {
   message: '끝 날짜가 시작 날짜보다 빠릅니다.',
 };
 
+const NOT_FOR_REGION_COUNTS = {
+  page: true,
+  pageSize: true,
+  region: true,
+  regions: true,
+  sort: true,
+} as const;
+
 const festivalsArgsSchema = festivalFields.refine(
   isPeriodInOrder,
   PERIOD_ERROR,
 );
+
+const festivalRegionCountsArgsSchema = festivalFields
+  .omit(NOT_FOR_REGION_COUNTS)
+  .refine(isPeriodInOrder, PERIOD_ERROR);
 
 const attractionsArgsSchema = listArgsSchema.extend({
   category: z
@@ -153,6 +188,10 @@ const attractionsArgsSchema = listArgsSchema.extend({
     .nullish(),
   sort: z.enum(AttractionSort).nullish(),
 });
+
+const attractionRegionCountsArgsSchema = attractionsArgsSchema.omit(
+  NOT_FOR_REGION_COUNTS,
+);
 
 const likedItemsArgsSchema = pageArgsSchema.extend({
   type: z.enum(ItemType),
@@ -164,6 +203,18 @@ export function parseFestivalsArgs(args: FestivalsArgs): FestivalsArgs {
 
 export function parseAttractionsArgs(args: AttractionsArgs): AttractionsArgs {
   return parseArgs(attractionsArgsSchema, args);
+}
+
+export function parseFestivalRegionCountsArgs(
+  args: FestivalRegionCountsArgs,
+): FestivalRegionCountsArgs {
+  return parseArgs(festivalRegionCountsArgsSchema, args);
+}
+
+export function parseAttractionRegionCountsArgs(
+  args: AttractionRegionCountsArgs,
+): AttractionRegionCountsArgs {
+  return parseArgs(attractionRegionCountsArgsSchema, args);
 }
 
 export function parseLikedItemsArgs(args: LikedItemsArgs): LikedItemsArgs {

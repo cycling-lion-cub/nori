@@ -1,5 +1,14 @@
 import { Inject, UseGuards } from '@nestjs/common';
-import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Int,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import type { Request } from 'express';
 import { LoginGuard, LoginUser } from '#guards';
 import { SessionService } from '../auth/session.service.js';
@@ -12,17 +21,22 @@ import {
   parseFestivalCalendarArgs,
 } from './calendar-args.js';
 import { FestivalCalendar } from './festival-calendar.model.js';
-import { itemFilters } from './item-labels.js';
+import { itemFilters, regionCodeOf } from './item-labels.js';
 import { Item, ItemFilters, ItemPage } from './item.model.js';
 import { ItemsService } from './items.service.js';
 import {
+  AttractionRegionCountsArgs,
   AttractionsArgs,
+  FestivalRegionCountsArgs,
   FestivalsArgs,
   LikedItemsArgs,
+  parseAttractionRegionCountsArgs,
   parseAttractionsArgs,
+  parseFestivalRegionCountsArgs,
   parseFestivalsArgs,
   parseLikedItemsArgs,
 } from './list-args.js';
+import { RegionCount } from './region-count.model.js';
 
 @Resolver(() => Item)
 export class ItemsResolver {
@@ -59,6 +73,18 @@ export class ItemsResolver {
     );
   }
 
+  @Query(() => [RegionCount], {
+    description:
+      '시·도마다 festivals의 건수. 지역이 아닌 조건은 festivals와 같다. 0인 시·도도 넣는다.',
+  })
+  festivalRegionCounts(
+    @Args() args: FestivalRegionCountsArgs,
+  ): Promise<RegionCount[]> {
+    return this.itemsService.countFestivalsByRegion(
+      parseFestivalRegionCountsArgs(args),
+    );
+  }
+
   @Query(() => ItemPage, { description: '관광지' })
   async attractions(
     @Context('req') req: Request,
@@ -68,6 +94,18 @@ export class ItemsResolver {
       parseAttractionsArgs(args),
       koreanDate(),
       await this.sessionService.findUserId(req),
+    );
+  }
+
+  @Query(() => [RegionCount], {
+    description:
+      '시·도마다 attractions의 건수. 지역이 아닌 조건은 attractions와 같다. 0인 시·도도 넣는다.',
+  })
+  attractionRegionCounts(
+    @Args() args: AttractionRegionCountsArgs,
+  ): Promise<RegionCount[]> {
+    return this.itemsService.countAttractionsByRegion(
+      parseAttractionRegionCountsArgs(args),
     );
   }
 
@@ -104,6 +142,14 @@ export class ItemsResolver {
       await this.sessionService.findUserId(req),
       language,
     );
+  }
+
+  @ResolveField(() => String, {
+    nullable: true,
+    description: '시·도의 코드. region이 null이면 null',
+  })
+  regionCode(@Parent() { region }: Item): string | null {
+    return regionCodeOf(region);
   }
 
   @Mutation(() => Likes, {

@@ -8,16 +8,19 @@ import type { FestivalCalendarArgs } from './calendar-args.js';
 import { koreanCoordinates } from './coordinates.js';
 import type { FestivalCalendar } from './festival-calendar.model.js';
 import { FestivalStatus, festivalStatus } from './festival-status.js';
-import { categoryLabel, regionLabel } from './item-labels.js';
+import { categoryLabel, itemFilters, regionLabel } from './item-labels.js';
 import { type Item, type ItemPage, ItemType } from './item.model.js';
 import {
+  type AttractionRegionCountsArgs,
   type AttractionsArgs,
   AttractionSort,
+  type FestivalRegionCountsArgs,
   type FestivalsArgs,
   FestivalSort,
   type LikedItemsArgs,
 } from './list-args.js';
 import type { PageArgs } from './page-args.js';
+import type { RegionCount } from './region-count.model.js';
 import { isVisible, TRANSLATION_LANGUAGE } from './visible-item.js';
 import { toVisitInfo } from './visit-info.js';
 
@@ -37,6 +40,14 @@ export class ItemsService {
       today,
       userId,
     );
+  }
+
+  // 지역마다 센 수는 listFestivals에 그 지역을 넣은 건수와 같다.
+  countFestivalsByRegion(
+    args: FestivalRegionCountsArgs,
+    today = koreanDate(),
+  ): Promise<RegionCount[]> {
+    return countByRegion(findFestivals(args, today), args.language);
   }
 
   // 날짜마다 센 수는 listFestivals에 from과 to를 그날로 넣은 건수와 같다.
@@ -82,6 +93,13 @@ export class ItemsService {
             (place) => place.id.asc(),
           ]);
     return findPage(sorted, args, today, userId);
+  }
+
+  // 지역마다 센 수는 listAttractions에 그 지역을 넣은 건수와 같다.
+  countAttractionsByRegion(
+    args: AttractionRegionCountsArgs,
+  ): Promise<RegionCount[]> {
+    return countByRegion(findAttractions(args), args.language);
   }
 
   // 회원이 좋아요를 누른 아이템. 끝난 축제도 넣는다.
@@ -161,15 +179,15 @@ function visibleItems(
   );
 }
 
-// 지역을 뺀 축제의 조건
-function findFestivals(args: FestivalsArgs, today: string): Places {
+// 목록과 지역별 개수가 함께 쓰는, 지역을 뺀 축제의 조건
+function findFestivals(args: FestivalRegionCountsArgs, today: string): Places {
   const { search, status, from, to, language } = args;
   const festivals = visibleItems([ItemType.FESTIVAL], language, search);
   return wherePeriod(whereStatus(festivals, status, today), from, to);
 }
 
-// 지역을 뺀 관광지의 조건
-function findAttractions(args: AttractionsArgs): Places {
+// 목록과 지역별 개수가 함께 쓰는, 지역을 뺀 관광지의 조건
+function findAttractions(args: AttractionRegionCountsArgs): Places {
   const { search, category, language } = args;
   const attractions = visibleItems([ItemType.ATTRACTION], language, search);
   return category ? attractions.where({ category1: category }) : attractions;
@@ -177,9 +195,31 @@ function findAttractions(args: AttractionsArgs): Places {
 
 function whereRegion(
   places: Places,
-  { region }: Pick<FestivalsArgs, 'region'>,
+  { region, regions }: Pick<FestivalsArgs, 'region' | 'regions'>,
 ): Places {
-  return region ? places.where({ regionCode: region }) : places;
+  let result = places;
+  if (region) result = result.where({ regionCode: region });
+  if (regions?.length) {
+    result = result.where((place) => place.regionCode.in(regions));
+  }
+  return result;
+}
+
+// 필터에서 고를 시·도를 모두 같은 순서로 돌려준다.
+async function countByRegion(
+  places: Places,
+  language?: Language | null,
+): Promise<RegionCount[]> {
+  const rows = await places
+    .groupBy('regionCode')
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
+  const counts = new Map(
+    rows.map(({ regionCode, count }) => [regionCode, count]),
+  );
+  return itemFilters(language).regions.map((region) => ({
+    ...region,
+    count: counts.get(region.code) ?? 0,
+  }));
 }
 
 // LIKE에서 특별한 뜻이 있는 기호를 글자 그대로 찾게 한다.
