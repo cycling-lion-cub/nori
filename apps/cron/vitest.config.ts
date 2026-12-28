@@ -17,6 +17,7 @@ const testEnv = {
   NODE_ENV: 'test',
   DATABASE_URL: testDatabaseUrl.href,
   TOUR_API_KEY: '',
+  TOUR_API_CALL_LIMIT: '',
   GEMINI_API_KEY: '',
   GEMINI_MODEL: '',
 };

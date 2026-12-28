@@ -42,12 +42,12 @@
     "sync:places": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY"]
+      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY", "TOUR_API_CALL_LIMIT"]
     },
     "sync:details": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY"]
+      "passThroughEnv": ["DATABASE_URL", "TOUR_API_KEY", "TOUR_API_CALL_LIMIT"]
     },
     "sync:daily": {
       "dependsOn": ["^build"],
@@ -55,6 +55,7 @@
       "passThroughEnv": [
         "DATABASE_URL",
         "TOUR_API_KEY",
+        "TOUR_API_CALL_LIMIT",
         "GEMINI_API_KEY",
         "GEMINI_MODEL"
       ]
@@ -65,6 +66,7 @@
       "passThroughEnv": [
         "DATABASE_URL",
         "TOUR_API_KEY",
+        "TOUR_API_CALL_LIMIT",
         "GEMINI_API_KEY",
         "GEMINI_MODEL"
       ]
@@ -75,6 +77,7 @@
       "passThroughEnv": [
         "DATABASE_URL",
         "TOUR_API_KEY",
+        "TOUR_API_CALL_LIMIT",
         "GEMINI_API_KEY",
         "GEMINI_MODEL"
       ]

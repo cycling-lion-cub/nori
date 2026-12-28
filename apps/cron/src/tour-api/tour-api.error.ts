@@ -13,8 +13,8 @@ export class TourApiError extends Error {
 
 // 하루 한도에 닿음. 다시 시도하지 않고 멈췄다가 다음 실행에서 이어서 한다.
 export class TourApiLimitError extends TourApiError {
-  constructor(operation: string) {
-    super(operation, '하루 호출 한도에 닿았습니다.');
+  constructor(operation: string, reason = '하루 호출 한도에 닿았습니다.') {
+    super(operation, reason);
     this.name = 'TourApiLimitError';
   }
 }

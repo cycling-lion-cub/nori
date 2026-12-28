@@ -46,6 +46,9 @@ const envelopeSchema = z.union([
 // 날짜는 모두 한국 날짜이고 YYYY-MM-DD로 받는다.
 @Injectable()
 export class TourApiService {
+  // 이번 실행에서 TourAPI를 부른 횟수. 실패한 호출도 센다.
+  private calls = 0;
+
   // modifiedDate를 넣으면 그날 하루에 바뀐 장소만 받는다.
   // isHidden을 넣지 않으면 숨김 처리된 장소도 함께 받는다.
   async listPlaces({
@@ -191,6 +194,15 @@ export class TourApiService {
     }
     // 키에 %가 있으면 이미 인코딩된 값이다.
     const serviceKey = key.includes('%') ? key : encodeURIComponent(key);
+
+    // 하루 한도를 다 쓰기 전에 멈춘다. 다음 실행에서 이어서 한다.
+    if (this.calls >= config.TOUR_API_CALL_LIMIT) {
+      throw new TourApiLimitError(
+        operation,
+        `정해 둔 호출 수 ${config.TOUR_API_CALL_LIMIT}번을 다 썼습니다.`,
+      );
+    }
+    this.calls += 1;
 
     try {
       const response = await fetch(

@@ -299,6 +299,53 @@ describe('TourAPI', () => {
     });
   });
 
+  describe('실행당 호출 수 상한', () => {
+    afterEach(() => {
+      config.TOUR_API_CALL_LIMIT = 950;
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    test('상한에 닿으면 부르지 않고 한도 에러를 낸다', async () => {
+      config.TOUR_API_CALL_LIMIT = 2;
+      const limited = new TourApiService();
+      reply(success([]));
+      reply(success([]));
+      await limited.listPlaces(PAGE);
+      await limited.listPlaces(PAGE);
+
+      await expect(limited.listPlaces(PAGE)).rejects.toThrow(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    test.each<[string, number]>([
+      ['', 950],
+      ['10', 10],
+    ])('TOUR_API_CALL_LIMIT="%s"이면 %i번이다', async (value, limit) => {
+      vi.stubEnv('TOUR_API_CALL_LIMIT', value);
+      vi.resetModules();
+      const loaded = await import('#config');
+      expect(loaded.config.TOUR_API_CALL_LIMIT).toBe(limit);
+    });
+
+    test.each(['0', '-1', '1.5', 'many'])(
+      'TOUR_API_CALL_LIMIT="%s"이면 실행하지 않는다',
+      async (value) => {
+        const exit = vi
+          .spyOn(process, 'exit')
+          .mockImplementation(() => undefined as never);
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.stubEnv('TOUR_API_CALL_LIMIT', value);
+        vi.resetModules();
+        await import('#config');
+
+        expect(exit).toHaveBeenCalledWith(1);
+        exit.mockRestore();
+        log.mockRestore();
+      },
+    );
+  });
+
   describe('에러', () => {
     async function failure() {
       const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
