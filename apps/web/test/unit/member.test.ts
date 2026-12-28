@@ -2,7 +2,7 @@ import { refresh } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteMyAccount, updateMyName } from '@/features/auth/actions';
 import * as authApi from '@/features/auth/api';
-import { validateName } from '@/features/auth/rules';
+import { firstLetter, validateName } from '@/features/auth/rules';
 import { fetchLikedContents } from '@/features/contents/api';
 import { setCommentLike, setItemLike } from '@/features/likes/actions';
 import * as likesApi from '@/features/likes/api';
@@ -63,8 +63,27 @@ describe('이름', () => {
     ['가'.repeat(31), '30자 이하로 입력해 주세요.'],
     ['', '이름을 입력해 주세요.'],
     [' \0 ', '이름을 입력해 주세요.'],
+    // 폭 없는 공백, 한글 채움 문자, 빈 점자
+    ['\u200B', '이름을 입력해 주세요.'],
+    ['\u3164\u3164', '이름을 입력해 주세요.'],
+    ['\u2800', '이름을 입력해 주세요.'],
+    ['\u200B민', null],
+    ['🎉', null],
   ])('%j → %s', (name, expected) => {
     expect(validateName(name)).toBe(expected);
+  });
+
+  it.each([
+    ['nori', 'N'],
+    [' 노리', '노'],
+    ['🎉party', '🎉'],
+    ['👨‍👩‍👧 가족', '👨‍👩‍👧'],
+    ['🇰🇷', '🇰🇷'],
+    ['e\u0301cole', 'E\u0301'],
+    ['\u200B\u3164민', '민'],
+    ['\u200B', ''],
+  ])('%j의 첫 글자는 %j', (name, expected) => {
+    expect(firstLetter(name)).toBe(expected);
   });
 
   it('다듬은 이름을 저장하고 화면을 다시 받는다', async () => {
@@ -98,6 +117,15 @@ describe('탈퇴', () => {
     expect(deleteCookie).not.toHaveBeenCalled();
 
     await expect(deleteMyAccount()).resolves.toMatchObject({ ok: true });
+    expect(deleteCookie).toHaveBeenCalledWith('nori_session');
+  });
+
+  it('이미 로그인이 풀려 있으면 쓸 수 없는 쿠키도 지운다', async () => {
+    vi.mocked(authApi.deleteAccount).mockRejectedValueOnce(loggedOut);
+    await expect(deleteMyAccount()).resolves.toEqual({
+      ok: false,
+      code: 'UNAUTHENTICATED',
+    });
     expect(deleteCookie).toHaveBeenCalledWith('nori_session');
   });
 });

@@ -82,6 +82,11 @@ it.each([
   [7, 9, 'high'],
   [9, 9, 'high'],
   [1, 1, 'high'],
+  [1, 2, 'mid'],
+  [2, 2, 'high'],
+  [1, 3, 'low'],
+  [2, 3, 'mid'],
+  [3, 3, 'high'],
 ])('%i개, 가장 많은 날 %i개: %s', (count, max, shade) => {
   expect(shadeOf(count, max)).toBe(shade);
 });
