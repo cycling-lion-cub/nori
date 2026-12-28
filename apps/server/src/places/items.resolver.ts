@@ -22,7 +22,7 @@ import {
 } from './calendar-args.js';
 import { FestivalCalendar } from './festival-calendar.model.js';
 import { itemFilters, regionCodeOf } from './item-labels.js';
-import { Item, ItemFilters, ItemPage } from './item.model.js';
+import { Item, ItemFilters, ItemPage, ItemPhoto } from './item.model.js';
 import { ItemsService } from './items.service.js';
 import {
   AttractionRegionCountsArgs,
@@ -150,6 +150,15 @@ export class ItemsResolver {
   })
   regionCode(@Parent() { region }: Item): string | null {
     return regionCodeOf(region);
+  }
+
+  // 아이템마다 따로 읽으므로 상세에서만 요청한다.
+  @ResolveField(() => [ItemPhoto], {
+    description:
+      '대표 사진과 추가 사진을 저작권과 함께. 대표 사진이 맨 앞이다. 상세 화면에서만 요청한다.',
+  })
+  photos(@Parent() { id }: Item): Promise<ItemPhoto[]> {
+    return this.itemsService.listPhotos(id);
   }
 
   @Mutation(() => Likes, {

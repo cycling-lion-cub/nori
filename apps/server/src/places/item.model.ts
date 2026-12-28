@@ -26,6 +26,19 @@ export class VisitInfoEntry {
 }
 
 @ObjectType()
+export class ItemPhoto {
+  @Field(() => String, { description: '사진의 주소' })
+  url: string;
+
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'TourAPI가 준 공공누리 유형 그대로의 값. 예: Type1, Type3. 모르면 null',
+  })
+  copyright: string | null;
+}
+
+@ObjectType()
 export class Item extends Likes {
   @Field(() => Int, { description: 'TourAPI 콘텐츠 ID' })
   id: number;

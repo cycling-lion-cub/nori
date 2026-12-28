@@ -9,7 +9,12 @@ import { koreanCoordinates } from './coordinates.js';
 import type { FestivalCalendar } from './festival-calendar.model.js';
 import { FestivalStatus, festivalStatus } from './festival-status.js';
 import { categoryLabel, itemFilters, regionLabel } from './item-labels.js';
-import { type Item, type ItemPage, ItemType } from './item.model.js';
+import {
+  type Item,
+  type ItemPage,
+  type ItemPhoto,
+  ItemType,
+} from './item.model.js';
 import {
   type AttractionRegionCountsArgs,
   type AttractionsArgs,
@@ -129,6 +134,26 @@ export class ItemsService {
     ).first();
     if (!row) throw new AppError('NOT_FOUND');
     return toItem(row, today, language);
+  }
+
+  // 대표 사진을 맨 앞에 놓고 추가 사진을 순서대로 잇는다. 같은 사진은 한 번만 넣는다.
+  async listPhotos(itemId: number): Promise<ItemPhoto[]> {
+    const place = await db.orm.public.Place.where({ id: itemId })
+      .select('imageUrl', 'imageCopyright')
+      .include('images', (images) =>
+        images
+          .select('url', 'copyright')
+          .orderBy((image) => image.sortOrder.asc()),
+      )
+      .first();
+    if (!place) return [];
+    const { imageUrl, imageCopyright, images } = place;
+    const extra = images
+      .filter(({ url }) => url !== imageUrl)
+      .map(({ url, copyright }) => ({ url, copyright }));
+    return imageUrl
+      ? [{ url: imageUrl, copyright: imageCopyright }, ...extra]
+      : extra;
   }
 
   // 시작하지 않은 축제에도 누를 수 있다.
