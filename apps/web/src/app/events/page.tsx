@@ -28,6 +28,7 @@ export default async function EventsPage({
       description={t(
         '겨울 빛축제부터 새해 해맞이까지, 전국의 축제와 행사를 둘러보세요. 지역과 날짜로 골라 여행에 맞는 행사를 찾을 수 있습니다.',
       )}
+      otherView={{ label: t('달력으로 보기'), href: '/events/calendar' }}
       searchParams={searchParams}
     />
   );

@@ -48,6 +48,11 @@ async function loadDetails(): Promise<MetadataRoute.Sitemap> {
 
 const FIXED: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/events`, changeFrequency: 'daily', priority: 1 },
+  {
+    url: `${SITE_URL}/events/calendar`,
+    changeFrequency: 'daily',
+    priority: 0.7,
+  },
   { url: `${SITE_URL}/places`, changeFrequency: 'daily', priority: 0.9 },
   ...(FEATURES.food
     ? [
