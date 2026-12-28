@@ -75,14 +75,14 @@ docker compose up -d server web      # 이미지를 빌드하고 API와 웹을 �
 
 ## 배포 대상: 미정
 
-| 원 레포 | 적혀 있는 안                                                     |
-| ------- | ---------------------------------------------------------------- |
-| 홍균    | 웹은 Vercel, API는 AWS ECS 두 대, 수집은 ECS 예약 실행, DB는 RDS |
-| 경래    | AWS ECR과 ECS, Pulumi                                            |
-| 영환    | AWS 비용 조사                                                    |
-| 하경    | 중간발표는 자신의 컴퓨터. 서버는 최종발표 전에 정한다.           |
+| 원 레포 | 적혀 있는 안                                                                                   |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| 홍균    | 웹은 Vercel, API는 AWS ECS 두 대, 수집은 ECS 예약 실행, DB는 RDS                               |
+| 경래    | AWS ECR과 ECS, Pulumi                                                                          |
+| 영환    | 웹은 Vercel, API는 AWS ECS Fargate, Pulumi. 비용은 [AWS_COST_AND_SCOPE](AWS_COST_AND_SCOPE.md) |
+| 하경    | 중간발표는 자신의 컴퓨터. 서버는 최종발표 전에 정한다.                                         |
 
-비용과 승인이 필요하므로 팀이 정한다([결정 기록](../08_collaboration/DECISIONS.md)). 비용은 `AWS_COST_AND_SCOPE.md`(작성 예정)에 정리한다.
+비용과 승인이 필요하므로 팀이 정한다([결정 기록](../08_collaboration/DECISIONS.md)). AWS의 비용 비교는 [AWS_COST_AND_SCOPE](AWS_COST_AND_SCOPE.md)에 있다.
 
 ### 어디에 배포하든 필요한 것
 
@@ -99,4 +99,4 @@ docker compose up -d server web      # 이미지를 빌드하고 API와 웹을 �
 ## 관련 문서와 출처
 
 - [ARCHITECTURE](../02_architecture/ARCHITECTURE.md), [ROADMAP](../05_enhancement/ROADMAP.md)
-- `하경:docs/environment.md`, `홍균:docs/ARCHITECTURE.md`, `경래:docs/기술스택.md`, `영환:docs/06_infrastructure/AWS_COST_AND_SCOPE.md`([보관 목록](../09_archive/README.md))
+- `하경:docs/environment.md`, `홍균:docs/ARCHITECTURE.md`, `경래:docs/기술스택.md`([보관 목록](../09_archive/README.md))
