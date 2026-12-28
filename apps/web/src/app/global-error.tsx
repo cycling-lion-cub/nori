@@ -7,9 +7,9 @@ import { createT, LANG_COOKIE } from '@/lib/i18n/core';
 export default function GlobalError({ retry }: { retry: () => void }) {
   const lang =
     typeof document !== 'undefined' &&
-    document.cookie.includes(`${LANG_COOKIE}=en`)
-      ? 'en'
-      : 'ko';
+    document.cookie.includes(`${LANG_COOKIE}=ko`)
+      ? 'ko'
+      : 'en';
   const t = createT(lang);
   return (
     <html lang={lang}>
