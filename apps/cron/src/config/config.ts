@@ -7,6 +7,12 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   // 키는 쓰는 명령에서만 필요하므로 없어도 실행된다.
   TOUR_API_KEY: z.string().optional().default(''),
+  // 한 번 실행할 때 TourAPI를 부를 수 있는 횟수. 개발용 키의 하루 한도는 1,000번이다.
+  TOUR_API_CALL_LIMIT: z
+    .string()
+    .optional()
+    .transform((limit) => limit || '950')
+    .pipe(z.coerce.number<string>().int().positive()),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z
     .string()
@@ -20,6 +26,7 @@ const parseEnvironment = () => {
       NODE_ENV: process.env.NODE_ENV,
       DATABASE_URL: process.env.DATABASE_URL,
       TOUR_API_KEY: process.env.TOUR_API_KEY,
+      TOUR_API_CALL_LIMIT: process.env.TOUR_API_CALL_LIMIT,
       GEMINI_API_KEY: process.env.GEMINI_API_KEY,
       GEMINI_MODEL: process.env.GEMINI_MODEL,
     });

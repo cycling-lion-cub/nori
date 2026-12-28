@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { config } from '#config';
 import {
   TourApiError,
@@ -28,7 +29,15 @@ const place = {
 };
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
-const service = new TourApiService();
+// 실제로 기다리지 않고, 기다리려던 시간만 적어 둔다.
+const waits: number[] = [];
+class TestTourApiService extends TourApiService {
+  protected override wait(ms: number) {
+    waits.push(ms);
+    return Promise.resolve();
+  }
+}
+const service = new TestTourApiService();
 
 function reply(body: unknown, status = 200) {
   const text = typeof body === 'string' ? body : JSON.stringify(body);
@@ -52,6 +61,7 @@ describe('TourAPI', () => {
   beforeEach(() => {
     config.TOUR_API_KEY = KEY;
     fetchMock.mockReset();
+    waits.length = 0;
     vi.stubGlobal('fetch', fetchMock);
   });
   afterAll(() => {
@@ -238,7 +248,7 @@ describe('TourAPI', () => {
       const { searchParams } = requestedUrl();
       expect(searchParams.get('modifiedtime')).toBe('20261224');
       expect(searchParams.get('showflag')).toBe('1');
-      expect(searchParams.get('MobileApp')).toBe('AppTest');
+      expect(searchParams.get('MobileApp')).toBe('Nori');
     });
 
     test('조건을 넣지 않으면 보내지 않는다', async () => {
@@ -282,6 +292,56 @@ describe('TourAPI', () => {
     });
   });
 
+  describe('덜 온 응답', () => {
+    const response = (body: unknown) => ({
+      response: { header: { resultCode: '0000' }, body },
+    });
+    beforeEach(() => {
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test.each<[string, unknown]>([
+      ['본문이 null', null],
+      ['totalCount가 없음', { items: '' }],
+      ['totalCount가 null', { items: '', totalCount: null }],
+      ['totalCount가 빈 글자', { items: '', totalCount: '' }],
+      ['전체가 있는데 items가 빈 글자', { items: '', totalCount: 5 }],
+      [
+        '전체가 있는데 목록이 비어 있음',
+        { items: { item: [] }, totalCount: 5 },
+      ],
+    ])('%s: 다시 불러도 같으면 에러다', async (_name, body) => {
+      for (let count = 0; count < 3; count += 1) reply(response(body));
+
+      const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(TourApiError);
+      expect(error).not.toBeInstanceOf(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    test('다시 불러 온전히 받으면 쓴다', async () => {
+      reply(response({ items: '', totalCount: 1 }));
+      reply(success([place]));
+
+      expect((await service.listPlaces(PAGE)).items).toHaveLength(1);
+    });
+
+    test('마지막 페이지를 지난 요청의 빈 목록은 정상이다', async () => {
+      reply(response({ items: '', totalCount: 10 }));
+
+      expect(await service.listPlaces({ pageNo: 2, numOfRows: 10 })).toEqual({
+        items: [],
+        namesWithoutId: [],
+        totalCount: 10,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('한도 초과', () => {
     test.each<[string, unknown, number]>([
       ['HTTP 429', 'API rate limit exceeded', 429],
@@ -292,11 +352,166 @@ describe('TourAPI', () => {
         200,
       ],
     ])('%s', async (_name, body, status) => {
+      // 429는 다시 부르므로 부를 때마다 같은 응답을 준다.
+      reply(body, status);
+      reply(body, status);
       reply(body, status);
       await expect(service.listPlaces(PAGE)).rejects.toBeInstanceOf(
         TourApiLimitError,
       );
     });
+  });
+
+  describe('다시 부르기', () => {
+    const logs: string[] = [];
+    beforeEach(() => {
+      logs.length = 0;
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation((message) => {
+        logs.push(String(message));
+      });
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test.each<[string, () => void]>([
+      ['HTTP 500', () => reply('Unexpected errors', 500)],
+      ['HTTP 503', () => reply('Unavailable', 503)],
+      ['HTTP 429', () => reply('API rate limit exceeded', 429)],
+      [
+        '연결 오류',
+        () => fetchMock.mockRejectedValueOnce(new TypeError('fetch failed')),
+      ],
+    ])('%s 뒤에 성공한다', async (_name, fail) => {
+      fail();
+      reply(success([place]));
+
+      const { items } = await service.listPlaces(PAGE);
+
+      expect(items).toHaveLength(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(waits).toContain(2_000);
+    });
+
+    test('두 번까지 점점 길게 기다리고, 그래도 안 되면 에러다', async () => {
+      // 간격 때문에 기다리는 시간(300ms 단위)과 섞이지 않게 새로 만든다.
+      const fresh = new TestTourApiService();
+      reply('Unexpected errors', 500);
+      reply('Unexpected errors', 500);
+      reply('Unexpected errors', 500);
+
+      await expect(fresh.listPlaces(PAGE)).rejects.toThrow('HTTP 500');
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(waits.filter((ms) => ms >= 2_000)).toEqual([2_000, 4_000]);
+    });
+
+    test.each<[string, unknown, number]>([
+      ['결과 코드 22', { resultCode: '22' }, 200],
+      ['429와 함께 온 결과 코드 22', { resultCode: '22' }, 429],
+      ['다른 결과 코드', { resultCode: '10' }, 200],
+      ['HTTP 401', 'Unauthorized', 401],
+    ])('%s는 다시 부르지 않는다', async (_name, body, status) => {
+      reply(body, status);
+
+      await expect(service.listPlaces(PAGE)).rejects.toThrow(TourApiError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(logs).toEqual([]);
+    });
+
+    test('다시 부른 것도 호출 수에 넣는다', async () => {
+      config.TOUR_API_CALL_LIMIT = 2;
+      const limited = new TestTourApiService();
+      reply('Unexpected errors', 500);
+      reply('Unexpected errors', 500);
+
+      await expect(limited.listPlaces(PAGE)).rejects.toThrow(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      config.TOUR_API_CALL_LIMIT = 950;
+    });
+
+    test('로그와 에러에 키가 든 주소를 남기지 않는다', async () => {
+      fetchMock.mockImplementation((url) =>
+        Promise.reject(new TypeError(`fetch failed: ${url}`)),
+      );
+
+      const error = await service.listPlaces(PAGE).catch((e: unknown) => e);
+
+      const written = [...logs, (error as TourApiError).message].join('\n');
+      expect(logs).toHaveLength(2);
+      for (const secret of [KEY, encodeURIComponent(KEY), 'serviceKey']) {
+        expect(written).not.toContain(secret);
+      }
+    });
+  });
+
+  describe('요청 간격', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('앞 요청과 300ms 이상 떨어뜨려 보낸다', async () => {
+      const spaced = new TestTourApiService();
+      for (let count = 0; count < 3; count += 1) reply(success([]));
+
+      await spaced.listPlaces(PAGE);
+      expect(waits).toEqual([]);
+      vi.advanceTimersByTime(100);
+      await spaced.listPlaces(PAGE);
+      expect(waits).toEqual([200]);
+      vi.advanceTimersByTime(1_000);
+      await spaced.listPlaces(PAGE);
+      expect(waits).toEqual([200]);
+    });
+  });
+
+  describe('실행당 호출 수 상한', () => {
+    afterEach(() => {
+      config.TOUR_API_CALL_LIMIT = 950;
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    test('상한에 닿으면 부르지 않고 한도 에러를 낸다', async () => {
+      config.TOUR_API_CALL_LIMIT = 2;
+      const limited = new TestTourApiService();
+      reply(success([]));
+      reply(success([]));
+      await limited.listPlaces(PAGE);
+      await limited.listPlaces(PAGE);
+
+      await expect(limited.listPlaces(PAGE)).rejects.toThrow(TourApiLimitError);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    test.each<[string, number]>([
+      ['', 950],
+      ['10', 10],
+    ])('TOUR_API_CALL_LIMIT="%s"이면 %i번이다', async (value, limit) => {
+      vi.stubEnv('TOUR_API_CALL_LIMIT', value);
+      vi.resetModules();
+      const loaded = await import('#config');
+      expect(loaded.config.TOUR_API_CALL_LIMIT).toBe(limit);
+    });
+
+    test.each(['0', '-1', '1.5', 'many'])(
+      'TOUR_API_CALL_LIMIT="%s"이면 실행하지 않는다',
+      async (value) => {
+        const exit = vi
+          .spyOn(process, 'exit')
+          .mockImplementation(() => undefined as never);
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.stubEnv('TOUR_API_CALL_LIMIT', value);
+        vi.resetModules();
+        await import('#config');
+
+        expect(exit).toHaveBeenCalledWith(1);
+        exit.mockRestore();
+        log.mockRestore();
+      },
+    );
   });
 
   describe('에러', () => {
@@ -317,6 +532,8 @@ describe('TourAPI', () => {
     });
 
     test('서버 오류', async () => {
+      reply('Unexpected errors', 500);
+      reply('Unexpected errors', 500);
       reply('Unexpected errors', 500);
       expect(await failure()).toContain('HTTP 500');
     });
