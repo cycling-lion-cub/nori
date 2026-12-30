@@ -304,13 +304,17 @@ export const EN: Record<string, string> = {
     'Hi! Ask me anything about your winter trip.',
   '지금은 찾을 수 없어요. 잠시 후 다시 물어봐 주세요.':
     'I can’t search right now. Please try again in a moment.',
-  '나랑 같이 축제 보러 갈래…?': 'Wanna go to a festival with me…?',
-  '눈 오는데… 나 혼자 두고 갈 거야?': "It's snowing… are you leaving me alone?",
-  '맛있는 거 먹으러 갈까? 너랑.':
-    'Shall we grab something tasty? Just you and me.',
-  '궁금한 거 있어? 난 네가 궁금한데.':
-    "Curious about something? I'm curious about you.",
-  '춥지? 내 목도리 반 나눠 줄게.': "Cold? I'll share my scarf with you.",
+  '뭐 찾고 계세요? 제가 도와드릴게요!': 'Looking for something? I can help!',
+  '이번 주말에 갈 축제, 같이 찾아볼까요?':
+    'Shall we find a festival for this weekend?',
+  '여행 날짜를 골라 보세요. 그날 축제를 보여 드릴게요!':
+    'Got your dates? Pick a day to see its festivals!',
+  '어느 지역이 궁금하세요? 같이 골라 봐요!':
+    'Which area are you curious about? Let’s pick one!',
+  '교통카드나 긴급 전화도 알려 드려요!':
+    'I also know about transit cards and emergency numbers!',
+  '궁금한 게 있으면 저한테 물어보세요!': 'Got a question? Just ask me!',
+  '캐릭터 멈추기': 'Keep character still',
   '장소 500m 안에서 받을 수 있어요. 위치는 확인에만 쓰고 저장하지 않아요.':
     'Available within 500 m. Your location is only used to check and is not saved.',
   '방문 도장은 행사 기간에만 받을 수 있어요.':
@@ -685,7 +689,54 @@ export const EN: Record<string, string> = {
     'We couldn’t load the calendar. Please try again in a moment.',
   '이날의 축제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
     'We couldn’t load the festivals on this date. Please try again in a moment.',
-  // 새 탭
+  // 랜딩과 추천 화면(시안)
+  '노리 소개': 'About Nori',
+  '음식점 추천받기': 'Pick a restaurant',
+  '카페 추천받기': 'Pick a cafe',
+  '찾지 마세요.': 'Stop searching.',
+  '노리가 골라 드려요.': 'Nori picks for you.',
+  '축제, 여행지, 음식점, 카페까지. 몇 번만 고르면 돼요.':
+    'Festivals, sights, food and cafes across Korea, in just a few taps.',
+  '가고 싶은 곳은 많은데 찾다가 지치죠.': 'So many places. Too much searching.',
+  '노리가 전부 담아 둘게요.': 'Nori keeps them all in one pouch.',
+  '딱 맞는 것만 꺼내 드려요.': 'Then pulls out the ones for you.',
   음식점: 'Restaurants',
   카페: 'Cafes',
+  '음식점 추천': 'Restaurant picks',
+  '카페 추천': 'Cafe picks',
+  '원하는 음식점을 찾아 드릴게요.': 'Let me find you a restaurant.',
+  '마음에 드는 카페를 찾아 드릴게요.': 'Let me find you a cafe you’ll love.',
+  '{n}가지만 여쭤볼게요.': 'Just {n} quick questions.',
+  '좋아요, 시작할게요': 'Sure, let’s go',
+  '지난번처럼 골라 주세요': 'Same as last time',
+  이전으로: 'Back',
+  '주머니에서 꺼내는 중이에요…': 'Rummaging through my pouch…',
+  '이런 곳은 어떠세요?': 'How about these?',
+  '시안용 샘플이에요. 실제 가게가 아닙니다.':
+    'Sample data for this prototype. These are not real places.',
+  샘플: 'Sample',
+  '다른 곳도 꺼내 주세요': 'Show me others',
+  '다시 고를게요': 'Start over',
+  '어디로 가세요?': 'Where are you headed?',
+  전주: 'Jeonju',
+  '어디든 좋아요': 'Anywhere',
+  '지금 뭐가 끌리세요?': 'What are you craving?',
+  '따끈한 국물': 'Warm soup',
+  '지글지글 구이': 'Sizzling grill',
+  '길거리 음식': 'Street food',
+  '가볍고 담백한 것': 'Something light',
+  '못 드시는 게 있나요?': 'Anything you don’t eat?',
+  '다 잘 먹어요': 'I eat everything',
+  '채식만 해요': 'I’m vegetarian',
+  '돼지고기는 빼 주세요': 'No pork, please',
+  '어떤 시간을 보내고 싶으세요?': 'What kind of break do you want?',
+  '풍경 보며 쉬기': 'Enjoy a view',
+  '디저트 먹기': 'Have dessert',
+  '한옥에서 느긋하게': 'Relax in a hanok',
+  '조용히 일하기': 'Work quietly',
+  '뭐 드실래요?': 'What would you like to drink?',
+  커피: 'Coffee',
+  전통차: 'Korean tea',
+  '달콤한 음료': 'Something sweet',
+  '아무거나 좋아요': 'Anything is fine',
 };
