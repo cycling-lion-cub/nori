@@ -1,0 +1,61 @@
+import { style } from '@vanilla-extract/css';
+import { STILL, WIDE } from './progress';
+
+// 문풍지에 비친 등불 색. 첫 두 구역을 한 공간처럼 잇는다.
+export const LAMP = '#ffe2a6';
+export const INK = '#1a1d23';
+
+// 화면에 붙어 있는 무대
+export const stage = style({
+  position: 'sticky',
+  top: 0,
+  height: '100svh',
+  overflow: 'hidden',
+  '@media': { [STILL]: { position: 'relative' } },
+});
+
+export const headline = style({
+  fontSize: 'clamp(34px, 9.4vw, 52px)',
+  fontWeight: 800,
+  lineHeight: 1.16,
+  letterSpacing: '-0.035em',
+  wordBreak: 'keep-all',
+  textWrap: 'balance',
+  '@media': { [WIDE]: { fontSize: 'clamp(52px, 6.4vw, 104px)' } },
+});
+
+export const lead = style({
+  fontSize: 17,
+  lineHeight: 1.55,
+  wordBreak: 'keep-all',
+  textWrap: 'pretty',
+  '@media': { [WIDE]: { fontSize: 21 } },
+});
+
+// 큰 행동 버튼. 밝은 면에는 dark, 사진과 짙은 면에는 light
+const cta = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 56,
+  padding: '0 28px',
+  borderRadius: 14,
+  fontSize: 17,
+  fontWeight: 700,
+  transition: 'transform 0.15s ease',
+  selectors: {
+    '&:hover': { transform: 'translateY(-2px)' },
+    '&:active': { transform: 'scale(0.97)' },
+  },
+});
+
+export const ctaDark = style([cta, { background: INK, color: '#ffffff' }]);
+export const ctaLight = style([cta, { background: '#ffffff', color: INK }]);
+export const ctaGhost = style([
+  cta,
+  {
+    color: '#ffffff',
+    border: '1px solid rgba(255, 255, 255, 0.7)',
+    background: 'rgba(20, 24, 34, 0.28)',
+  },
+]);
