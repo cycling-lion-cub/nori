@@ -213,7 +213,7 @@ export const back = style({
   background: 'transparent',
   color: 'inherit',
   cursor: 'pointer',
-  selectors: { '&:disabled': { visibility: 'hidden' } },
+  selectors: { '&:disabled': { display: 'none' } },
 });
 export const track = style({
   flex: 1,

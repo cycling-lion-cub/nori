@@ -8,7 +8,7 @@ import { useT } from '@/lib/i18n/client';
 import { ResultCard } from './ResultCard';
 import { RecommendGuide, type GuideMood } from './RecommendGuide';
 import { flyInto } from './fly-into';
-import { TasteArt, TasteArtDefs } from './TasteArt';
+import { RegionArt, TasteArt, TasteArtDefs } from './TasteArt';
 import { EMPTY_MEMORY, clearMemory, readMemory, writeMemory } from './memory';
 import { LINES, NEEDS, REGIONS, TASTES } from './questions';
 import { recommend, type Recommendation } from './recommend';
@@ -45,6 +45,15 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
   const [swappedIn, setSwappedIn] = useState<string | null>(null);
   const guideRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // 다른 탭에 다녀와도 화면의 상태가 남는다(Next.js가 화면을 숨겨 둔다). 다시 오면 인사부터 하게 한다.
+  useEffect(
+    () => () => {
+      setPhase('hello');
+      setAnswers(EMPTY_ANSWERS);
+    },
+    [],
+  );
 
   const start = () => {
     const saved = readMemory();
@@ -114,7 +123,7 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
     const next = {
       ...memory,
       liked: memory.liked.filter((value) => value !== id),
-      disliked: [...memory.disliked, id],
+      disliked: [...memory.disliked.filter((value) => value !== id), id],
     };
     const [other] = recommend(SAMPLE_PLACES, kind, answers, next, {
       exclude: shown,
@@ -142,10 +151,10 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
     !pick.elsewhere && (answers.taste === null || pick.tasteMatch);
   const near = results.filter((pick) => !pick.elsewhere).length;
   const resultLine = () => {
-    if (results.length === 0) return t('조건에 맞는 곳을 못 찾았어요.');
     if (reaction === 'liked') return t('좋아요! 이런 취향, 기억해 둘게요.');
     if (reaction === 'swapped') return t('그럼 이런 곳은 어때요?');
     if (reaction === 'empty') return t('보여 드릴 곳을 다 보여 드렸어요.');
+    if (results.length === 0) return t('조건에 맞는 곳을 못 찾았어요.');
     if (near < results.length) {
       return near === 0
         ? t('{region}에는 맞는 곳이 없어서 다른 지역에서 골랐어요.', {
@@ -295,13 +304,16 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
                     <button
                       key={option.value}
                       type="button"
-                      className={styles.option}
+                      className={`${styles.option} ${styles.pictured}`}
                       onClick={(event) => {
                         flyInto(event.currentTarget, guideRef.current);
                         setAnswers({ ...answers, region: option.value });
                         setPhase('taste');
                       }}
                     >
+                      <span className={styles.art}>
+                        <RegionArt region={option.value} />
+                      </span>
                       {t(option.label)}
                     </button>
                   ))}
