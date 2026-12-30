@@ -112,24 +112,27 @@ vec2 scene(vec3 world) {
   body = smin(body, capsule(q, vec3(0.8, -0.16, 0.24), uHandR, 0.155), 0.1);
   vec2 d = vec2(body, 1.0);
 
-  // 입구: 끈 위로 벌어진 주름
-  float up = clamp((q.y - 0.88) / 0.56, 0.0, 1.0);
-  float wave = sin(a * 7.0);
-  float flare = mix(0.29, 0.62, up * up * (1.6 - 0.6 * up)) + wave * 0.075 * up;
-  float frill = abs(length(q.xz) - flare) - 0.05;
-  float rim = 1.38 + wave * 0.04;
-  frill = max(frill, max(q.y - rim, 0.84 - q.y)) - 0.025;
-  d = near(d, vec2(frill * 0.72, 2.0));
+  // 몸이 더 가까우면 위쪽 장식은 계산하지 않는다.
+  if (0.75 - q.y < d.x) {
+    // 입구: 끈 위로 벌어진 주름
+    float up = clamp((q.y - 0.88) / 0.56, 0.0, 1.0);
+    float wave = sin(a * 7.0);
+    float flare = mix(0.29, 0.62, up * up * (1.6 - 0.6 * up)) + wave * 0.075 * up;
+    float frill = abs(length(q.xz) - flare) - 0.05;
+    float rim = 1.38 + wave * 0.04;
+    frill = max(frill, max(q.y - rim, 0.84 - q.y)) - 0.025;
+    d = near(d, vec2(frill * 0.72, 2.0));
 
-  // 끈 두 줄과 앞의 매듭
-  float cord = min(torus(q - vec3(0.0, 0.86, 0.0), 0.35, 0.062),
-                   torus(q - vec3(0.0, 0.97, 0.0), 0.35, 0.062));
-  vec3 k = q - vec3(0.27, 0.9, 0.33);
-  cord = smin(cord, length(k) - 0.105, 0.04);
-  vec3 loop = k - vec3(0.13, 0.05, 0.05);
-  loop.xy = mat2(0.88, 0.47, -0.47, 0.88) * loop.xy;
-  cord = min(cord, length(vec2(length(loop.xy * vec2(0.75, 1.2)) - 0.09, loop.z)) - 0.036);
-  d = near(d, vec2(cord, 3.0));
+    // 끈 두 줄과 앞의 매듭
+    float cord = min(torus(q - vec3(0.0, 0.86, 0.0), 0.35, 0.062),
+                     torus(q - vec3(0.0, 0.97, 0.0), 0.35, 0.062));
+    vec3 k = q - vec3(0.27, 0.9, 0.33);
+    cord = smin(cord, length(k) - 0.105, 0.04);
+    vec3 loop = k - vec3(0.13, 0.05, 0.05);
+    loop.xy = mat2(0.88, 0.47, -0.47, 0.88) * loop.xy;
+    cord = min(cord, length(vec2(length(loop.xy * vec2(0.75, 1.2)) - 0.09, loop.z)) - 0.036);
+    d = near(d, vec2(cord, 3.0));
+  }
 
   // 노리개 술: 몸의 앞쪽 옆으로 늘어진다.
   vec3 hang = vec3(0.43, 0.9, 0.48);
@@ -278,6 +281,7 @@ vec3 shade(vec3 p, vec3 ray, float id) {
     float h = scene(p + key * t).x;
     shadow = min(shadow, 9.0 * h / t);
     t += clamp(h, 0.05, 0.24);
+    if (shadow < 0.02 || t > 1.7) break;
   }
   shadow = clamp(shadow, 0.0, 1.0);
 
@@ -306,9 +310,13 @@ void main() {
   // 캐릭터가 없는 곳은 바로 넘긴다.
   vec3 mid = vec3(0.0, 0.2 + uLift, 0.0) - eye;
   float along = dot(mid, ray);
-  if (length(mid - ray * along) > 1.75) { gl_FragColor = vec4(0.0); return; }
+  float off = length(mid - ray * along);
+  if (off > 1.75) { gl_FragColor = vec4(0.0); return; }
 
-  float t = 7.2;
+  // 캐릭터를 감싼 공 안에서만 찾는다. 빈 곳을 지나는 계산이 줄어든다.
+  float half2 = sqrt(1.75 * 1.75 - off * off);
+  float t = along - half2;
+  float far = along + half2;
   float best = 1000.0;
   float bestT = t;
   vec2 hit = vec2(1.0, 0.0);
@@ -316,7 +324,7 @@ void main() {
   for (int i = 0; i < 64; i++) {
     hit = scene(eye + ray * t);
     if (hit.x < best) { best = hit.x; bestT = t; id = hit.y; }
-    if (hit.x < 0.0016 || t > 11.0) break;
+    if (hit.x < 0.0016 || t > far) break;
     t += hit.x;
   }
   // 가장자리는 가장 가까이 스친 거리로 부드럽게 한다.
