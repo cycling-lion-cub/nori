@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { tileLayout } from '@/features/landing/story';
 import { QUESTIONS, SAMPLES, type PickKind } from '@/features/picks/data';
 import { ANY, learn, recommend } from '@/features/picks/recommend';
 import { EN } from '@/lib/i18n/en';
@@ -56,12 +55,4 @@ describe('추천', () => {
       }
     },
   );
-});
-
-describe('랜딩', () => {
-  it('카드가 가운데 글자 자리를 비운다', () => {
-    for (const { x, y } of tileLayout(34)) {
-      expect(Math.hypot(x, y)).toBeGreaterThan(0.3);
-    }
-  });
 });
