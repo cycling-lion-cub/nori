@@ -48,7 +48,7 @@ describe('추천', () => {
     expect(picks.map((p) => p.elsewhere)).toEqual([false, true, true]);
   });
 
-  it('좋다고 한 취향은 앞으로, 싫다고 한 곳은 빼고 준다', () => {
+  it('좋다고 한 취향은 앞으로, 넘긴 곳은 뒤로 보낸다', () => {
     const noodles = pick(
       { region: 'Seoul' },
       { ...EMPTY_MEMORY, liked: ['f-b3'] },
@@ -62,6 +62,9 @@ describe('추천', () => {
       { ...EMPTY_MEMORY, disliked: ['f-s1'] },
     );
     expect(without.map((p) => p.place.id)).not.toContain('f-s1');
+    // 모두 넘겼어도 다시 오면 보여 줄 곳이 있다.
+    const all = SAMPLE_PLACES.map((place) => place.id);
+    expect(pick(ANY, { ...EMPTY_MEMORY, disliked: all })).toHaveLength(3);
   });
 });
 

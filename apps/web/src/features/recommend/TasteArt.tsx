@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Taste } from './types';
+import type { RegionKey, Taste } from './types';
 
 // 찰흙으로 빚은 듯한 음식 그림(자체 제작). 사진이 없는 샘플에 쓰고, 선택지에도 같은 그림을 쓴다.
 // 빛은 왼쪽 위에서 온다. 그러데이션은 TasteArtDefs에 한 번만 두고 함께 쓴다.
@@ -320,6 +320,68 @@ export function TasteArt({ taste }: { taste: Taste }) {
   return (
     <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden>
       {ART[taste]}
+    </svg>
+  );
+}
+
+// 지역 선택지의 그림. 서울 남산의 탑, 부산 바다, 전주 한옥, 제주 오름과 귤
+const REGION_ART: Record<RegionKey, ReactNode> = {
+  Seoul: (
+    <>
+      <path d="M6 100c18-34 36-42 54-42s36 8 54 42z" fill={fill('green')} />
+      <rect x="56" y="6" width="8" height="26" rx="4" fill={fill('red')} />
+      <path d="M52 52h16l4 28H48z" fill={fill('white')} />
+      <rect x="40" y="30" width="40" height="24" rx="11" fill={fill('white')} />
+      <rect x="45" y="37" width="30" height="8" rx="4" fill={fill('blue')} />
+    </>
+  ),
+  Busan: (
+    <>
+      <circle cx="82" cy="36" r="19" fill={fill('amber')} />
+      <path
+        d="M8 70c12-26 40-30 50-12-14-4-20 8-10 14 14 8 26-10 38-10s18 6 26 8v20a14 14 0 0 1-14 14H22A14 14 0 0 1 8 90z"
+        fill={fill('blue')}
+      />
+      <Shine d="M18 66c6-10 14-15 23-15" />
+      <Shine d="M30 90c10 5 18-5 28 0s18-5 28 0" />
+    </>
+  ),
+  Jeonbuk: (
+    <>
+      <rect x="24" y="56" width="72" height="40" rx="5" fill={fill('cream')} />
+      <path d="M30 56h8v40h-8zM82 56h8v40h-8z" fill={fill('brown')} />
+      <rect x="48" y="66" width="24" height="30" rx="3" fill={fill('brown')} />
+      <path
+        d="M4 58c14-2 22-14 28-30h56c6 16 14 28 28 30-6 8-14 6-20 4H24c-6 2-14 4-20-4z"
+        fill={fill('clay')}
+      />
+      <path
+        d="M44 34 36 56M60 34v22M76 34l8 22"
+        stroke="#fff"
+        strokeOpacity="0.3"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <rect x="16" y="94" width="88" height="9" rx="4.5" fill={fill('white')} />
+    </>
+  ),
+  Jeju: (
+    <>
+      <path
+        d="M4 98c16-14 26-50 40-52 6 8 14 8 20 0 18 4 30 38 52 52z"
+        fill={fill('green')}
+      />
+      <circle cx="84" cy="80" r="22" fill={fill('amber')} />
+      <path d="M84 60c2-12 14-14 20-10-2 8-10 12-20 10z" fill={fill('green')} />
+      <Shine d="M71 76c1-5 4-8 8-10" />
+    </>
+  ),
+};
+
+export function RegionArt({ region }: { region: RegionKey }) {
+  return (
+    <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden>
+      {REGION_ART[region]}
     </svg>
   );
 }

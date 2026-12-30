@@ -16,6 +16,8 @@ export type Recommendation = {
 const TASTE = 4;
 const LIKED = 2;
 const DISLIKED = -1;
+// 넘긴 곳은 뒤로 미루기만 한다. 아주 빼면 여러 번 온 사람에게 보여 줄 곳이 없어진다.
+const PASSED = -5;
 
 // 고른 답과 이전에 고른 것으로 몇 곳만 뽑는다.
 // - needs는 꼭 지킨다. 맞지 않으면 뺀다(알레르기나 종교처럼 어기면 안 되는 것이 있다).
@@ -41,7 +43,6 @@ export function recommend(
       (place) =>
         place.kind === kind &&
         !exclude.includes(place.id) &&
-        !memory.disliked.includes(place.id) &&
         answers.needs.every((need) => place.needs.includes(need)),
     )
     .map((place) => {
@@ -58,6 +59,7 @@ export function recommend(
         score:
           (tasteMatch ? TASTE : 0) +
           (likedBefore ? LIKED : 0) +
+          (memory.disliked.includes(place.id) ? PASSED : 0) +
           (!likedBefore && disliked.has(place.taste) ? DISLIKED : 0),
       };
     });
