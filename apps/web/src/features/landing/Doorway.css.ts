@@ -218,6 +218,8 @@ export const welcome = style({
 });
 
 export const mascot = style({
+  // 문이 열리기 전에는 화면 밖에 둔다. 투명해도 화면 안에 있으면 3D 그림을 계속 그려 스크롤이 느려진다.
+  transform: `translateX(calc(-100vw * (1 - ${ramp(0.66, 0.665)})))`,
   width: 'clamp(150px, 26vh, 260px)',
   '@media': { [WIDE]: { width: 'clamp(180px, 32vh, 320px)' } },
 });

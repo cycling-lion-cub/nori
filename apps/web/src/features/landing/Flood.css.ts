@@ -146,7 +146,7 @@ const line = style({
 export const first = style([
   line,
   {
-    opacity: during(0.06, 0.1, 0.21, 0.25),
+    opacity: during(0.06, 0.1, 0.19, 0.235),
     transform: `translate(-50%, calc(-50% + 40px * (1 - ${ramp(0.06, 0.12)}) - 40px * ${ramp(0.2, 0.25)}))`,
     '@media': { [STILL]: { opacity: 1, transform: 'none' } },
   },

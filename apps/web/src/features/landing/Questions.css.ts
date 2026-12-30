@@ -277,7 +277,8 @@ export const sample = style({
   position: 'absolute',
   left: '50%',
   bottom: -32,
-  zIndex: 1,
+  // 넘어오는 카드가 위를 덮는다.
+  zIndex: -1,
   transform: 'translateX(-50%)',
   fontSize: 14,
   color: '#596273',
