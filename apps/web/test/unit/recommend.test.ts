@@ -48,6 +48,17 @@ describe('추천', () => {
     expect(picks.map((p) => p.elsewhere)).toEqual([false, true, true]);
   });
 
+  it('지역에 고른 취향이 없으면 마지막에 다른 지역의 맞는 곳을 넣는다', () => {
+    const picks = recommend(
+      SAMPLE_PLACES,
+      'cafe',
+      { region: 'Busan', taste: 'tea', needs: [] },
+      EMPTY_MEMORY,
+    );
+    expect(picks.map((p) => p.elsewhere)).toEqual([false, false, true]);
+    expect(picks[2]?.place.taste).toBe('tea');
+  });
+
   it('좋다고 한 취향은 앞으로, 넘긴 곳은 뒤로 보낸다', () => {
     const noodles = pick(
       { region: 'Seoul' },
@@ -98,6 +109,7 @@ it('상수에 담은 문구에 모두 영어가 있다', () => {
   ].map((option) => option.label);
   const all = [
     ...labels,
+    ...REGIONS.map((option) => option.hint),
     ...Object.values(NEED_REASON),
     ...Object.values(LINES).flatMap((lines) => Object.values(lines)),
   ];

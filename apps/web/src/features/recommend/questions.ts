@@ -6,11 +6,12 @@ export type Option<Value extends string> = {
   label: string;
 };
 
-export const REGIONS: Option<RegionKey>[] = [
-  { value: 'Seoul', label: '서울' },
-  { value: 'Busan', label: '부산' },
-  { value: 'Jeonbuk', label: '전주·전북' },
-  { value: 'Jeju', label: '제주' },
+// 지명을 모르는 사람도 고를 수 있게 어떤 곳인지 함께 적는다.
+export const REGIONS: (Option<RegionKey> & { hint: string })[] = [
+  { value: 'Seoul', label: '서울', hint: '궁궐과 골목' },
+  { value: 'Busan', label: '부산', hint: '바다와 시장' },
+  { value: 'Jeonbuk', label: '전주·전북', hint: '한옥마을' },
+  { value: 'Jeju', label: '제주', hint: '섬과 귤밭' },
 ];
 
 export const TASTES: Record<RecommendKind, Option<Taste>[]> = {

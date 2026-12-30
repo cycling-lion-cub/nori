@@ -222,7 +222,7 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
             key={speech}
             ref={headingRef}
             tabIndex={-1}
-            className={styles.speech}
+            className={`${styles.speech} ${phase === 'hello' ? styles.late : ''}`}
             aria-live="polite"
           >
             {speech}
@@ -315,6 +315,7 @@ export function RecommendPage({ kind }: { kind: RecommendKind }) {
                         <RegionArt region={option.value} />
                       </span>
                       {t(option.label)}
+                      <span className={styles.hint}>{t(option.hint)}</span>
                     </button>
                   ))}
                 </div>

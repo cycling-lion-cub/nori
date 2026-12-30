@@ -18,7 +18,8 @@ export function RecommendGuide({ mood }: { mood: GuideMood }) {
   return (
     <div className={styles.stage} aria-hidden>
       <div className={styles.halo} />
-      {/* key를 주지 않는다. 다시 만들면 3D가 준비되는 동안 캐릭터가 사라진다. */}
+      {mood === 'hello' && <div className={styles.ring} />}
+      {/* 다시 그리면 3D를 처음부터 준비하느라 캐릭터가 사라진다. 요소는 두고 움직임만 바꾼다. */}
       <div className={`${styles.body} ${styles.moods[mood]}`}>
         <Character mood={MOODS[mood]} />
       </div>

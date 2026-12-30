@@ -161,7 +161,12 @@ export const speech = style({
     top: 'calc(50% - 8px)',
   },
   selectors: {
-    [`${centered} &`]: { fontSize: 24, textAlign: 'center' },
+    // 캐릭터가 내려앉은 뒤에 말한다.
+    [`${centered} &`]: {
+      fontSize: 24,
+      textAlign: 'center',
+      transformOrigin: '50% 100%',
+    },
     [`${centered} &::before`]: {
       left: 'calc(50% - 8px)',
       top: 'auto',
@@ -184,6 +189,8 @@ export const speech = style({
     },
   },
 });
+
+export const late = style({ animationDelay: '0.6s' });
 
 export const panel = style({
   display: 'flex',
@@ -278,6 +285,12 @@ export const art = style({
   width: 72,
   height: 72,
   '@media': { [DESKTOP]: { width: 96, height: 96 } },
+});
+
+export const hint = style({
+  fontSize: 14,
+  fontWeight: 500,
+  color: vars.color.textMuted,
 });
 
 export const chips = style({ display: 'flex', flexWrap: 'wrap', gap: 10 });
