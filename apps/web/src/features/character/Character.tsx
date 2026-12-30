@@ -56,7 +56,10 @@ export function Character({
     const canvas = canvasRef.current;
     if (!canvas) return;
     let painter = createPainter(canvas);
-    if (!painter) return;
+    if (!painter) {
+      canvas.dataset.flat = 'true';
+      return;
+    }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;

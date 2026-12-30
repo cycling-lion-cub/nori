@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { keyframes, style } from '@vanilla-extract/css';
 
 export const root = style({
   position: 'relative',
@@ -20,9 +20,16 @@ export const canvas = style({
   selectors: { '&[data-ready="true"]': { opacity: 1 } },
 });
 
-// 3D가 준비되면 숨긴다.
+const appear = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
+
+// 3D가 준비되면 숨긴다. 곧 3D로 바뀔 때 번쩍이지 않게 조금 기다렸다 나오고,
+// 3D를 쓸 수 없다고 정해지면 바로 나온다.
 export const flat = style({
   position: 'absolute',
   inset: 0,
-  selectors: { [`${canvas}[data-ready="true"] + &`]: { visibility: 'hidden' } },
+  animation: `${appear} 0.15s 0.6s backwards`,
+  selectors: {
+    [`${canvas}[data-flat="true"] + &`]: { animation: 'none' },
+    [`${canvas}[data-ready="true"] + &`]: { visibility: 'hidden' },
+  },
 });
