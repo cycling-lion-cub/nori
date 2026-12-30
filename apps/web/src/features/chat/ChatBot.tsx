@@ -78,7 +78,8 @@ export function ChatBot() {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages, open]);
 
-  if (pathname === '/login') return null;
+  // 추천 탭에서는 추천 캐릭터가 안내하므로 도우미가 둘이 되지 않게 숨긴다.
+  if (pathname === '/login' || pathname.startsWith('/recommend')) return null;
 
   const ask = async (question: string) => {
     const value = question.trim();

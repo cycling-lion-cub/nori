@@ -36,6 +36,17 @@ const TABS: {
     href: '/guide',
     match: (p) => p.startsWith('/guide'),
   },
+  // 추천형 탭(시안): 목록 대신 캐릭터가 묻고 골라 준다.
+  {
+    label: '음식점',
+    href: '/recommend/food',
+    match: (p) => p.startsWith('/recommend/food'),
+  },
+  {
+    label: '카페',
+    href: '/recommend/cafe',
+    match: (p) => p.startsWith('/recommend/cafe'),
+  },
 ];
 
 // 메인(/)에서 배너(화면 높이)를 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.

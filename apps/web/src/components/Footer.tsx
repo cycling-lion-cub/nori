@@ -31,6 +31,12 @@ export function Footer() {
           <Link href="/guide" className={styles.link}>
             {t('여행 가이드')}
           </Link>
+          <Link href="/recommend/food" className={styles.link}>
+            {t('음식점')}
+          </Link>
+          <Link href="/recommend/cafe" className={styles.link}>
+            {t('카페')}
+          </Link>
           <Link href="/privacy" className={styles.link}>
             {t('개인정보처리방침')}
           </Link>

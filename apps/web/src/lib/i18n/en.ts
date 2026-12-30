@@ -685,4 +685,7 @@ export const EN: Record<string, string> = {
     'We couldn’t load the calendar. Please try again in a moment.',
   '이날의 축제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':
     'We couldn’t load the festivals on this date. Please try again in a moment.',
+  // 새 탭
+  음식점: 'Restaurants',
+  카페: 'Cafes',
 };
