@@ -263,7 +263,13 @@ export const mascot = style({
   top: -62,
   zIndex: 1,
   width: 76,
-  '@media': { [TWO_COLUMNS]: { right: -34, top: -44, width: 136 } },
+  // 앞 장면의 캐릭터가 화면을 벗어난 뒤에 튀어나온다. 둘이 함께 보이지 않게 한다.
+  transform: `scale(${ramp(0, 0.05)})`,
+  transformOrigin: '50% 100%',
+  '@media': {
+    [STILL]: { transform: 'none' },
+    [TWO_COLUMNS]: { right: -34, top: -44, width: 136 },
+  },
 });
 
 export const sample = style({
