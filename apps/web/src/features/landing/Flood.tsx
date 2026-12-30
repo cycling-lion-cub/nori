@@ -122,7 +122,8 @@ export async function Flood() {
                     '--x': x,
                     '--y': y,
                     '--tilt': tilt,
-                    '--in': ((i * 7) % PIECE_COUNT) * 0.0055,
+                    // 몇 조각은 구역이 올라올 때 이미 날아오고 있다.
+                    '--in': ((i * 7) % PIECE_COUNT) * 0.0055 - 0.08,
                     '--out': 0.47 + ((i * 11) % PIECE_COUNT) * 0.0025,
                     ...(piece.kind === 'tile' && {
                       background: piece.tile.back,

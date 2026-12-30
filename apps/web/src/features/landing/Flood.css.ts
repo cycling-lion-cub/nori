@@ -137,8 +137,9 @@ const line = style({
 export const first = style([
   line,
   {
-    opacity: during(0.02, 0.07, 0.2, 0.25),
-    transform: `translate(-50%, calc(-50% + 40px * (1 - ${ramp(0.02, 0.08)}) - 40px * ${ramp(0.2, 0.25)}))`,
+    // 앞 장면이 끝나고 빈 화면이 남지 않게 구역과 함께 올라온다.
+    opacity: `calc(1 - ${ramp(0.2, 0.25)})`,
+    transform: `translate(-50%, calc(-50% - 40px * ${ramp(0.2, 0.25)}))`,
     '@media': { [STILL]: { opacity: 1, transform: 'none' } },
   },
 ]);
