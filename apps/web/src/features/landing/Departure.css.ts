@@ -1,29 +1,33 @@
 import { style } from '@vanilla-extract/css';
 import { ramp, STILL, WIDE } from './progress';
-import { INK } from './shared.css';
+import { BAR, INK } from './shared.css';
 
-const grow = ramp(0, 0.6);
+const grow = ramp(0, 0.45);
 
+// 네 분야의 마지막 판 위로 사진이 한 장 더 올라와 덮은 뒤 화면 가득 넓어진다.
+const UNDER = '#20242c';
 export const scene = style({
-  height: '260svh',
-  background: '#20242c',
-  '@media': { [STILL]: { height: 'auto' } },
+  position: 'relative',
+  height: '280lvh',
+  marginTop: '-100lvh',
+  background: `linear-gradient(transparent 100lvh, ${UNDER} 100lvh)`,
+  '@media': { [STILL]: { height: 'auto', marginTop: 0 } },
 });
 
-export const stage = style({ color: '#ffffff', background: '#20242c' });
+export const stage = style({ color: '#ffffff' });
 
 export const window = style({
   position: 'absolute',
   inset: 0,
-  clipPath: `inset(calc(24% * (1 - ${grow})) calc(18% * (1 - ${grow})) round calc(36px * (1 - ${grow})))`,
+  clipPath: `inset(0 calc(12% * (1 - ${grow})) round calc(36px * (1 - ${grow})))`,
   background: INK,
   '@media': { [STILL]: { clipPath: 'none' } },
 });
 
 export const photo = style({
   objectFit: 'cover',
-  objectPosition: '82% 50%',
-  transform: `scale(calc(1.25 - 0.25 * ${grow}))`,
+  objectPosition: '100% 50%',
+  transform: `scale(calc(1.3 - 0.3 * ${grow}))`,
   '@media': {
     [WIDE]: { objectPosition: '50% 50%' },
     [STILL]: { transform: 'none' },
@@ -45,8 +49,8 @@ export const copy = style({
   right: 0,
   padding: '0 24px',
   textAlign: 'center',
-  opacity: ramp(0.36, 0.6),
-  transform: `translateY(calc(60px * (1 - ${ramp(0.36, 0.64)})))`,
+  opacity: ramp(0.25, 0.45),
+  transform: `translateY(calc(60px * (1 - ${ramp(0.25, 0.5)})))`,
   '@media': { [STILL]: { opacity: 1, transform: 'none' } },
 });
 
@@ -62,8 +66,8 @@ export const actions = style({
 export const mascot = style({
   position: 'absolute',
   left: '50%',
-  bottom: '7svh',
+  bottom: `calc(7svh + ${BAR})`,
   width: 'clamp(120px, 22svh, 220px)',
-  transform: `translateX(calc(-50% - 80vw * (1 - ${ramp(0.5, 0.85)})))`,
+  transform: `translateX(calc(-50% - 80vw * (1 - ${ramp(0.42, 0.8)})))`,
   '@media': { [STILL]: { transform: 'translateX(-50%)' } },
 });

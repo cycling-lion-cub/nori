@@ -2,23 +2,41 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { STILL, WIDE } from './progress';
 import { INK } from './shared.css';
 
-const LAST = 3;
+// 판 하나가 다 보인 채 머무는 거리와, 다음 판이 덮는 거리(화면 높이의 배수)
+const DWELL = 0.45;
+const STEP = 1 + DWELL;
+const PANELS = 4;
 
-export const scene = style({ position: 'relative', background: INK });
+// 첫 판의 둥근 모서리 뒤에는 앞 구역의 흰색이 이어진다.
+export const scene = style({
+  position: 'relative',
+  background: 'linear-gradient(#ffffff 40px, #20242c 40px)',
+});
 
-// 판 i는 --p가 i/3일 때 화면을 꽉 채운다. 다음 판이 덮는 만큼 뒤로 물러난다.
-const arrive = `clamp(0, var(--p) * ${LAST} - var(--i) + 1, 1)`;
-const covered = `clamp(0, var(--p) * ${LAST} - var(--i), 1)`;
+// 마지막 판이 붙어 있는 동안 다음 구역(Departure)이 그 위로 올라온다.
+export const tail = style({
+  height: `${STEP * 100}lvh`,
+  '@media': { [STILL]: { display: 'none' } },
+});
+
+// 판이 올라온 정도와, 다음 판에 덮여 뒤로 물러난 정도
+const scrolled = `var(--p) * ${STEP * PANELS}`;
+const arrive = `clamp(0, ${scrolled} - var(--i) * ${STEP} + 1, 1)`;
+const covered = `clamp(0, ${scrolled} - var(--i) * ${STEP} - ${DWELL}, 1)`;
 
 const base = style({
   position: 'sticky',
   top: 0,
-  height: '100svh',
+  height: '100lvh',
   minHeight: 560,
+  marginBottom: `${DWELL * 100}lvh`,
+  selectors: { '&:nth-last-child(2)': { marginBottom: 0 } },
   borderRadius: '32px 32px 0 0',
   overflow: 'hidden',
   color: '#ffffff',
-  '@media': { [STILL]: { position: 'relative', borderRadius: 0 } },
+  '@media': {
+    [STILL]: { position: 'relative', borderRadius: 0, marginBottom: 0 },
+  },
 });
 
 export const panel = styleVariants(

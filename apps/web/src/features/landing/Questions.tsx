@@ -41,7 +41,7 @@ export async function Questions() {
   );
   return (
     <Scene className={styles.scene} aria-labelledby="landing-how">
-      <div className={`${shared.stage} ${styles.stage}`}>
+      <div className={`${shared.stage} ${styles.stage}`} data-stage>
         <div className={styles.text}>
           <h2 id="landing-how" className={`${shared.headline} ${styles.title}`}>
             {t('몇 번만 고르세요')}

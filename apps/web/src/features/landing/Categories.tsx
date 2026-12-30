@@ -59,6 +59,7 @@ export async function Categories() {
           className={styles.panel[key]}
           style={{ '--i': i } as CSSProperties}
           aria-labelledby={`landing-${key}`}
+          data-stage
         >
           <div className={styles.inner}>
             <div className={styles.copy}>
@@ -77,6 +78,7 @@ export async function Categories() {
           </div>
         </section>
       ))}
+      <div className={styles.tail} />
     </Scene>
   );
 }

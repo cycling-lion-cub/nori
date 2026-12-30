@@ -41,7 +41,9 @@ export function Scene({
 
     const target = () => {
       const { top, height } = element.getBoundingClientRect();
-      const distance = height - window.innerHeight;
+      // 무대가 붙어 있는 거리. 휴대폰은 주소창에 따라 innerHeight가 바뀌어 무대의 높이를 쓴다.
+      const stage = element.querySelector<HTMLElement>('[data-stage]');
+      const distance = height - (stage?.offsetHeight ?? window.innerHeight);
       if (distance <= 0) return 0;
       return Math.min(Math.max(-top / distance, 0), 1);
     };

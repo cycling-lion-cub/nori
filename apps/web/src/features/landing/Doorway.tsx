@@ -14,7 +14,7 @@ export async function Doorway() {
     <Scene className={styles.scene} aria-labelledby="landing-title">
       {/* 투명 헤더는 문 안쪽이 밝아지기 전까지만 둔다(components/Header.tsx). */}
       <span className={styles.headerOver} data-header-over />
-      <div className={`${shared.stage} ${styles.stage}`}>
+      <div className={`${shared.stage} ${styles.stage}`} data-stage>
         <div className={styles.camera}>
           <Image
             src="/images/hero-3.jpg"

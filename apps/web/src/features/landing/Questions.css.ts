@@ -1,11 +1,11 @@
 import { style, styleVariants } from '@vanilla-extract/css';
 import { during, ramp, STILL } from './progress';
-import { INK } from './shared.css';
+import { BAR, INK } from './shared.css';
 
 const TWO_COLUMNS = '(min-width: 900px)';
 
 export const scene = style({
-  height: '420svh',
+  height: '420lvh',
   background: '#ffffff',
   '@media': { [STILL]: { height: 'auto' } },
 });
@@ -16,7 +16,7 @@ export const stage = style({
   gap: '3svh',
   maxWidth: 1240,
   margin: '0 auto',
-  padding: '88px 24px 56px',
+  padding: `88px 24px calc(56px + ${BAR})`,
   color: INK,
   '@media': {
     [TWO_COLUMNS]: {
@@ -60,10 +60,11 @@ const stepBase = style({
   },
 });
 
+// 앞 글이 다 사라진 뒤에 다음 글이 나온다. 겹쳐 있는 좁은 화면에서 글자가 섞이지 않는다.
 const ACTIVE = [
-  during(-0.2, -0.1, 0.32, 0.36),
-  during(0.32, 0.36, 0.64, 0.68),
-  ramp(0.64, 0.68),
+  during(-0.2, -0.1, 0.3, 0.325),
+  during(0.335, 0.36, 0.62, 0.645),
+  ramp(0.655, 0.68),
 ];
 
 export const step = styleVariants({ 0: [0], 1: [1], 2: [2] }, ([i]) => [

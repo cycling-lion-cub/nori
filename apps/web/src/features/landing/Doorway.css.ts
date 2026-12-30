@@ -1,6 +1,6 @@
 import { keyframes, style } from '@vanilla-extract/css';
 import { ramp, STILL, WIDE } from './progress';
-import { INK, LAMP } from './shared.css';
+import { BAR, INK, LAMP } from './shared.css';
 
 // 사진 속 불 켜진 가운데 문의 자리(사진 높이의 71%)로 다가간다.
 const DOOR_Y = 71;
@@ -10,16 +10,16 @@ const zoom = `(1 + ${ZOOM} * ${near} * ${near} * ${near})`;
 const open = ramp(0.62, 0.88);
 
 export const scene = style({
-  height: '420svh',
+  height: '420lvh',
   background: LAMP,
   '@media': { [STILL]: { height: 'auto' } },
 });
 
-// 스크롤 거리 320svh의 0.57 지점에서 끝난다.
+// 스크롤 거리 320lvh의 0.57 지점에서 끝난다.
 export const headerOver = style({
   position: 'absolute',
   top: 0,
-  height: '188svh',
+  height: '188lvh',
   '@media': { [STILL]: { height: '100svh' } },
 });
 
@@ -29,7 +29,7 @@ export const stage = style({ background: '#2a1a10', color: '#ffffff' });
 export const camera = style({
   position: 'absolute',
   inset: 0,
-  transform: `translateY(calc(${50 - DOOR_Y}svh * ${near}))`,
+  transform: `translateY(calc(${50 - DOOR_Y}% * ${near}))`,
   '@media': { [STILL]: { transform: 'none' } },
 });
 
@@ -46,7 +46,7 @@ export const photo = style({
 export const room = style({
   position: 'absolute',
   inset: '-30svh 0',
-  background: `radial-gradient(circle at 50% 58%, #fffaf0 0%, ${LAMP} 62%)`,
+  background: `radial-gradient(closest-side at 50% 63%, #fffaf0 0%, ${LAMP} 100%)`,
   opacity: ramp(0.56, 0.6),
   '@media': { [STILL]: { display: 'none' } },
 });
@@ -54,14 +54,18 @@ export const room = style({
 export const doors = style({
   position: 'absolute',
   left: 0,
-  top: `${DOOR_Y - 50}svh`,
+  top: `${DOOR_Y - 50}%`,
   width: '100%',
-  height: '100svh',
+  height: '100%',
   display: 'flex',
   perspective: 1500,
-  opacity: ramp(0.36, 0.48),
+  opacity: ramp(0.3, 0.42),
   transform: `scale(calc${zoom.replace(/^\(/, '((')} / ${ZOOM + 1}))`,
-  '@media': { [STILL]: { display: 'none' } },
+  '@media': {
+    // 세로 화면에서는 사진 속 문이 더 넓어 보여, 다 다가간 뒤에 겹친다.
+    '(max-width: 767px)': { opacity: ramp(0.42, 0.5) },
+    [STILL]: { display: 'none' },
+  },
 });
 
 // 창호: 가는 살을 세로로 촘촘히, 가로로는 위·가운데·아래에 다섯 줄씩 짠 띠살문
@@ -160,7 +164,7 @@ export const lead = style({
 
 export const foot = style({
   position: 'absolute',
-  bottom: 'max(28px, 5svh)',
+  bottom: `calc(max(28px, 5svh) + ${BAR})`,
   left: 0,
   right: 0,
   zIndex: 16,
