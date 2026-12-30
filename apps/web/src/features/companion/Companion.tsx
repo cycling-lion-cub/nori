@@ -2,8 +2,9 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Character } from '@/features/character/Character';
+import type { CharacterMood } from '@/features/character/types';
 import { useT } from '@/lib/i18n/client';
-import { Buddy, type Mood } from './Buddy';
 import * as styles from './Companion.css';
 import {
   hopPath,
@@ -78,7 +79,7 @@ export function Companion({ open, roaming, onPress }: Props) {
   const shadowRef = useRef<HTMLSpanElement>(null);
   const speechRef = useRef<HTMLSpanElement>(null);
   const place = useRef<Point | null>(null);
-  const [mood, setMood] = useState<Mood>('calm');
+  const [mood, setMood] = useState<CharacterMood>('idle');
   const [talking, setTalking] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -115,17 +116,6 @@ export function Companion({ open, roaming, onPress }: Props) {
       anchor.style.visibility = 'visible';
     };
 
-    const look = () => {
-      const at = place.current;
-      if (!at) return;
-      const dx = pointer ? pointer.x - at.x : 0;
-      const dy = pointer ? pointer.y - (at.y - size() / 2) : 0;
-      const far = Math.max(Math.hypot(dx, dy), 1);
-      const reach = Math.min(far / 40, 4);
-      anchor.style.setProperty('--look-x', `${(dx / far) * reach}px`);
-      anchor.style.setProperty('--look-y', `${(dy / far) * reach}px`);
-    };
-
     const jump = (path: Point[], height: number) => {
       cancelAnimationFrame(frame);
       if (!path.length) return;
@@ -158,7 +148,6 @@ export function Companion({ open, roaming, onPress }: Props) {
         moving = false;
         button.dataset.moving = 'false';
         lastMove = performance.now();
-        look();
       };
       frame = requestAnimationFrame(run);
     };
@@ -198,14 +187,13 @@ export function Companion({ open, roaming, onPress }: Props) {
       if (!settled) return;
       settled = false;
       setTalking(false);
-      setMood('calm');
+      setMood('idle');
     };
 
     const onPointer = (event: PointerEvent) => {
       pointer = { x: event.clientX, y: event.clientY };
       // 캐릭터를 보러 온 마우스에는 자리를 피하지 않는다.
       if (event.target instanceof Node && button.contains(event.target)) return;
-      look();
       wake();
     };
     const onScroll = () => {
@@ -264,7 +252,7 @@ export function Companion({ open, roaming, onPress }: Props) {
       if (quiet > IDLE_MS) {
         if (settled) {
           if (quiet > SLEEP_MS) {
-            setMood('sleepy');
+            setMood('sleep');
             setTalking(false);
           }
           return;
@@ -278,7 +266,7 @@ export function Companion({ open, roaming, onPress }: Props) {
         settled = true;
         if (isTyping()) setMood('search');
         else {
-          setMood('curious');
+          setMood('wonder');
           setTalking(true);
         }
         return;
@@ -322,7 +310,7 @@ export function Companion({ open, roaming, onPress }: Props) {
       window.removeEventListener('keydown', wake);
       window.removeEventListener('resize', onResize);
       setTalking(false);
-      setMood('calm');
+      setMood('idle');
     };
   }, [open, roaming, pathname]);
 
@@ -367,7 +355,7 @@ export function Companion({ open, roaming, onPress }: Props) {
         aria-expanded={open}
       >
         <span ref={bodyRef} className={styles.body}>
-          <Buddy mood={open ? 'search' : hovered ? 'happy' : mood} />
+          <Character mood={open ? 'search' : hovered ? 'hello' : mood} />
         </span>
       </button>
     </div>
