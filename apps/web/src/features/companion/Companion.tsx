@@ -48,7 +48,9 @@ function coverCost(at: Point, size: number, own: Element) {
         .elementsFromPoint(at.x + dx * size, at.y - dy * size)
         .find((el) => !own.contains(el));
       if (!hit) continue;
-      if (hit.closest('a, button, input, textarea, select, label')) cost += 3;
+      const control = hit.closest('a, button, input, textarea, select, label');
+      // 카드 전체가 링크면 그 안의 빈 곳에는 서도 된다. 옆을 누르면 된다.
+      if (control && control.clientHeight < size * 1.2) cost += 3;
       else if (
         [...hit.childNodes].some(
           (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
@@ -223,6 +225,17 @@ export function Companion({ open, roaming, onPress }: Props) {
         stage.getBoundingClientRect().bottom > window.innerHeight * 0.4,
       );
     };
+    // 누르려고 마우스가 다가왔으면 달아나지 않는다.
+    const isReached = () => {
+      const at = place.current;
+      return Boolean(
+        at &&
+        pointer &&
+        Math.hypot(pointer.x - at.x, pointer.y - (at.y - size() / 2)) <
+          size() * 1.2,
+      );
+    };
+
     const tick = () => {
       if (document.hidden) return;
       if (isStaged() !== away) {
@@ -258,7 +271,7 @@ export function Companion({ open, roaming, onPress }: Props) {
           return;
         }
         // 사용자가 멈췄다. 보고 있던 곳 옆으로 가서 갸웃한다.
-        const spot = findSpot(attention, size() * 1.7);
+        const spot = isReached() ? null : findSpot(attention, size() * 1.7);
         if (spot && Math.hypot(spot.x - at.x, spot.y - at.y) > size()) {
           goTo(spot);
           return;
@@ -281,6 +294,7 @@ export function Companion({ open, roaming, onPress }: Props) {
         }
         return;
       }
+      if (isReached()) return;
       if (now - lastMove > WANDER_MS && quiet > 600) {
         const spot = findSpot(
           {

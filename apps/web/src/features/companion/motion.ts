@@ -53,8 +53,8 @@ export function standingPoints(
   const left = size * 0.62;
   const right = view.width - left;
   const bottom = view.height - 10;
-  const columns = Math.max(3, Math.round(view.width / 110));
-  const rows = Math.max(3, Math.round((bottom - top) / 80));
+  const columns = Math.max(3, Math.round(view.width / 70));
+  const rows = Math.max(3, Math.round((bottom - top) / 36));
   const points: Point[] = [];
   for (let r = 0; r <= rows; r += 1) {
     for (let c = 0; c <= columns; c += 1) {
