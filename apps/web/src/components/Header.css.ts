@@ -42,6 +42,24 @@ export const solid = style({
   borderBottomColor: vars.color.divider,
 });
 
+// 추천 탭에서는 화면 바탕과 이어지게 헤더도 같은 색으로 둔다(RecommendPage.css.ts의 themes와 같은 값).
+export const onFood = style({
+  vars: {
+    [fg]: '#ffffff',
+    [fgMuted]: 'rgba(255, 255, 255, 0.85)',
+    [fgStrong]: '#ffffff',
+  },
+  background: '#15171c',
+});
+export const onCafe = style({
+  vars: {
+    [fg]: vars.color.text,
+    [fgMuted]: vars.color.textMuted,
+    [fgStrong]: '#000000',
+  },
+  background: '#fff4e2',
+});
+
 export const inner = style({
   maxWidth: 1400,
   margin: '0 auto',

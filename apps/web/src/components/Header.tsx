@@ -86,13 +86,20 @@ export function Header({ me }: { me: AccountMe | null }) {
   // 메인(/)만 배너 위에 겹치는 투명 헤더다.
   const isHome = pathname === '/';
   const transparent = isHome && !scrolled;
+  const tone = transparent
+    ? styles.overlay
+    : pathname.startsWith('/recommend/food')
+      ? styles.onFood
+      : pathname.startsWith('/recommend/cafe')
+        ? styles.onCafe
+        : styles.solid;
 
   return (
     <header
       className={[
         styles.header,
         isHome ? styles.fixedPosition : styles.stickyPosition,
-        transparent ? styles.overlay : styles.solid,
+        tone,
       ].join(' ')}
     >
       <div className={styles.inner}>
