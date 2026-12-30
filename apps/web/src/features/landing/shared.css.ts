@@ -5,11 +5,15 @@ import { STILL, WIDE } from './progress';
 export const LAMP = '#ffe2a6';
 export const INK = '#1a1d23';
 
-// 화면에 붙어 있는 무대
+// 주소창이 접힌 높이(lvh)와 펴진 높이(svh)의 차이. 아래에 붙는 요소를 이만큼 올려 가려지지 않게 한다.
+export const BAR = '(100lvh - 100svh)';
+
+// 화면에 붙어 있는 무대. 휴대폰에서 주소창이 접혀도 아래가 비지 않게 가장 큰 높이를 쓴다.
+// 요소에 data-stage를 함께 붙인다(Scene.tsx).
 export const stage = style({
   position: 'sticky',
   top: 0,
-  height: '100svh',
+  height: '100lvh',
   overflow: 'hidden',
   '@media': { [STILL]: { position: 'relative' } },
 });

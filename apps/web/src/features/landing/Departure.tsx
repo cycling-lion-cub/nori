@@ -11,7 +11,7 @@ export async function Departure() {
   const t = await getT();
   return (
     <Scene className={styles.scene} aria-labelledby="landing-go">
-      <div className={`${shared.stage} ${styles.stage}`}>
+      <div className={`${shared.stage} ${styles.stage}`} data-stage>
         <div className={styles.window}>
           <Image
             src="/images/coast-band.jpg"

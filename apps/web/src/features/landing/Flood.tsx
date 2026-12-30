@@ -106,10 +106,10 @@ export async function Flood() {
   return (
     <Scene
       className={styles.scene}
-      lateAt={0.74}
+      lateAt={0.7}
       aria-labelledby="landing-picks"
     >
-      <div className={`${shared.stage} ${styles.stage}`}>
+      <div className={`${shared.stage} ${styles.stage}`} data-stage>
         <div className={styles.space} aria-hidden>
           {pieces.map((piece, i) => {
             const { x, y, tilt } = SPOTS[i]!;
@@ -122,8 +122,9 @@ export async function Flood() {
                     '--x': x,
                     '--y': y,
                     '--tilt': tilt,
-                    // 몇 조각은 구역이 올라올 때 이미 날아오고 있다.
-                    '--in': ((i * 7) % PIECE_COUNT) * 0.0055 - 0.08,
+                    // 가까운 조각일수록 빨리 다가와 깊이가 생긴다.
+                    '--z': ((i * 5) % 7) * 90,
+                    '--in': ((i * 7) % PIECE_COUNT) * 0.0036,
                     '--out': 0.47 + ((i * 11) % PIECE_COUNT) * 0.0025,
                     ...(piece.kind === 'tile' && {
                       background: piece.tile.back,
