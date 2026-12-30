@@ -39,10 +39,14 @@ const TABS: {
   // 추천형 화면(시안)
   {
     label: '음식점',
-    href: '/picks/food',
-    match: (p) => p === '/picks/food',
+    href: '/recommend/food',
+    match: (p) => p === '/recommend/food',
   },
-  { label: '카페', href: '/picks/cafe', match: (p) => p === '/picks/cafe' },
+  {
+    label: '카페',
+    href: '/recommend/cafe',
+    match: (p) => p === '/recommend/cafe',
+  },
 ];
 
 // 메인(/)에서 첫 구역(data-header-over)을 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.
