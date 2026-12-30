@@ -74,6 +74,7 @@
 | ------------------------------------------------------------- | --------------------------------- |
 | [ROADMAP](05_enhancement/ROADMAP.md)                          | 보류한 기능과 다시 볼 시점        |
 | [CHARACTER](05_enhancement/CHARACTER.md)                      | 캐릭터 시안의 쓰는 법과 출처      |
+| [NEW_SCREENS](05_enhancement/NEW_SCREENS.md)                  | 랜딩과 추천 탭 시안, 참고한 곳    |
 | [ENVIRONMENT](06_infrastructure/ENVIRONMENT.md)               | 환경 변수, 로컬 포트              |
 | [DEPLOYMENT](06_infrastructure/DEPLOYMENT.md)                 | compose 사용법, 이미지, 배포 미정 |
 | [AWS_COST_AND_SCOPE](06_infrastructure/AWS_COST_AND_SCOPE.md) | AWS 구성별 비용 비교와 운영 제안  |
