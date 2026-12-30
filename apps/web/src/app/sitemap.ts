@@ -63,16 +63,6 @@ const FIXED: MetadataRoute.Sitemap = [
         },
       ]
     : []),
-  {
-    url: `${SITE_URL}/recommend/food`,
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  },
-  {
-    url: `${SITE_URL}/recommend/cafe`,
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  },
   { url: `${SITE_URL}/guide`, changeFrequency: 'monthly', priority: 0.5 },
   { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.1 },
 ];
