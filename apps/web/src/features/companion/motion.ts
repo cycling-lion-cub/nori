@@ -5,12 +5,12 @@ export type Spot = Point & { cost: number };
 
 const HOP_LENGTH = 96;
 const CROUCH = 0.2;
-const LAND = 0.78;
+const LAND = 0.72;
 
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-// 한 번 뛸 때의 모양. progress 0→1: 웅크리고, 늘어나며 뛰고, 납작하게 내려앉았다가 돌아온다.
+// 한 번 뛸 때의 모양. progress 0→1: 웅크리고, 늘어나며 뛰고, 납작하게 내려앉았다가 살짝 지나치게 펴지며 돌아온다.
 // travel은 옮겨 간 비율, lift는 뜬 높이의 비율, stretch는 세로 배율이다.
 export function hopPose(progress: number) {
   const p = Math.min(Math.max(progress, 0), 1);
@@ -30,7 +30,17 @@ export function hopPose(progress: number) {
     };
   }
   const t = (p - LAND) / (1 - LAND);
-  return { travel: 1, lift: 0, stretch: mix(0.76, 1, ease(t)) };
+  // 눌린 용수철처럼 제 키를 한 번 넘었다가 돌아온다.
+  const rebound = Math.cos(t * Math.PI * 1.5) * Math.exp(-1.6 * t);
+  return { travel: 1, lift: 0, stretch: 1 - 0.24 * rebound };
+}
+
+export const SETTLE_SECONDS = 0.7;
+
+// 다 뛰고 멈춘 뒤에 남는 작은 출렁임. 세로 배율이다.
+export function settleStretch(seconds: number): number {
+  if (seconds >= SETTLE_SECONDS) return 1;
+  return 1 + 0.06 * Math.exp(-6 * seconds) * Math.sin(-seconds * 21);
 }
 
 // 먼 길은 여러 번에 나눠 뛴다.

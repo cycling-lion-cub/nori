@@ -3,6 +3,8 @@ import {
   hopPath,
   hopPose,
   pickSpot,
+  SETTLE_SECONDS,
+  settleStretch,
   standingPoints,
 } from '@/features/companion/motion';
 
@@ -10,7 +12,7 @@ describe('캐릭터의 움직임', () => {
   it('제 모양으로 시작하고 끝나며 가운데에서 가장 높다', () => {
     expect(hopPose(0)).toEqual({ travel: 0, lift: 0, stretch: 1 });
     expect(hopPose(1)).toEqual({ travel: 1, lift: 0, stretch: 1 });
-    expect(hopPose(0.49).lift).toBeCloseTo(1);
+    expect(hopPose(0.46).lift).toBeCloseTo(1);
   });
 
   it('모양이 갑자기 튀지 않는다', () => {
@@ -18,6 +20,19 @@ describe('캐릭터의 움직임', () => {
       const jump = hopPose(p + 0.005).stretch - hopPose(p).stretch;
       expect(Math.abs(jump)).toBeLessThan(0.05);
     }
+  });
+
+  it('내려앉은 뒤 제 키를 살짝 넘었다가 돌아온다', () => {
+    const landing = Array.from(
+      { length: 29 },
+      (_, i) => hopPose(0.72 + i / 100).stretch,
+    );
+    expect(Math.min(...landing)).toBeCloseTo(0.76);
+    expect(Math.max(...landing)).toBeGreaterThan(1.05);
+    expect(Math.max(...landing)).toBeLessThan(1.12);
+    expect(settleStretch(0)).toBeCloseTo(1);
+    expect(settleStretch(SETTLE_SECONDS - 0.001)).toBeCloseTo(1, 2);
+    expect(settleStretch(SETTLE_SECONDS)).toBe(1);
   });
 
   it('먼 길은 나눠 뛰고 목적지에서 끝난다', () => {

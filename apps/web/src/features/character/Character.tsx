@@ -25,6 +25,10 @@ const MAX_PIXELS = 576;
 const MIN_PIXELS = 192;
 // 초당 40번보다 느리면 그림을 거칠게 바꿔 부드러움을 지킨다.
 const SLOW_SECONDS = 0.025;
+// 아주 빠른 화면(120Hz)에서도 초당 60번까지만 그린다. 휴대폰이 덜 뜨거워진다.
+const FAST_GAP = 0.012;
+const CALM_GAP = 0.03;
+const CALM: CharacterMood[] = ['idle', 'sleep', 'sad', 'wonder', 'think'];
 const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
@@ -70,6 +74,10 @@ export function Character({
     // 노리개는 몸이 움직인 만큼 뒤처져 흔들린다.
     const swing = { x: 0, y: 0, vx: 0, vy: 0 };
     const body = { x: 0, y: 0, vx: 0, vy: 0, known: false };
+    // 표정이 바뀌거나 눌렸을 때 말랑하게 출렁인다.
+    const jelly = { x: 0, v: 0 };
+    // 뛰어오르고 떨어질 때 팔과 고개가 따라 움직인다.
+    const drag = { arm: 0, turn: 0 };
 
     const draw = (time: number) => {
       if (!painter) return;
@@ -81,6 +89,7 @@ export function Character({
       if (now.mood !== playing) {
         playing = now.mood;
         since = time;
+        jelly.v -= 1.5;
       }
       const goal = poseOf(playing, reduced.matches ? 0.8 : time - since);
       pose = reduced.matches ? goal : follow(pose, goal, gap);
@@ -118,6 +127,11 @@ export function Character({
         const push = clamp(vx - body.vx, 6) * 2.4;
         const bump = clamp(vy - body.vy, 6) * 1.6;
         Object.assign(body, { x, y, vx, vy, known: true });
+        const lag = 1 - Math.exp(-14 * gap);
+        drag.arm += (clamp(vy * 0.13, 0.6) - drag.arm) * lag;
+        drag.turn += (clamp(vx * 0.12, 0.38) - drag.turn) * lag;
+        jelly.v += (-340 * jelly.x - 11 * jelly.v) * gap;
+        jelly.x = clamp(jelly.x + jelly.v * gap, 0.14);
         swing.vx += (-52 * swing.x - 5 * swing.vx) * gap - push * 0.5;
         swing.vy += (-46 * swing.y - 5 * swing.vy) * gap + bump * 0.4;
         swing.x = clamp(swing.x + swing.vx * gap, 0.7);
@@ -129,7 +143,10 @@ export function Character({
         {
           ...pose,
           // 눈만이 아니라 고개도 조금 따라간다.
-          yaw: pose.yaw + gaze.x * 0.27,
+          yaw: pose.yaw + gaze.x * 0.27 + drag.turn,
+          tall: pose.tall * (1 + jelly.x),
+          armL: pose.armL + drag.arm,
+          armR: pose.armR + drag.arm * (1 - pose.reach),
           pitch: pose.pitch - gaze.y * 0.13,
           open: pose.open * lids,
           // 깜빡일 때는 감은 눈을 납작하게 그린다.
@@ -155,8 +172,12 @@ export function Character({
         painter.resize(pixels);
       }
       // 가만히 있을 때는 초당 30번이면 충분하다.
-      const calm = playing === 'idle' || playing === 'sleep';
-      if (calm && wanted.current.mood === playing && time - last < 0.03) return;
+      const still =
+        CALM.includes(playing) &&
+        wanted.current.mood === playing &&
+        Math.abs(body.vx) + Math.abs(body.vy) < 0.3 &&
+        Math.abs(jelly.v) < 0.1;
+      if (time - last < (still ? CALM_GAP : FAST_GAP)) return;
       draw(time);
     };
     const start = () => {
@@ -174,6 +195,13 @@ export function Character({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.seen = true;
+    };
+    const onPress = (event: PointerEvent) => {
+      onPointer(event);
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      if (x > 0.17 && x < 0.83 && y > 0.1 && y < 0.9) jelly.v -= 2.6;
     };
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -196,7 +224,7 @@ export function Character({
     });
     watcher.observe(canvas);
     window.addEventListener('pointermove', onPointer, { passive: true });
-    window.addEventListener('pointerdown', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPress, { passive: true });
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
     reduced.addEventListener('change', start);
@@ -205,7 +233,7 @@ export function Character({
       redraw.current = null;
       watcher.disconnect();
       window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('pointerdown', onPress);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       reduced.removeEventListener('change', start);

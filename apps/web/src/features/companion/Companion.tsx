@@ -10,6 +10,8 @@ import {
   hopPath,
   hopPose,
   pickSpot,
+  SETTLE_SECONDS,
+  settleStretch,
   standingPoints,
   type Point,
   type Spot,
@@ -134,7 +136,8 @@ export function Companion({ open, roaming, onPress }: Props) {
         const dx = to.x - from.x;
         draw(
           { x: from.x + dx * travel, y: from.y + (to.y - from.y) * travel },
-          lift * height,
+          // 마지막 한 번은 조금 더 높이 뛴다.
+          lift * height * (step === path.length - 1 ? 1.12 : 0.94),
           stretch,
           Math.max(-10, Math.min(10, dx / 9)) * lift,
         );
@@ -150,6 +153,12 @@ export function Companion({ open, roaming, onPress }: Props) {
         moving = false;
         button.dataset.moving = 'false';
         lastMove = performance.now();
+        const settle = (now: number) => {
+          const seconds = (now - time) / 1000;
+          draw(from, 0, settleStretch(seconds));
+          if (seconds < SETTLE_SECONDS) frame = requestAnimationFrame(settle);
+        };
+        frame = requestAnimationFrame(settle);
       };
       frame = requestAnimationFrame(run);
     };
