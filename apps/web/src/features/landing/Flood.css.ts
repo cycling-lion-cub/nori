@@ -181,7 +181,8 @@ export const picks = style({
   display: 'flex',
   justifyContent: 'center',
   gap: 10,
-  width: 'min(100%, 900px)',
+  // 낮은 화면에서는 아래의 캐릭터를 가리지 않게 줄인다.
+  width: 'min(100%, 900px, 105svh)',
   margin: '5svh 0 0',
   padding: 0,
   listStyle: 'none',

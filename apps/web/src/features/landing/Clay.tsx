@@ -3,7 +3,13 @@ import type { ReactNode } from 'react';
 // 네 분야를 나타내는 점토 느낌의 그림(자체 제작). 빛은 모두 왼쪽 위에서 온다.
 function Clay({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 400 400" width="100%" height="100%" aria-hidden>
+    <svg
+      viewBox="0 0 400 400"
+      width="100%"
+      height="100%"
+      style={{ position: 'relative' }}
+      aria-hidden
+    >
       {children}
     </svg>
   );
