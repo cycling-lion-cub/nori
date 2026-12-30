@@ -41,6 +41,7 @@ export const inner = style({
   margin: '0 auto',
   padding: '72px 28px 40px',
   transformOrigin: '50% 20%',
+  willChange: 'transform, opacity',
   transform: `scale(calc(1 - 0.1 * ${covered}))`,
   opacity: `calc(1 - 0.6 * ${covered})`,
   '@media': {
@@ -80,7 +81,18 @@ export const art = style({
   aspectRatio: '1',
   margin: '0 auto',
   transform: `translateY(calc(45% * (1 - ${arrive}))) rotate(calc(-28deg * (1 - ${arrive}) + 10deg * ${covered}))`,
-  filter: 'drop-shadow(0 30px 34px rgba(0, 0, 0, 0.28))',
+  position: 'relative',
+  willChange: 'transform',
+  // 그림자는 filter 대신 그라데이션으로 깐다. 움직이는 그림에 filter를 걸면 스크롤이 끊긴다.
+  selectors: {
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      inset: '78% 4% -12%',
+      background:
+        'radial-gradient(closest-side, rgba(0, 0, 0, 0.32), transparent)',
+    },
+  },
   '@media': {
     [WIDE]: { flex: 'none', width: 'min(38vw, 62svh)', margin: 0 },
     [STILL]: { transform: 'none' },

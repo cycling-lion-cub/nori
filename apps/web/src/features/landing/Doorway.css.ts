@@ -64,7 +64,7 @@ export const doors = style({
   '@media': { [STILL]: { display: 'none' } },
 });
 
-// 창호: 가는 살을 세로로 촘촘히, 가로로는 위·가운데·아래 세 묶음으로 짠 띠살문
+// 창호: 가는 살을 세로로 촘촘히, 가로로는 위·가운데·아래에 다섯 줄씩 짠 띠살문
 const WOOD = '#4b2d19';
 const slats = `repeating-linear-gradient(90deg, ${WOOD} 0 7px, transparent 7px 46px)`;
 const band = `repeating-linear-gradient(0deg, ${WOOD} 0 7px, transparent 7px 34px)`;
@@ -74,9 +74,9 @@ const leaf = style({
   height: '100%',
   border: `22px solid ${WOOD}`,
   background: [
-    `${band} 0 7% / 100% 109px no-repeat`,
-    `${band} 0 50% / 100% 177px no-repeat`,
-    `${band} 0 93% / 100% 109px no-repeat`,
+    `${band} 0 7% / 100% 143px no-repeat`,
+    `${band} 0 50% / 100% 143px no-repeat`,
+    `${band} 0 93% / 100% 143px no-repeat`,
     slats,
     'radial-gradient(circle at var(--lamp) 50%, #fff3cf 0%, #ffcf73 55%, #d98b2e 100%)',
   ].join(', '),
