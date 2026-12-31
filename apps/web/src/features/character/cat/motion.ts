@@ -14,6 +14,10 @@ export type CatBody = {
   curl: number;
   sway: number;
   pupil: number;
+  // 앞발을 몸 밑에 접은 정도(식빵), 앞으로 뻗은 정도(기지개), 얼굴에 댄 정도(세수)
+  tuck: number;
+  reach: number;
+  wash: number;
 };
 
 const wave = (time: number, period: number) =>
@@ -36,6 +40,9 @@ const REST: CatBody = {
   curl: 0,
   sway: 0.16,
   pupil: 1,
+  tuck: 0,
+  reach: 0,
+  wash: 0,
 };
 
 // 귀와 꼬리의 뜻은 Cats Protection의 안내를 따랐다. 꼬리를 세우면 반가움, 처진 귀는 시무룩함이다.
@@ -95,9 +102,85 @@ export function bodyOf(mood: CharacterMood, time: number): CatBody {
         earR: 0.26,
         foldL: 0.14,
         foldR: 0.14,
+        tuck: 1,
       };
+    case 'loaf':
+      return {
+        ...REST,
+        ...twitch,
+        raise: 0,
+        curl: 1,
+        sway: 0.05,
+        foldL: 0.06,
+        foldR: 0.06,
+        tuck: 1,
+      };
+    case 'stretch':
+      return {
+        ...REST,
+        raise: 1,
+        sway: 0.07,
+        earL: 0.16,
+        earR: 0.16,
+        foldL: 0.22,
+        foldR: 0.22,
+        reach: reaching(time),
+      };
+    case 'groom':
+      return { ...REST, ...twitch, raise: 0.3, earR: 0.22, wash: 1 };
   }
 }
+
+// 기지개: 천천히 뻗고 버티다가 돌아온다. 0~1
+export function reaching(time: number): number {
+  const t = (time % 3.4) / 3.4;
+  const ease = (from: number, to: number) => {
+    const k = Math.min(Math.max((t - from) / (to - from), 0), 1);
+    return k * k * (3 - 2 * k);
+  };
+  return ease(0.04, 0.3) - ease(0.62, 0.84);
+}
+
+// 가만히 둔 고양이가 가끔 하는 일. 세수하고, 한참 있다 기지개를 켠다.
+export function pastime(time: number): { mood: CharacterMood; time: number } {
+  const beat = time % 27;
+  if (beat > 8.4 && beat < 12.4) return { mood: 'groom', time: beat - 8.4 };
+  if (beat > 18.9 && beat < 22.2) return { mood: 'stretch', time: beat - 18.9 };
+  return { mood: 'idle', time };
+}
+
+// 앞발 두 개의 자리에 식빵, 기지개, 세수를 섞는다.
+export function settlePaw(
+  side: number,
+  at: [number, number, number],
+  body: CatBody,
+  time: number,
+): [number, number, number] {
+  const to = (x: number, y: number, z: number, amount: number) => {
+    at = [
+      at[0] + (side * x - at[0]) * amount,
+      at[1] + (y - at[1]) * amount,
+      at[2] + (z - at[2]) * amount,
+    ];
+  };
+  to(0.24, -0.8, 0.42, body.tuck);
+  to(0.34, -0.76, 0.98, body.reach);
+  if (side > 0) {
+    // 입에 댔다가 뺨을 쓸어 올린다.
+    const rub = 0.5 - 0.5 * Math.cos((time / 1.3) * Math.PI * 2);
+    to(0.2 + 0.36 * rub, 0.0 + 0.42 * rub, 1.0 - 0.06 * rub, body.wash);
+  }
+  return at;
+}
+
+// 고개에서 본 수염의 점. 여섯 가닥, 가닥마다 셋이다.
+export const WHISKERS: [number, number, number][] = [-1, 1].flatMap((side) =>
+  [0.06, 0, -0.07].flatMap((up, i): [number, number, number][] => [
+    [side * 0.2, 0.1 + up * 0.5, 0.86],
+    [side * 0.62, 0.15 + up * 1.8, 0.82],
+    [side * (1.08 - 0.05 * i), 0.1 + up * 3.3, 0.7],
+  ]),
+);
 
 const LINKS = 8;
 const LINK = 0.13;
@@ -256,6 +339,27 @@ export function lively(pose: Pose, mood: CharacterMood, time: number): Pose {
       const hop = twice(time % 4.4, 2, 0.16);
       return { ...pose, lift: hop.lift, tall: pose.tall * hop.tall };
     }
+    case 'stretch': {
+      const far = reaching(time);
+      return {
+        ...pose,
+        tall: pose.tall * (1 - 0.13 * far),
+        pitch: 0.42 * far,
+        open: 1 - Math.min(1, far * 5),
+        mouth: 1.25 * Math.max(0, far * 1.6 - 0.6),
+        smile: 0,
+      };
+    }
+    case 'loaf':
+      return { ...pose, tall: 0.86 + 0.014 * wave(time, 3.2) };
+    case 'groom':
+      return {
+        ...pose,
+        open: 0,
+        roll: 0.13 + 0.05 * wave(time, 1.3),
+        pitch: 0.12 + 0.05 * wave(time, 0.65),
+        smile: 1,
+      };
     default:
       return pose;
   }

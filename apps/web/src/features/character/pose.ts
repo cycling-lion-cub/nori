@@ -71,6 +71,9 @@ export function poseOf(mood: CharacterMood, time: number): Pose {
   const breath = 1 + 0.016 * wave(time, 2.8);
   switch (mood) {
     case 'idle':
+    case 'loaf':
+    case 'stretch':
+    case 'groom':
       return {
         ...REST,
         tall: breath,

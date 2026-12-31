@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   bodyOf,
   lively,
+  pastime,
   pawOf,
   petted,
+  settlePaw,
   slowBlink,
   tailOf,
 } from '@/features/character/cat/motion';
@@ -20,6 +22,9 @@ const MOODS: CharacterMood[] = [
   'happy',
   'sad',
   'sleep',
+  'loaf',
+  'stretch',
+  'groom',
 ];
 
 describe('검은 고양이의 몸짓', () => {
@@ -57,6 +62,19 @@ describe('검은 고양이의 몸짓', () => {
     expect(pawOf(1, -0.75, 0)[1]).toBeLessThan(-0.8);
     expect(pawOf(1, 0.95, 0)[1]).toBeGreaterThan(-0.1);
     expect(pawOf(-1, 0.95, 0)[0]).toBeCloseTo(-pawOf(1, 0.95, 0)[0]);
+  });
+
+  it('기지개를 켜면 앞발을 뻗고, 식빵 자세에서는 몸 밑에 접는다', () => {
+    const at = pawOf(1, -0.75, 0);
+    const far = settlePaw(1, at, bodyOf('stretch', 1.5), 1.5);
+    const near = settlePaw(1, at, bodyOf('loaf', 0), 0);
+    expect(far[2]).toBeGreaterThan(at[2] + 0.3);
+    expect(near[2]).toBeLessThan(at[2]);
+  });
+
+  it('가만히 두면 세수와 기지개를 한 번씩 한다', () => {
+    const moods = Array.from({ length: 270 }, (_, i) => pastime(i / 10).mood);
+    expect(new Set(moods)).toEqual(new Set(['idle', 'groom', 'stretch']));
   });
 
   it('쓰다듬으면 웃는 눈으로 감는다', () => {

@@ -1,6 +1,7 @@
 // 표정과 동작
 // idle 숨쉬며 대기, hop 콩콩, wonder 갸웃, hello 인사, think 생각,
-// search 돋보기로 찾기, happy 기쁨, sad 시무룩, sleep 졸기
+// search 돋보기로 찾기, happy 기쁨, sad 시무룩, sleep 졸기,
+// loaf 식빵 자세, stretch 기지개, groom 세수(셋은 고양이만 하고 복주머니는 idle과 같다)
 export type CharacterMood =
   | 'idle'
   | 'hop'
@@ -10,7 +11,10 @@ export type CharacterMood =
   | 'search'
   | 'happy'
   | 'sad'
-  | 'sleep';
+  | 'sleep'
+  | 'loaf'
+  | 'stretch'
+  | 'groom';
 
 // 바라보는 곳. pointer는 마우스를 따라 보고, 좌표는 -1(왼쪽·위)부터 1(오른쪽·아래)까지다.
 export type CharacterLook = 'pointer' | { x: number; y: number };
@@ -18,7 +22,11 @@ export type CharacterLook = 'pointer' | { x: number; y: number };
 // 시안. bag은 복주머니, cat은 원래 있던 검은 고양이다.
 export type CharacterKind = 'bag' | 'cat';
 
+// 고양이의 겉모습. fur는 짧은 털, jelly는 매끈한 젤리다.
+export type CatCoat = 'fur' | 'jelly';
+
 export type CharacterProps = {
+  coat?: CatCoat;
   // 없으면 Character.tsx의 KIND를 쓴다.
   kind?: CharacterKind;
   mood?: CharacterMood;

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Cat } from '@/features/chat/Cat';
 import { Buddy, type Mood } from '@/features/companion/Buddy';
 import { useLook } from '@/features/companion/use-look';
-import { lively, spring, wander } from './cat/motion';
+import { lively, pastime, spring, wander } from './cat/motion';
 import { createCatPainter } from './cat/painter';
 import * as styles from './Character.css';
 import { createPainter } from './painter';
@@ -25,6 +25,9 @@ const FLAT: Record<CharacterMood, Mood> = {
   happy: 'happy',
   sad: 'sleepy',
   sleep: 'sleepy',
+  loaf: 'calm',
+  stretch: 'happy',
+  groom: 'happy',
 };
 
 const MAX_PIXELS = 576;
@@ -42,6 +45,7 @@ const clamp = (value: number, limit: number) =>
 // 다른 화면은 이 컴포넌트만 부른다. 쓰는 법은 docs/05_enhancement/CHARACTER.md에 있다.
 export function Character({
   kind = KIND,
+  coat = 'fur',
   mood = 'idle',
   look = 'pointer',
   size,
@@ -62,7 +66,9 @@ export function Character({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const create = kind === 'cat' ? createCatPainter : createPainter;
+    const create = (el: HTMLCanvasElement) =>
+      kind === 'cat' ? createCatPainter(el, coat) : createPainter(el);
+    const furry = kind === 'cat' && coat === 'fur';
     let painter = create(canvas);
     if (!painter) {
       canvas.dataset.flat = 'true';
@@ -107,9 +113,15 @@ export function Character({
         since = time;
         jelly.v -= 1.5;
       }
-      let goal = poseOf(playing, reduced.matches ? 0.8 : time - since);
+      const act =
+        furry && playing === 'idle' && stroke.pet < 0.1
+          ? pastime(time - since)
+          : { mood: playing, time: time - since };
+      let goal = poseOf(act.mood, reduced.matches ? 0.8 : act.time);
       if (kind === 'cat' && !reduced.matches)
-        goal = lively(goal, playing, time - since);
+        goal = lively(goal, act.mood, act.time);
+      // 털 있는 고양이는 뼈가 있는 만큼 덜 납작해진다.
+      if (furry) goal = { ...goal, tall: 1 + (goal.tall - 1) * 0.72 };
       pose = reduced.matches ? goal : follow(pose, goal, gap);
 
       // 커질 때만 다시 잡는다. 늘었다 줄 때마다 바꾸면 깜빡인다.
@@ -167,15 +179,22 @@ export function Character({
         const lag = 1 - Math.exp(-14 * gap);
         drag.arm += (clamp(vy * 0.13, 0.6) - drag.arm) * lag;
         drag.turn += (clamp(vx * 0.12, 0.38) - drag.turn) * lag;
-        jelly.v += (-340 * jelly.x - (kind === 'cat' ? 7 : 11) * jelly.v) * gap;
-        jelly.x = clamp(jelly.x + jelly.v * gap, kind === 'cat' ? 0.2 : 0.14);
+        jelly.v +=
+          (-340 * jelly.x - (kind === 'cat' && !furry ? 7 : 11) * jelly.v) *
+          gap;
+        jelly.x = clamp(
+          jelly.x + jelly.v * gap,
+          furry ? 0.09 : kind === 'cat' ? 0.2 : 0.14,
+        );
         swing.vx += (-52 * swing.x - 5 * swing.vx) * gap - push * 0.5;
         swing.vy += (-46 * swing.y - 5 * swing.vy) * gap + bump * 0.4;
         swing.x = clamp(swing.x + swing.vx * gap, 0.7);
         swing.y = clamp(swing.y + swing.vy * gap, 0.45);
         // 누르는 동안 들어가 있다가 놓으면 출렁이며 돌아온다.
         poke.v +=
-          (260 * ((poke.held ? 0.2 : 0) - poke.depth) - 13 * poke.v) * gap;
+          (260 * ((poke.held ? (furry ? 0.1 : 0.2) : 0) - poke.depth) -
+            13 * poke.v) *
+          gap;
         poke.depth = clamp(poke.depth + poke.v * gap, 0.26);
         stroke.far = Math.max(0, stroke.far - gap * 0.55);
         stroke.pet +=
@@ -207,9 +226,9 @@ export function Character({
         [swing.x - pose.roll * 0.7, swing.y],
         {
           time,
-          since: time - since,
+          since: act.time,
           gap,
-          mood: playing,
+          mood: act.mood,
           still: reduced.matches,
           pet: stroke.pet,
           close: pointer.seen
@@ -341,7 +360,7 @@ export function Character({
       reduced.removeEventListener('change', start);
       painter?.dispose();
     };
-  }, [kind]);
+  }, [kind, coat]);
 
   return (
     <span

@@ -13,6 +13,9 @@ const MOODS: [CharacterMood, string][] = [
   ['happy', '기쁨'],
   ['sad', '시무룩'],
   ['sleep', '졸기'],
+  ['loaf', '식빵'],
+  ['stretch', '기지개'],
+  ['groom', '세수'],
 ];
 
 // 캐릭터의 표정과 동작 모음. 개발 서버에서만 열린다.

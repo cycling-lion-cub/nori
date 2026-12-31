@@ -34,6 +34,10 @@
 | 가만히 두기   | 두 번씩 통통 튀고, 둘러보고, 천천히 깜빡이고, 가끔 하품한다 |
 | 표정 바꾸기   | 꼬리, 귀, 눈동자의 크기가 함께 바뀐다                       |
 
+겉모습은 둘이다. `<Character coat="fur" />`(기본)는 짧은 털의 야옹이, `coat="jelly"`는 매끈한 젤리다. 야옹이에는 털, 수염, 검은 코, 허벅지와 발가락, 털실 목도리가 있고 덜 납작해진다. 가만히 두면 세수를 하고 기지개를 켠다.
+
+야옹이의 털은 겉에서 살갗까지 얇은 층을 여러 번 지나며 그리므로 젤리보다 무겁다. 느린 기기에서는 해상도가 저절로 낮아진다.
+
 코드는 `features/character/cat/`에 있다. 자세와 시선, 눌림 계산은 복주머니와 함께 쓴다.
 
 ## 복주머니
@@ -57,12 +61,12 @@ import { Character } from '@/features/character/Character';
 <Character mood="hello" size={200} />;
 ```
 
-| 값          | 내용                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| `mood`      | `idle`, `hop`, `wonder`, `hello`, `think`, `search`, `happy`, `sad`, `sleep`. 기본 `idle` |
-| `look`      | `'pointer'`(기본, 마우스를 본다) 또는 `{ x, y }`. -1은 왼쪽·위, 1은 오른쪽·아래           |
-| `size`      | 너비(px). 없으면 부모의 너비를 채운다                                                     |
-| `className` | 바깥 요소에 더할 클래스                                                                   |
+| 값          | 내용                                                                                                                                |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `mood`      | `idle`, `hop`, `wonder`, `hello`, `think`, `search`, `happy`, `sad`, `sleep`, 고양이만 하는 `loaf`, `stretch`, `groom`. 기본 `idle` |
+| `look`      | `'pointer'`(기본, 마우스를 본다) 또는 `{ x, y }`. -1은 왼쪽·위, 1은 오른쪽·아래                                                     |
+| `size`      | 너비(px). 없으면 부모의 너비를 채운다                                                                                               |
+| `className` | 바깥 요소에 더할 클래스                                                                                                             |
 
 - 손과 술은 자리 밖으로 조금 나간다. 위로 너비의 절반, 옆으로 4분의 1을 비운다. 부모에 `overflow: hidden`이 있으면 잘린다.
 - 장식이라 화면 낭독기는 읽지 않는다. 뜻은 옆의 글로 전한다.
@@ -97,6 +101,8 @@ import { Character } from '@/features/character/Character';
 | [Software Mansion: Jelly Slider](https://swmansion.com/blog/breaking-down-the-jelly-slider-9ab9239f6d80)                                                   | 얇은 곳에 빛이 비치는 젤리 느낌                                                                                           |
 | [Valve: Team Fortress 2의 조명](https://www.advances.realtimerendering.com/s2007/Mitchell-IllustrativeRenderingInTF2%28Siggraph07%20Course%20Notes%29.pdf) | 윤곽을 살리는 가장자리 빛                                                                                                 |
 | [Inigo Quilez: 부드러운 이음](https://iquilezles.org/articles/smin)                                                                                        | 머리, 몸, 귀를 매끈하게 잇는 계산식                                                                                       |
+| [NVIDIA: Fur (Shells and Fins)](https://developer.download.nvidia.com/SDK/10.5/direct3d/Source/Fur/doc/FurShellsAndFins.pdf)                               | 얇은 층을 겹쳐 털을 만드는 방법                                                                                           |
+| [Purina: 식빵 자세](https://www.purina.com/articles/cat/behavior/understanding-cats/why-do-cats-loaf)                                                      | 발과 꼬리를 몸 밑에 접고 고개는 든 자세                                                                                   |
 
 ## 미확정·남은 일
 
