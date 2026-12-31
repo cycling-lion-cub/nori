@@ -4,6 +4,11 @@ import { BAR, INK } from './shared.css';
 
 const TWO_COLUMNS = '(min-width: 900px)';
 
+// 넓은 화면의 캐릭터 너비. 창이 낮으면 함께 작아진다.
+const CAT = 'clamp(92px, 17svh, 136px)';
+// 카드 위에 비워 두는 자리. 콩 뛰어도 귀가 위쪽 메뉴에 가려지지 않는 높이다.
+const HEADROOM = `0.85 * ${CAT}`;
+
 export const scene = style({
   height: '420lvh',
   background: '#ffffff',
@@ -102,7 +107,12 @@ export const deck = style({
   minHeight: 380,
   perspective: 1400,
   '@media': {
-    [TWO_COLUMNS]: { height: 'min(74svh, 620px)' },
+    [TWO_COLUMNS]: {
+      // 64px은 메뉴, 48px은 카드 아래 '예시 화면' 글자의 자리
+      height: `min(74svh, 620px, 100svh - 64px - 48px - ${HEADROOM})`,
+      minHeight: 0,
+      margin: `calc(${HEADROOM}) 0 48px`,
+    },
     [STILL]: { height: 'auto', gap: 24 },
   },
 });
@@ -118,7 +128,7 @@ const cardBase = style({
   borderRadius: 32,
   transformOrigin: '50% 100%',
   '@media': {
-    [TWO_COLUMNS]: { padding: 44 },
+    [TWO_COLUMNS]: { gap: 'min(24px, 3svh)', padding: 'min(44px, 5svh) 44px' },
     [STILL]: { gridArea: 'auto', transform: 'none !important' },
   },
 });
@@ -174,7 +184,7 @@ export const choice = style({
   fontWeight: 700,
   textAlign: 'center',
   wordBreak: 'keep-all',
-  '@media': { [TWO_COLUMNS]: { minHeight: 96, fontSize: 20 } },
+  '@media': { [TWO_COLUMNS]: { minHeight: 'min(96px, 15svh)', fontSize: 20 } },
 });
 
 const chosen = `calc(${ramp(0.14, 0.17)} - ${ramp(0.32, 0.33)} + ${ramp(0.48, 0.51)})`;
@@ -244,7 +254,9 @@ export const resultArt = style({
   flex: 'none',
   width: 50,
   height: 50,
-  '@media': { [TWO_COLUMNS]: { width: 68, height: 68 } },
+  '@media': {
+    [TWO_COLUMNS]: { width: 'min(68px, 10svh)', height: 'min(68px, 10svh)' },
+  },
 });
 
 export const resultTitle = style({
@@ -269,7 +281,7 @@ export const mascot = style({
   transformOrigin: '50% 100%',
   '@media': {
     [STILL]: { transform: 'none' },
-    [TWO_COLUMNS]: { right: -34, top: -44, width: 136 },
+    [TWO_COLUMNS]: { right: -34, top: `calc(-0.32 * ${CAT})`, width: CAT },
   },
 });
 

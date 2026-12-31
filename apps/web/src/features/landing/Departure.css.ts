@@ -67,7 +67,7 @@ export const mascot = style({
   position: 'absolute',
   left: '50%',
   bottom: `calc(7svh + ${BAR})`,
-  width: 'clamp(120px, 22svh, 220px)',
+  width: 'clamp(88px, 22svh, 220px)',
   transform: `translateX(calc(-50% - 80vw * (1 - ${ramp(0.42, 0.8)})))`,
   '@media': { [STILL]: { transform: 'translateX(-50%)' } },
 });
