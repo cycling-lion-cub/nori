@@ -202,7 +202,8 @@ export function Character({
           (1 - Math.exp(-7 * gap));
       }
 
-      const lids = reduced.matches ? 1 : blink(time);
+      // 고양이는 제 방식으로 깜빡인다(cat/painter.ts).
+      const lids = reduced.matches || kind === 'cat' ? 1 : blink(time);
       const tall = Math.min(
         Math.max(pose.tall * pop.tall * (1 + jelly.x), 0.62),
         1.35,
@@ -220,7 +221,7 @@ export function Character({
           pitch: pose.pitch - gaze.y * 0.13,
           open: pose.open * lids,
           // 깜빡일 때는 감은 눈을 납작하게 그린다.
-          arc: pose.open > 0.5 ? -0.3 : pose.arc,
+          arc: pose.open > 0.5 && kind !== 'cat' ? -0.3 : pose.arc,
         },
         [gaze.x, gaze.y],
         [swing.x - pose.roll * 0.7, swing.y],
