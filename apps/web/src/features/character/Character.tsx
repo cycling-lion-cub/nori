@@ -45,7 +45,7 @@ const clamp = (value: number, limit: number) =>
 // 다른 화면은 이 컴포넌트만 부른다. 쓰는 법은 docs/05_enhancement/CHARACTER.md에 있다.
 export function Character({
   kind = KIND,
-  coat = 'fur',
+  coat = 'jelly',
   mood = 'idle',
   look = 'pointer',
   size,
