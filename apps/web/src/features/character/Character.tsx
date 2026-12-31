@@ -1,12 +1,18 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Cat } from '@/features/chat/Cat';
 import { Buddy, type Mood } from '@/features/companion/Buddy';
 import { useLook } from '@/features/companion/use-look';
+import { lively, spring, wander } from './cat/motion';
+import { createCatPainter } from './cat/painter';
 import * as styles from './Character.css';
 import { createPainter } from './painter';
 import { blink, follow, poseOf } from './pose';
-import type { CharacterMood, CharacterProps } from './types';
+import type { CharacterKind, CharacterMood, CharacterProps } from './types';
+
+// 모든 화면에 나오는 캐릭터. 한 단어만 바꾸면 복주머니로 돌아간다.
+const KIND: CharacterKind = 'cat';
 
 // 3D를 쓸 수 없을 때 보여 줄 평면 그림의 표정
 const FLAT: Record<CharacterMood, Mood> = {
@@ -32,9 +38,10 @@ const CALM: CharacterMood[] = ['idle', 'sleep', 'sad', 'wonder', 'think'];
 const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
-// 우리 캐릭터(시안): 색동 띠를 두르고 노리개를 단 복주머니.
+// 우리 캐릭터(시안): 원래 있던 검은 고양이 또는 복주머니.
 // 다른 화면은 이 컴포넌트만 부른다. 쓰는 법은 docs/05_enhancement/CHARACTER.md에 있다.
 export function Character({
+  kind = KIND,
   mood = 'idle',
   look = 'pointer',
   size,
@@ -55,7 +62,8 @@ export function Character({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let painter = createPainter(canvas);
+    const create = kind === 'cat' ? createCatPainter : createPainter;
+    let painter = create(canvas);
     if (!painter) {
       canvas.dataset.flat = 'true';
       return;
@@ -72,13 +80,18 @@ export function Character({
     let limit = MAX_PIXELS;
     let slow = 0;
     let ticked = 0;
-    const pointer = { x: 0, y: 0, seen: false };
+    const pointer = { x: 0, y: 0, seen: false, moved: 0 };
+    // 머리 위를 문지른 만큼 차오르고 멈추면 가라앉는다.
+    const stroke = { far: 0, pet: 0 };
+    const poke = { x: 0, y: 0, depth: 0, v: 0, held: false };
     const gaze = { x: 0, y: 0 };
     // 노리개는 몸이 움직인 만큼 뒤처져 흔들린다.
     const swing = { x: 0, y: 0, vx: 0, vy: 0 };
     const body = { x: 0, y: 0, vx: 0, vy: 0, known: false };
     // 표정이 바뀌거나 눌렸을 때 말랑하게 출렁인다.
     const jelly = { x: 0, v: 0 };
+    // 고양이는 눌렀다 놓으면 용수철처럼 튀어 오른다.
+    let popped = -1;
     // 뛰어오르고 떨어질 때 팔과 고개가 따라 움직인다.
     const drag = { arm: 0, turn: 0 };
 
@@ -94,7 +107,9 @@ export function Character({
         since = time;
         jelly.v -= 1.5;
       }
-      const goal = poseOf(playing, reduced.matches ? 0.8 : time - since);
+      let goal = poseOf(playing, reduced.matches ? 0.8 : time - since);
+      if (kind === 'cat' && !reduced.matches)
+        goal = lively(goal, playing, time - since);
       pose = reduced.matches ? goal : follow(pose, goal, gap);
 
       // 커질 때만 다시 잡는다. 늘었다 줄 때마다 바꾸면 깜빡인다.
@@ -118,13 +133,32 @@ export function Character({
         const reach = Math.min(far / (box.width * 0.6), 1) * pose.free;
         to = { x: to.x + (dx / far) * reach, y: to.y - (dy / far) * reach };
       }
+      // 한동안 마우스가 없으면 고양이는 스스로 둘러본다.
+      if (
+        kind === 'cat' &&
+        now.look === 'pointer' &&
+        !reduced.matches &&
+        time - pointer.moved > 3
+      ) {
+        const idle = wander(time);
+        to = {
+          x: pose.gazeX + idle.x * pose.free,
+          y: pose.gazeY + idle.y * pose.free,
+        };
+      }
       const ease = reduced.matches ? 1 : 1 - Math.exp(-11 * gap);
       gaze.x += (to.x - gaze.x) * ease;
       gaze.y += (to.y - gaze.y) * ease;
 
+      const popping = (time - popped) / 0.62;
+      const pop =
+        popping > 0 && popping < 1 && !reduced.matches
+          ? spring(popping, 0.5)
+          : { lift: 0, tall: 1 };
+
       if (!reduced.matches) {
         const x = box.left + box.width / 2;
-        const y = box.top - (pose.lift * box.height) / 3.6;
+        const y = box.top - ((pose.lift + pop.lift) * box.height) / 3.6;
         const vx = body.known ? (x - body.x) / box.width / gap : 0;
         const vy = body.known ? (y - body.y) / box.width / gap : 0;
         const push = clamp(vx - body.vx, 6) * 2.4;
@@ -133,21 +167,35 @@ export function Character({
         const lag = 1 - Math.exp(-14 * gap);
         drag.arm += (clamp(vy * 0.13, 0.6) - drag.arm) * lag;
         drag.turn += (clamp(vx * 0.12, 0.38) - drag.turn) * lag;
-        jelly.v += (-340 * jelly.x - 11 * jelly.v) * gap;
-        jelly.x = clamp(jelly.x + jelly.v * gap, 0.14);
+        jelly.v += (-340 * jelly.x - (kind === 'cat' ? 7 : 11) * jelly.v) * gap;
+        jelly.x = clamp(jelly.x + jelly.v * gap, kind === 'cat' ? 0.2 : 0.14);
         swing.vx += (-52 * swing.x - 5 * swing.vx) * gap - push * 0.5;
         swing.vy += (-46 * swing.y - 5 * swing.vy) * gap + bump * 0.4;
         swing.x = clamp(swing.x + swing.vx * gap, 0.7);
         swing.y = clamp(swing.y + swing.vy * gap, 0.45);
+        // 누르는 동안 들어가 있다가 놓으면 출렁이며 돌아온다.
+        poke.v +=
+          (260 * ((poke.held ? 0.2 : 0) - poke.depth) - 13 * poke.v) * gap;
+        poke.depth = clamp(poke.depth + poke.v * gap, 0.26);
+        stroke.far = Math.max(0, stroke.far - gap * 0.55);
+        stroke.pet +=
+          (Math.min(1, Math.max(0, stroke.far - 0.5) * 1.6) - stroke.pet) *
+          (1 - Math.exp(-7 * gap));
       }
 
       const lids = reduced.matches ? 1 : blink(time);
+      const tall = Math.min(
+        Math.max(pose.tall * pop.tall * (1 + jelly.x), 0.62),
+        1.35,
+      );
       painter.paint(
         {
           ...pose,
           // 눈만이 아니라 고개도 조금 따라간다.
           yaw: pose.yaw + gaze.x * 0.27 + drag.turn,
-          tall: pose.tall * (1 + jelly.x),
+          tall,
+          // 귀 끝이 그림 밖으로 나가지 않는 높이까지만 뛴다.
+          lift: Math.min(pose.lift + pop.lift, Math.max(0, 3.08 - 2.52 * tall)),
           armL: pose.armL + drag.arm,
           armR: pose.armR + drag.arm * (1 - pose.reach),
           pitch: pose.pitch - gaze.y * 0.13,
@@ -157,6 +205,29 @@ export function Character({
         },
         [gaze.x, gaze.y],
         [swing.x - pose.roll * 0.7, swing.y],
+        {
+          time,
+          since: time - since,
+          gap,
+          mood: playing,
+          still: reduced.matches,
+          pet: stroke.pet,
+          close: pointer.seen
+            ? clamp(
+                Math.max(
+                  0,
+                  1.6 -
+                    Math.hypot(
+                      pointer.x - (box.left + box.width / 2),
+                      pointer.y - (box.top + box.height / 2),
+                    ) /
+                      box.width,
+                ),
+                1,
+              )
+            : 0,
+          poke,
+        },
       );
       canvas.dataset.ready = 'true';
     };
@@ -179,7 +250,9 @@ export function Character({
         CALM.includes(playing) &&
         wanted.current.mood === playing &&
         Math.abs(body.vx) + Math.abs(body.vy) < 0.3 &&
-        Math.abs(jelly.v) < 0.1;
+        Math.abs(jelly.v) < 0.1 &&
+        stroke.pet < 0.05 &&
+        !poke.held;
       if (time - last < (still ? CALM_GAP : FAST_GAP)) return;
       draw(time);
     };
@@ -194,17 +267,39 @@ export function Character({
       if (reduced.matches) start();
     };
 
+    // 캐릭터 위라면 그리는 공간의 좌표를, 아니면 null을 돌려준다.
+    const touched = (event: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      if (x < 0.17 || x > 0.83 || y < 0.1 || y > 0.9) return null;
+      return { x: (x - 0.5) * 3.6, y: 0.35 + (0.5 - y) * 3.6 };
+    };
     const onPointer = (event: PointerEvent) => {
+      const spot = touched(event);
+      if (spot && pointer.seen && spot.y > 0) {
+        const box = canvas.getBoundingClientRect();
+        const moved =
+          Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) /
+          box.width;
+        stroke.far = Math.min(1.5, stroke.far + Math.min(moved, 0.2));
+      }
+      if (spot && poke.held) Object.assign(poke, spot);
+      pointer.moved = event.timeStamp / 1000;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.seen = true;
     };
     const onPress = (event: PointerEvent) => {
       onPointer(event);
-      const box = canvas.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width;
-      const y = (event.clientY - box.top) / box.height;
-      if (x > 0.17 && x < 0.83 && y > 0.1 && y < 0.9) jelly.v -= 2.6;
+      const spot = touched(event);
+      if (!spot) return;
+      jelly.v -= 2.6;
+      Object.assign(poke, spot, { held: true });
+    };
+    const onRelease = () => {
+      if (poke.held && kind === 'cat') popped = last;
+      poke.held = false;
     };
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -214,7 +309,7 @@ export function Character({
       delete canvas.dataset.ready;
     };
     const onRestored = () => {
-      painter = createPainter(canvas);
+      painter = create(canvas);
       pixels = 0;
       start();
     };
@@ -228,6 +323,8 @@ export function Character({
     watcher.observe(canvas);
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('pointerdown', onPress, { passive: true });
+    window.addEventListener('pointerup', onRelease);
+    window.addEventListener('pointercancel', onRelease);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
     reduced.addEventListener('change', start);
@@ -237,12 +334,14 @@ export function Character({
       watcher.disconnect();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('pointerdown', onPress);
+      window.removeEventListener('pointerup', onRelease);
+      window.removeEventListener('pointercancel', onRelease);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       reduced.removeEventListener('change', start);
       painter?.dispose();
     };
-  }, []);
+  }, [kind]);
 
   return (
     <span
@@ -253,7 +352,7 @@ export function Character({
     >
       <canvas ref={canvasRef} className={styles.canvas} />
       <span className={styles.flat}>
-        <Buddy mood={FLAT[mood]} />
+        {kind === 'cat' ? <Cat /> : <Buddy mood={FLAT[mood]} />}
       </span>
     </span>
   );

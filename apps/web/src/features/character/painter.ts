@@ -1,5 +1,6 @@
 import type { Pose } from './pose';
 import { FRAGMENT, VERTEX } from './shader';
+import type { CharacterMood } from './types';
 
 const NAMES = [
   'uPixel',
@@ -18,7 +19,6 @@ const NAMES = [
   'uBrow',
   'uWorry',
 ] as const;
-type Name = (typeof NAMES)[number];
 
 // 화면의 점에서 몸의 점으로 가는 회전. 열을 먼저 적는다.
 export function turnOf({ yaw, pitch, roll }: Pose): number[] {
@@ -48,18 +48,39 @@ const hand = (side: number, angle: number, reach: number) => {
   ] as const;
 };
 
+// 자세 말고 이 순간에 일어나는 일
+export type Moment = {
+  time: number;
+  // 이 표정이 된 뒤의 초와 앞 그림에서 지난 초
+  since: number;
+  gap: number;
+  mood: CharacterMood;
+  // 움직임 줄이기를 켰다.
+  still: boolean;
+  // 쓰다듬는 정도와 마우스가 가까운 정도. 0~1
+  pet: number;
+  close: number;
+  // 눌린 자리(그리는 공간의 좌표)와 깊이
+  poke: { x: number; y: number; depth: number };
+};
+
 export type Painter = {
   paint: (
     pose: Pose,
     look: readonly [number, number],
     swing: readonly [number, number],
+    now: Moment,
   ) => void;
   resize: (pixels: number) => void;
   dispose: () => void;
 };
 
 // 3D를 그릴 수 없거나 느린 기기면 null이다. 그때는 평면 그림을 쓴다.
-export function createPainter(canvas: HTMLCanvasElement): Painter | null {
+export function prepare<Name extends string>(
+  canvas: HTMLCanvasElement,
+  fragment: string,
+  names: readonly Name[],
+) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     antialias: false,
@@ -72,7 +93,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
+    [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
     if (!shader) return null;
@@ -98,16 +119,32 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = Object.fromEntries(
-    NAMES.map((name) => [name, gl.getUniformLocation(program, name)]),
+    names.map((name) => [name, gl.getUniformLocation(program, name)]),
   ) as Record<Name, WebGLUniformLocation | null>;
 
   return {
-    resize(pixels) {
+    gl,
+    at,
+    resize(pixels: number) {
       if (canvas.width === pixels) return;
       canvas.width = pixels;
       canvas.height = pixels;
       gl.viewport(0, 0, pixels, pixels);
     },
+    dispose() {
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    },
+  };
+}
+
+export function createPainter(canvas: HTMLCanvasElement): Painter | null {
+  const base = prepare(canvas, FRAGMENT, NAMES);
+  if (!base) return null;
+  const { gl, at } = base;
+  return {
+    resize: base.resize,
+    dispose: base.dispose,
     paint(pose, look, swing) {
       gl.uniform1f(at.uPixel, 3.6 / canvas.width);
       gl.uniformMatrix3fv(at.uTurn, false, turnOf(pose));
@@ -125,10 +162,6 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
       gl.uniform1f(at.uBrow, pose.brow);
       gl.uniform1f(at.uWorry, pose.worry);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-    },
-    dispose() {
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
     },
   };
 }

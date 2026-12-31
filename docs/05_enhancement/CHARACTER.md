@@ -7,7 +7,36 @@
 - 구현 상태: 진행 중(시안)
 - 검증 상태: 부분 검증(자동 테스트와 헤드리스 브라우저의 화면. 실제 휴대폰은 미확인)
 
-## 생김새
+## 시안 둘
+
+| 값    | 캐릭터      | 상태                                                                         |
+| ----- | ----------- | ---------------------------------------------------------------------------- |
+| `cat` | 검은 고양이 | 이 브랜치에서 기본으로 나온다. 경래의 고양이 그림(`Cat.tsx`)을 입체로 옮겼다 |
+| `bag` | 복주머니    | 통합 브랜치의 기본 캐릭터                                                    |
+
+`Character.tsx`의 `KIND` 한 단어로 모든 화면의 캐릭터를 바꾼다. 한 곳만 바꿀 때는 `<Character kind="bag" />`로 쓴다.
+
+## 검은 고양이
+
+원래 그림과 겹쳐 보며 귀, 눈, 목도리, 꼬리, 앞발의 자리를 맞췄다. 머리 위 볼록한 빛과 가장자리 빛으로 검은 몸의 둥근 모양을 살린다.
+
+| 새로 더한 것 | 보이는 때                  |
+| ------------ | -------------------------- |
+| 눈의 반짝임  | 항상                       |
+| 입           | 신나거나 시무룩하거나 하품 |
+| 분홍 발바닥  | 앞발을 들 때               |
+| 옅은 귀 안쪽 | 항상                       |
+
+| 하면          | 고양이는                                                    |
+| ------------- | ----------------------------------------------------------- |
+| 눌렀다 놓기   | 움푹 눌렸다가 용수철처럼 튀어 오른다                        |
+| 머리 쓰다듬기 | 웃는 눈으로 감고 귀를 젖히며 가늘게 떤다                    |
+| 가만히 두기   | 두 번씩 통통 튀고, 둘러보고, 천천히 깜빡이고, 가끔 하품한다 |
+| 표정 바꾸기   | 꼬리, 귀, 눈동자의 크기가 함께 바뀐다                       |
+
+코드는 `features/character/cat/`에 있다. 자세와 시선, 눌림 계산은 복주머니와 함께 쓴다.
+
+## 복주머니
 
 복을 담는 **복주머니**다. "흩어진 장소를 주머니에 담아 두었다가 맞는 것만 꺼내 준다"는 서비스의 이야기와 이어진다.
 
@@ -47,27 +76,31 @@ import { Character } from '@/features/character/Character';
 - 보이지 않으면 그리지 않는다. 느린 기기에서는 해상도를 낮춘다.
 - 초당 60번까지만 그리고, 뛰거나 출렁이지 않는 조용한 표정에서는 30번으로 줄인다.
 - 내려앉으면 납작해졌다가 제 키를 살짝 넘어 돌아온다. 뛰는 방향으로 고개가 돌고, 떨어질 때 팔이 들린다. 누르면 말랑하게 눌린다.
-- WebGL을 쓸 수 없거나 소프트웨어로 그려야 하는 기기에서는 평면 그림(`Buddy.tsx`)이 나온다.
+- WebGL을 쓸 수 없거나 소프트웨어로 그려야 하는 기기에서는 평면 그림(고양이는 원래 그림인 `Cat.tsx`, 복주머니는 `Buddy.tsx`)이 나온다.
 - 움직임 줄이기를 켜면 자세 하나로 멈춰 있고, 돌아다니지 않는다. 도우미 창의 "캐릭터 멈추기"로도 멈춘다.
 
 ## 참고한 자료
 
 2026-12-31에 확인했다.
 
-| 자료                                                                                                                        | 참고한 것                                                                              |
-| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Pickle](https://pickle.com/)                                                                                               | 캐릭터마다 다른 동작, 눌렸다가 늘어나며 뛰는 느낌                                      |
-| [Contra Labs](https://contralabs.com/), [토스](https://toss.im/)                                                            | 스크롤에 이어지는 장면, 말이 차례로 떠오르는 방식                                      |
-| [유가크루 위키: 복주머니](https://www.yugacrew.com/yugawiki/%EB%B3%B5%EC%A3%BC%EB%A8%B8%EB%8B%88)                           | 복을 담는 주머니라는 뜻, 설에 주고받는 풍습                                            |
-| [한국민족문화대백과: 노리개](https://encykorea.aks.ac.kr/Article/E0012731)                                                  | 끈, 매듭, 술로 이루어진 구성과 행복을 비는 뜻                                          |
-| [Squash and stretch](https://en.wikipedia.org/wiki/Squash_and_stretch)                                                      | 모양이 바뀌어도 부피는 그대로 두는 원칙                                                |
-| [Duolingo의 캐릭터](https://blog.duolingo.com/world-character-visemes)                                                      | 상태마다 자세를 두고 섞는 구조, 가만히 있을 때의 눈 깜빡임                             |
-| [Inigo Quilez: 거리 함수](https://iquilezles.org/articles/distfunctions)                                                    | 타원체, 캡슐, 부드럽게 잇는 계산식. 페이지에 라이선스 표시가 없어 공개 전에 확인한다   |
-| [The New Stack: Clippy의 실패](https://thenewstack.io/humanity-vs-clippy-lessons-from-microsofts-failed-virtual-assistant/) | 같은 말을 되풀이하는 도우미가 미움받은 사례. 그래서 멈췄을 때만 말하고 끌 수 있게 했다 |
+| 자료                                                                                                                                                       | 참고한 것                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Pickle](https://pickle.com/)                                                                                                                              | 캐릭터마다 다른 동작, 눌렸다가 늘어나며 뛰는 느낌                                                                         |
+| [Contra Labs](https://contralabs.com/), [토스](https://toss.im/)                                                                                           | 스크롤에 이어지는 장면, 말이 차례로 떠오르는 방식                                                                         |
+| [유가크루 위키: 복주머니](https://www.yugacrew.com/yugawiki/%EB%B3%B5%EC%A3%BC%EB%A8%B8%EB%8B%88)                                                          | 복을 담는 주머니라는 뜻, 설에 주고받는 풍습                                                                               |
+| [한국민족문화대백과: 노리개](https://encykorea.aks.ac.kr/Article/E0012731)                                                                                 | 끈, 매듭, 술로 이루어진 구성과 행복을 비는 뜻                                                                             |
+| [Squash and stretch](https://en.wikipedia.org/wiki/Squash_and_stretch)                                                                                     | 모양이 바뀌어도 부피는 그대로 두는 원칙                                                                                   |
+| [Duolingo의 캐릭터](https://blog.duolingo.com/world-character-visemes)                                                                                     | 상태마다 자세를 두고 섞는 구조, 가만히 있을 때의 눈 깜빡임                                                                |
+| [Inigo Quilez: 거리 함수](https://iquilezles.org/articles/distfunctions)                                                                                   | 타원체, 캡슐, 부드럽게 잇는 계산식. 페이지에 라이선스 표시가 없어 공개 전에 확인한다                                      |
+| [The New Stack: Clippy의 실패](https://thenewstack.io/humanity-vs-clippy-lessons-from-microsofts-failed-virtual-assistant/)                                | 같은 말을 되풀이하는 도우미가 미움받은 사례. 그래서 멈췄을 때만 말하고 끌 수 있게 했다                                    |
+| [Cats Protection: 고양이 몸짓](https://cats.org.uk/help-and-advice/cat-body-language)                                                                      | 반가울 때 세우는 꼬리, 시무룩할 때 처지는 귀, 천천히 깜빡이는 눈. 커지는 눈동자는 귀여움을 위한 과장이라 이 자료와 다르다 |
+| [Software Mansion: Jelly Slider](https://swmansion.com/blog/breaking-down-the-jelly-slider-9ab9239f6d80)                                                   | 얇은 곳에 빛이 비치는 젤리 느낌                                                                                           |
+| [Valve: Team Fortress 2의 조명](https://www.advances.realtimerendering.com/s2007/Mitchell-IllustrativeRenderingInTF2%28Siggraph07%20Course%20Notes%29.pdf) | 윤곽을 살리는 가장자리 빛                                                                                                 |
+| [Inigo Quilez: 부드러운 이음](https://iquilezles.org/articles/smin)                                                                                        | 머리, 몸, 귀를 매끈하게 잇는 계산식                                                                                       |
 
 ## 미확정·남은 일
 
-- [ ] 캐릭터와 이름을 정한다. 지금은 복주머니 시안이다.
+- [ ] 캐릭터와 이름을 정한다. 지금은 검은 고양이와 복주머니 시안이 있다.
 - [ ] 경래와 `DESIGN.md`의 방향을 맞춘다.
 - [ ] 실제 휴대폰에서 속도와 배터리를 확인한다.
 

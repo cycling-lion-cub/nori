@@ -1,4 +1,4 @@
-import { keyframes, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 export const root = style({
   position: 'relative',
@@ -33,3 +33,5 @@ export const flat = style({
     [`${canvas}[data-ready="true"] + &`]: { visibility: 'hidden' },
   },
 });
+
+globalStyle(`${flat} > svg`, { width: '100%', height: '100%' });
