@@ -161,7 +161,8 @@ export function slowBlink(time: number): number {
   const shut = (from: number, length: number) => {
     const t = (at - from) / length;
     if (t <= 0 || t >= 1) return 0;
-    return Math.min(1, Math.sin(t * Math.PI) * 1.6);
+    // 반쯤 감긴 눈은 노려보는 것 같다. 빨리 감고 감은 채로 머문다.
+    return Math.min(1, (Math.sin(t * Math.PI) * length) / 0.13);
   };
   return 1 - Math.max(shut(2.2, 0.2), shut(5.4, 0.85));
 }
